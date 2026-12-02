@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0f17">
-<title>MemeSniper Paper</title>
+<title>MemeSniper Pro · Paper</title>
 <style>
 :root{--bg:#0b0f17;--card:#121826;--line:#1f2937;--ink:#e5e7eb;--mut:#8b95a7;
 --g:#22c55e;--r:#ef4444;--b:#38bdf8;--p:#a78bfa;--y:#f59e0b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:12px 12px 40px;max-width:760px;margin-inline:auto}
-h1{font-size:20px;margin:4px 0 2px}h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}h3{font-size:13px;color:var(--mut);margin:14px 0 6px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .chip{font-size:12px;padding:3px 9px;border-radius:99px;background:#1f2937;color:var(--mut);white-space:nowrap}
 .chip.on{background:#052e16;color:var(--g)}.chip.demo{background:#2e1f05;color:var(--y)}.chip.off{background:#2a0b0b;color:var(--r)}
@@ -24,10 +24,11 @@ button.sec{background:#1f2937;color:var(--ink)}button.red{background:var(--r);co
 @media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,var(--b));border-radius:12px;padding:12px;margin-bottom:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-.row:first-of-type{border-top:0}.row .n{overflow:hidden;flex:1}.row .n>a,.row .n>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row>:last-child{flex:none}.row small .badge{display:inline-block;margin-top:3px}
-.row small{color:var(--mut);display:block;font-size:11px}
+.row:first-of-type{border-top:0}.row .n{overflow:hidden;flex:1}.row .n>a,.row .n>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row>:last-child{flex:none}.row small{color:var(--mut);display:block;font-size:11px}.row small .badge{display:inline-block;margin-top:3px}
+.strat{cursor:pointer;border-radius:8px;padding-inline:8px}.strat.sel{background:#1a2133;outline:1px solid var(--p)}
 .badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;white-space:nowrap}
-.up{background:#052e16;color:var(--g)}.dn{background:#2a0b0b;color:var(--r)}.nt{background:#1f2937;color:var(--mut)}.wt{background:#2e1f05;color:var(--y)}
+.up{background:#052e16;color:var(--g)}.dn{background:#2a0b0b;color:var(--r)}.nt{background:#1f2937;color:var(--mut)}.wt{background:#2e1f05;color:var(--y)}.pu{background:#241a3d;color:var(--p)}
 a{color:var(--b);text-decoration:none}
 .empty{color:var(--mut);font-size:13px;padding:6px 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -36,12 +37,12 @@ input{width:100%;font:16px system-ui;background:#0b0f17;color:var(--ink);border:
 input:focus,button:focus-visible{outline:2px solid var(--b);outline-offset:1px}
 .formula{font-family:ui-monospace,monospace;font-size:12px;background:#0b0f17;border:1px solid var(--line);border-radius:8px;padding:6px 9px;display:inline-block;margin:4px 4px 0 0;color:var(--y)}
 details summary{cursor:pointer;font-weight:600;list-style:none}details summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
-.feed{max-height:300px;overflow-y:auto}
+.feed{max-height:320px;overflow-y:auto}
 </style>
 </head>
 <body>
 <div class="top">
-  <div><h1>MemeSniper · Paper</h1><div class="note">Solana / Pump.fun · simulierte Trades, kein echtes Geld</div></div>
+  <div><h1>MemeSniper Pro · Paper</h1><div class="note">Solana / Pump.fun · 4 Strategien parallel · simulierte Trades</div></div>
   <span id="status" class="chip">gestoppt</span>
 </div>
 
@@ -51,156 +52,202 @@ details summary{cursor:pointer;font-weight:600;list-style:none}details summary::
   <button id="bStop" class="sec">■ Stopp</button>
 </div>
 
+<div class="card" style="--c:var(--p)"><h2>Strategie-Vergleich</h2><div class="note" style="margin-top:-4px">Antippen zum Auswählen. PF = Profit-Faktor (über 1 = profitabel), DD = max. Rückgang.</div><div id="cmp"></div></div>
+
 <div class="stats">
-  <div class="stat"><span>Kontostand</span><b id="sBal">–</b></div>
+  <div class="stat"><span>Kontostand <i id="sName"></i></span><b id="sBal">–</b></div>
   <div class="stat"><span>PnL gesamt</span><b id="sPnl">–</b></div>
   <div class="stat"><span>Trefferquote</span><b id="sWin">–</b></div>
-  <div class="stat"><span>Trades</span><b id="sTr">–</b></div>
+  <div class="stat"><span>Ø Gewinn / Ø Verlust</span><b id="sAvg">–</b></div>
 </div>
 
 <div class="card" style="--c:var(--g)"><h2>Offene Positionen <span id="cOpen" class="badge nt">0</span></h2><div id="open"></div></div>
-<div class="card" style="--c:var(--y)"><h2>Beobachtung (Kaufsignal-Check) <span id="cWatch" class="badge nt">0</span></h2><div id="watch"></div></div>
-<div class="card" style="--c:var(--b)"><h2>Neue Launches <span id="cSeen" class="badge nt">0</span></h2><div id="feed" class="feed"></div></div>
+<div class="card" style="--c:var(--b)"><h2>Beobachtete Coins <span id="cSeen" class="badge nt">0</span></h2><div id="feed" class="feed"></div></div>
 <div class="card" style="--c:var(--p)"><h2>Verlauf</h2><div id="hist" class="feed"></div></div>
 
 <div class="card" style="--c:var(--y)">
 <details><summary>Einstellungen &amp; Strategie</summary>
-<div class="grid" style="margin-top:10px" id="cfgForm"></div>
-<div style="margin-top:10px">
-<span class="formula">Einstieg = MC × (1 + Slippage)</span>
-<span class="formula">Ausstieg = MC × (1 − Slippage)</span>
-<span class="formula">Vor Teilverkauf: Stop = max(Einstieg × (1 − SL), Hoch × (1 − Trail))</span>
-<span class="formula">Bei +Teilverkauf-%: Anteil verkaufen → Einsatz zurück</span>
-<span class="formula">Danach: Stop = max(Einstieg, Hoch × (1 − Trail2))</span>
-<span class="formula">Erlös = Einsatz × (1 − Gebühr)² × Ausstieg / Einstieg</span>
-</div>
-<div class="btns"><button id="bSave">Speichern</button><button id="bReset" class="red">Konto zurücksetzen</button></div>
+<h3>Global (alle Strategien)</h3><div class="grid" id="gForm"></div>
+<h3>Strategie: <span id="fName"></span></h3><div class="grid" id="sForm"></div>
+<h3>Regeln</h3>
+<span class="formula">Einstieg nur wenn: Alter, MC, Käufer, Käufe/Verkäufe, Netto-Zufluss, Holder-Anteil OK und Dev hat nicht verkauft</span>
+<span class="formula">Ausführung: nach Verzögerung zum dann aktuellen Kurs ± Slippage</span>
+<span class="formula">Stop = max(Einstieg × (1 − SL), Hoch × (1 − Trail))</span>
+<span class="formula">Bei +Teilverkauf-%: Anteil verkaufen, Stop → Einstieg, Trail2</span>
+<span class="formula">Sofort raus: Dev verkauft · kein Kauf seit X s</span>
+<span class="formula">Pause: Tagesverlust ≥ Limit</span>
+<div class="btns"><button id="bSave">Speichern</button><button id="bDef" class="sec">Strategie auf Standard</button><button id="bResS" class="sec">Konto dieser Strategie zurücksetzen</button><button id="bResA" class="red">Alles zurücksetzen</button></div>
 </details>
 </div>
-<div class="note">Hinweis: Paper-Trading mit Live-Daten von PumpPortal. Die meisten neuen Meme-Coins fallen auf null (Rug Pulls). Ergebnisse hier ≠ echte Ergebnisse (echte Sniper sind schneller, Slippage ist oft höher).</div>
+<div class="note">Paper-Trading mit Live-Daten von PumpPortal. Kein echtes Geld, keine Gewinngarantie. Echte Ergebnisse sind meist schlechter (Bots sind schneller, Slippage höher). Demo-Modus = Zufallsdaten, nur zum Testen der App.</div>
 
 <script>
 {
-const DEF={start:5,stake:0.1,maxOpen:3,minDev:0,maxDev:2,maxMc:40,minBuyers:5,watchSec:20,ptp:100,ptpPct:50,trail:20,trail2:35,sl:25,tp:0,maxHold:0,fee:1,slip:3,black:'test,rug,scam'};
-const LBL={start:'Startguthaben (SOL)',stake:'Einsatz pro Trade (SOL)',maxOpen:'Max. offene Positionen',minDev:'Dev-Kauf min (SOL)',maxDev:'Dev-Kauf max (SOL)',maxMc:'Max. Market Cap beim Einstieg (SOL)',minBuyers:'Min. versch. Käufer (0 = sofort)',watchSec:'Zeitfenster Käufer-Check (s)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil beim Teilverkauf (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei Gewinn (%, 0 = aus)',sl:'Start-Stop-Loss unter Einstieg (%)',maxHold:'Max. Haltezeit (s, 0 = aus)',fee:'Gebühr je Seite (%)',slip:'Slippage je Seite (%)',black:'Blacklist-Wörter (Komma)'};
+const G0={start:5,maxOpen:3,delay:1500,slip:5,fee:1,prio:0.0005,dayLoss:1,black:'test,rug,scam'};
+const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)'};
+const B={stake:0.1,minAge:15,maxAge:120,win:30,minBuyers:15,minRatio:1.5,minNet:2,minMc:35,maxMc:120,maxTop:15,maxDev:2,sl:20,trail:20,ptp:100,ptpPct:50,trail2:35,tp:0,stall:45,maxHold:0};
+const SL={stake:'Einsatz je Trade (◎)',minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',maxTop:'Max. Anteil größter Holder (%)',maxDev:'Max. Dev-Erstkauf (◎)',sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei (%, 0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
+const PRE=[
+ {id:'mom',name:'Momentum',cfg:{...B}},
+ {id:'early',name:'Früh-Sniper',cfg:{...B,minAge:0,maxAge:15,win:15,minBuyers:5,minRatio:1,minNet:0,minMc:0,maxMc:45,maxTop:100,sl:25,stall:30}},
+ {id:'late',name:'Spät-Momentum',cfg:{...B,minAge:45,maxAge:300,win:60,minBuyers:40,minRatio:1.3,minNet:5,minMc:100,maxMc:300,maxTop:12,sl:18,trail:18,stall:60}},
+ {id:'safe',name:'Konservativ',cfg:{...B,minAge:20,maxAge:150,minBuyers:25,minRatio:2,minNet:4,minMc:50,maxMc:150,maxTop:10,maxDev:1,sl:15,trail:15,ptp:60,trail2:30}}
+];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let cfg=Object.assign({},DEF,ls.get('ms_cfg',{}));
-if(cfg.v!==2){cfg.tp=0;cfg.trail=DEF.trail;cfg.maxHold=0;cfg.v=2;ls.set('ms_cfg',cfg)}
-let st=ls.get('ms_state',null)||{bal:cfg.start,hist:[]};
-let open=st.open||{},watch={},feed=[],seen=0,ws=null,mode='off',demoT=null,demo={},retry=0;
+let g=Object.assign({},G0,ls.get('ms2_g',{}));
+const fresh=p=>({id:p.id,name:p.name,cfg:{...p.cfg},bal:g.start,hist:[],open:{},peakEq:g.start,maxDD:0});
+let S=ls.get('ms2_s',null);
+if(!Array.isArray(S)||!S.length)S=PRE.map(fresh);
+else S.forEach(s=>{const p=PRE.find(x=>x.id===s.id);s.cfg=Object.assign({},p?p.cfg:B,s.cfg);s.open=s.open||{};s.hist=s.hist||[];s.peakEq=s.peakEq??g.start;s.maxDD=s.maxDD||0});
+let sel=ls.get('ms2_sel','mom');if(!S.find(s=>s.id===sel))sel=S[0].id;
+const done={};S.forEach(s=>done[s.id]=new Set());
+const tok={};let seen=0,ws=null,mode='off',demoT=null,retry=0,rq=false;
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sol=v=>(v>=0?'':'−')+Math.abs(v).toFixed(3)+' ◎';
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sol=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(3)+' ◎';
 const pct=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
 const cls=v=>v>0?'up':v<0?'dn':'nt';
 const link=m=>'https://pump.fun/coin/'+encodeURIComponent(m);
-const save=()=>{st.open=open;ls.set('ms_state',st)};
+const save=()=>{ls.set('ms2_s',S);ls.set('ms2_g',g);ls.set('ms2_sel',sel)};
+const cur=()=>S.find(s=>s.id===sel);
+const later=fn=>setTimeout(fn,Math.max(0,+g.delay||0));
+const F=()=>1-g.fee/100;
+function setStatus(t,c){const x=$('status');x.textContent=t;x.className='chip '+c}
 
-function setStatus(t,c){const s=$('status');s.textContent=t;s.className='chip '+c}
+// offene Positionen aus Speicher: Token-Stub anlegen
+for(const s of S)for(const m in s.open){const p=s.open[m];p.busy=false;if(p.entry==null){s.bal+=p.stake+g.prio;delete s.open[m];continue}
+  tok[m]=tok[m]||{m,name:p.name,sym:p.sym,dev:'',dev0:0,t0:Date.now(),last:p.last||p.mc0,tr:[],buyers:new Set(),hold:new Map(),devSold:false,lastBuy:Date.now()}}
 
 /* ---------- Verbindung ---------- */
 function send(o){if(mode==='live'&&ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-function sub(m){send({method:'subscribeTokenTrade',keys:[m]})}
-function unsub(m){if(open[m]||watch[m])return;send({method:'unsubscribeTokenTrade',keys:[m]});delete demo[m]}
+const sub=m=>send({method:'subscribeTokenTrade',keys:[m]}),unsub=m=>send({method:'unsubscribeTokenTrade',keys:[m]});
 function startLive(){stop();mode='live';connect();wake()}
-function connect(){
-  setStatus('verbinde…','demo');
+function connect(){setStatus('verbinde…','demo');
   try{ws=new WebSocket('wss://pumpportal.fun/api/data')}catch(e){setStatus('Fehler','off');return}
-  ws.onopen=()=>{retry=0;setStatus('LIVE','on');send({method:'subscribeNewToken'});Object.keys({...open,...watch}).forEach(sub)};
+  ws.onopen=()=>{retry=0;setStatus('LIVE','on');send({method:'subscribeNewToken'});const k=Object.keys(tok);if(k.length)send({method:'subscribeTokenTrade',keys:k})};
   ws.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}};
   ws.onclose=()=>{if(mode!=='live')return;setStatus('getrennt – neu…','off');setTimeout(()=>mode==='live'&&connect(),Math.min(30000,1000*2**retry++))};
-  ws.onerror=()=>{};
-}
+  ws.onerror=()=>{}}
 function stop(){mode='off';if(ws){ws.onclose=null;ws.close();ws=null}clearInterval(demoT);demoT=null;setStatus('gestoppt','')}
 
-/* ---------- Demo-Feed (Zufall, realistisch: meist Dump) ---------- */
+/* ---------- Demo (Zufall: meist Rug/Fade, selten Runner) ---------- */
 const rnd=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-const W1=['PEPE','DOGE','CAT','FROG','MOON','WIF','BONK','CHAD','TRUMP','GIGA','NEKO','SHIB','APE','BULL'],W2=['INU','AI','COIN','KING','2.0','X','GPT','MAX','SOL','CLUB'];
-function startDemo(){stop();mode='demo';setStatus('DEMO','demo');let t=0;
-  demoT=setInterval(()=>{t++;
-    if(Math.random()<0.35){const n=W1[Math.random()*W1.length|0]+W2[Math.random()*W2.length|0],m='DEMO'+Math.random().toString(36).slice(2,12),fate=Math.random();
-      const mc=28+Math.random()*4,dev=Math.random()*3;
-      demo[m]={mc,drift:fate<0.6?-0.02:fate<0.9?0.004:0.012,vol:0.08,buyers:0,rug:fate<0.6?10+Math.random()*80:1e9,age:0};
-      onMsg({txType:'create',mint:m,name:n,symbol:n.slice(0,6),marketCapSol:mc,solAmount:dev});}
-    for(const m in demo){const d=demo[m];d.age+=0.7;
-      if(d.age>d.rug){d.mc*=0.08;d.rug=1e9;d.drift=-0.05}
-      d.mc=Math.max(1,d.mc*Math.exp(d.drift+d.vol*rnd()));const buy=Math.random()<0.6;
-      onMsg({txType:buy?'buy':'sell',mint:m,marketCapSol:d.mc,traderPublicKey:'W'+(Math.random()*40|0)});}
+const W1=['PEPE','DOGE','CAT','FROG','MOON','WIF','BONK','CHAD','GIGA','NEKO','APE','BULL'],W2=['INU','AI','COIN','KING','X','GPT','MAX','SOL','CLUB'];
+const dm={};
+function startDemo(){stop();mode='demo';setStatus('DEMO','demo');
+  demoT=setInterval(()=>{const now=Date.now();
+    if(Math.random()<0.3){const n=W1[Math.random()*W1.length|0]+W2[Math.random()*W2.length|0],m='DEMO'+Math.random().toString(36).slice(2,12),f=Math.random(),mc=28+Math.random()*3,dev='DEV'+m,dv=Math.random()*2.5;
+      dm[m]={mc,dev,t0:now,type:f<0.65?'rug':f<0.95?'fade':'run',rugAt:8+Math.random()*80,runEnd:60+Math.random()*200,act:2};
+      onMsg({txType:'create',mint:m,name:n,symbol:n.slice(0,6),marketCapSol:mc,solAmount:dv,initialBuy:dv/mc*1e9,traderPublicKey:dev})}
+    for(const m in dm){const d=dm[m],age=(now-d.t0)/1000;if(age>420){delete dm[m];continue}
+      let drift=d.type==='run'&&age<d.runEnd?0.012:d.type==='fade'?-0.004:age<d.rugAt?0.006:-0.02;
+      if(d.type==='rug'&&age>=d.rugAt&&!d.rugged){d.rugged=1;d.mc*=0.12;d.act=0.4;onMsg({txType:'sell',mint:m,marketCapSol:d.mc,solAmount:20,tokenAmount:5e7,traderPublicKey:d.dev});continue}
+      if(d.type!=='run'||age>d.runEnd)d.act=Math.max(0.15,d.act*0.995);
+      const k=Math.random()<d.act/2?1+(Math.random()*d.act|0):0;
+      for(let i=0;i<k;i++){const buy=Math.random()<0.5+drift*25,s=0.05+(-Math.log(Math.random()))*0.5;d.mc=Math.max(2,d.mc*Math.exp(drift+0.035*rnd()));
+        onMsg({txType:buy?'buy':'sell',mint:m,marketCapSol:d.mc,solAmount:s,tokenAmount:s/d.mc*1e9,traderPublicKey:'W'+(Math.random()*400|0)})}}
   },700)}
 
-/* ---------- Logik ---------- */
+/* ---------- Token-Analyse ---------- */
+const topPct=tk=>{let mx=0;for(const v of tk.hold.values())if(v>mx)mx=v;return mx/1e9*100};
+function flow(tk,sec,now){const w=now-sec*1000;let b=0,s=0,net=0;for(const x of tk.tr){if(x.t<w)continue;if(x.buy){b++;net+=x.sol}else{s++;net-=x.sol}}return{b,s,net,ratio:s?b/s:b}}
+const obsSec=()=>Math.max(...S.map(s=>+s.cfg.maxAge||0))+10;
 function onMsg(d){
   if(!d||!d.mint||d.marketCapSol==null)return;
-  if(d.txType==='create')return onCreate(d);
-  const m=d.mint,mc=+d.marketCapSol;
-  if(watch[m]){const w=watch[m];w.last=mc;if(d.txType==='buy')w.buyers.add(d.traderPublicKey);
-    if(w.buyers.size>=cfg.minBuyers)enter(m,w.name,w.sym,mc)}
-  if(open[m]){const p=open[m];p.last=mc;p.peak=Math.max(p.peak,mc);check(m)}
-}
-function onCreate(d){
-  seen++;const name=String(d.name||'?'),sym=String(d.symbol||'?'),dev=+d.solAmount||0,mc=+d.marketCapSol;
-  let why='';const bl=cfg.black.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
-  if(dev<cfg.minDev)why='Dev-Kauf zu klein';else if(dev>cfg.maxDev)why='Dev-Kauf zu groß';
-  else if(mc>cfg.maxMc)why='MC zu hoch';else if(bl.some(w=>(name+' '+sym).toLowerCase().includes(w)))why='Blacklist';
-  else if(Object.keys(open).length+Object.keys(watch).length>=cfg.maxOpen)why='Max. Positionen';
-  else if(st.bal<cfg.stake)why='Guthaben';
-  feed.unshift({name,sym,mint:d.mint,dev,mc,why,t:Date.now()});feed=feed.slice(0,40);
-  if(!why){if(cfg.minBuyers<=0)enter(d.mint,name,sym,mc);
-    else{watch[d.mint]={name,sym,t:Date.now(),buyers:new Set(),last:mc};sub(d.mint)}}
-  else if(mode==='demo')delete demo[d.mint];
-  render();
-}
-function enter(m,name,sym,mc){
-  delete watch[m];if(open[m]||st.bal<cfg.stake)return unsub(m);
-  st.bal-=cfg.stake;open[m]={name,sym,entry:mc*(1+cfg.slip/100),mc0:mc,last:mc,peak:mc,t:Date.now(),stake:cfg.stake,rem:1,got:0,part:false};
-  sub(m);save();render();
-}
-function ret(p){const f=1-cfg.fee/100;return f*f*(p.last*(1-cfg.slip/100))/p.entry}
-// Stop wandert mit dem Hoch nach oben, nie nach unten
-// Nach Teilverkauf: Stop mind. auf Einstieg (Break-even), weiterer Abstand
-function stopMc(p){const base=p.part?p.mc0:p.mc0*(1-cfg.sl/100),tr=p.part?cfg.trail2:cfg.trail;return tr>0?Math.max(base,p.peak*(1-tr/100)):base}
-function check(m){const p=open[m];if(!p)return;const g=(ret(p)-1)*100,age=(Date.now()-p.t)/1000,sm=stopMc(p);
-  if(!p.part&&cfg.ptp>0&&g>=cfg.ptp){const f=Math.min(1,Math.max(0,cfg.ptpPct/100)),out=p.stake*(p.rem??1)*f*ret(p);
-    p.got=(p.got||0)+out;p.rem=(p.rem??1)*(1-f);p.part=true;st.bal+=out;save();if(p.rem<=1e-9)return exit(m,'Teilverkauf 100%');return}
-  let why='';if(cfg.tp>0&&g>=cfg.tp)why='Take Profit';
-  else if(p.last<=sm)why=sm>p.mc0?'Trailing Stop (über Einstieg)':p.part?'Break-even Stop':sm>p.mc0*(1-cfg.sl/100)?'Trailing Stop':'Stop Loss';
-  if(why&&p.part)why='Teilverkauf + '+why;
-  else if(cfg.maxHold>0&&age>=cfg.maxHold)why='Zeitlimit';
-  if(why)exit(m,why)}
-function exit(m,why){const p=open[m];if(!p)return;const out=p.stake*(p.rem??1)*ret(p),tot=out+(p.got||0);st.bal+=out;
-  st.hist.unshift({name:p.name,sym:p.sym,mint:m,stake:p.stake,pnl:tot-p.stake,pct:(tot/p.stake-1)*100,why,hold:Math.round((Date.now()-p.t)/1000),t:Date.now()});
-  st.hist=st.hist.slice(0,300);delete open[m];unsub(m);save();render()}
+  const now=Date.now(),m=d.mint;
+  if(d.txType==='create'){
+    const name=String(d.name||'?'),sym=String(d.symbol||'?'),bl=g.black.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+    if(bl.some(w=>(name+' '+sym).toLowerCase().includes(w)))return;
+    seen++;const tk=tok[m]={m,name,sym,dev:String(d.traderPublicKey||''),dev0:+d.solAmount||0,t0:now,last:+d.marketCapSol,tr:[],buyers:new Set(),hold:new Map(),devSold:false,lastBuy:now};
+    if(d.initialBuy)tk.hold.set(tk.dev,+d.initialBuy);
+    sub(m);prune(now);for(const s of S)evalEntry(s,tk,now);return queue()}
+  const tk=tok[m];if(!tk)return;
+  const buy=d.txType==='buy',sv=+d.solAmount||0,who=String(d.traderPublicKey||''),amt=+d.tokenAmount||0;
+  tk.last=+d.marketCapSol;tk.tr.push({t:now,buy,sol:sv});
+  while(tk.tr.length&&tk.tr[0].t<now-120000)tk.tr.shift();
+  if(buy){tk.buyers.add(who);tk.lastBuy=now;tk.hold.set(who,(tk.hold.get(who)||0)+amt)}
+  else{tk.hold.set(who,Math.max(0,(tk.hold.get(who)||0)-amt));if(who&&who===tk.dev)tk.devSold=true}
+  for(const s of S){if(s.open[m])check(s,m);else evalEntry(s,tk,now)}
+  queue()}
+function prune(now){const lim=obsSec()*1000,held=m=>S.some(s=>s.open[m]);let keys=Object.keys(tok);
+  for(const m of keys)if(now-tok[m].t0>lim&&!held(m)){delete tok[m];unsub(m)}
+  keys=Object.keys(tok);if(keys.length>90)keys.sort((a,b)=>tok[a].t0-tok[b].t0).slice(0,keys.length-90).forEach(m=>{if(!held(m)){delete tok[m];unsub(m)}})}
 
-setInterval(()=>{const now=Date.now();
-  for(const m in watch)if((now-watch[m].t)/1000>=cfg.watchSec){delete watch[m];unsub(m)}
-  for(const m in open)check(m);render()},1000);
+/* ---------- Strategie-Logik ---------- */
+const dayPnl=s=>{const d=new Date().toDateString();return s.hist.reduce((a,h)=>new Date(h.t).toDateString()===d?a+h.pnl:a,0)};
+function evalEntry(s,tk,now){const c=s.cfg,m=tk.m;if(done[s.id].has(m)||s.open[m])return;
+  const age=(now-tk.t0)/1000;if(age<c.minAge||age>c.maxAge)return;
+  if(tk.devSold||tk.dev0>c.maxDev||tk.last<c.minMc||tk.last>c.maxMc||tk.buyers.size<c.minBuyers)return;
+  const f=flow(tk,c.win,now);if(f.ratio<c.minRatio||f.net<c.minNet)return;
+  if(topPct(tk)>c.maxTop)return;
+  if(Object.keys(s.open).length>=g.maxOpen||s.bal<c.stake+g.prio)return;
+  if(g.dayLoss>0&&dayPnl(s)<=-g.dayLoss)return;
+  done[s.id].add(m);s.bal-=c.stake+g.prio;
+  s.open[m]={name:tk.name,sym:tk.sym,stake:c.stake,entry:null,mc0:null,peak:0,last:tk.last,t:now,rem:1,got:0,part:false,busy:true};
+  later(()=>{const p=s.open[m];if(!p)return;const mc=(tok[m]||{}).last||p.last;p.entry=mc*(1+g.slip/100);p.mc0=mc;p.peak=mc;p.last=mc;p.t=Date.now();p.busy=false;save();check(s,m);queue()})}
+function stopMc(c,p){const b=p.part?p.mc0:p.mc0*(1-c.sl/100),tr=p.part?c.trail2:c.trail;return tr>0?Math.max(b,p.peak*(1-tr/100)):b}
+const gain=(p,mc)=>(F()*F()*mc*(1-g.slip/100)/p.entry-1)*100;
+function check(s,m){const p=s.open[m];if(!p||p.busy||p.entry==null)return;const tk=tok[m],c=s.cfg,mc=tk?tk.last:p.last;
+  p.last=mc;p.peak=Math.max(p.peak,mc);const gn=gain(p,mc),age=(Date.now()-p.t)/1000;
+  if(tk&&tk.devSold)return sell(s,m,1,'Dev verkauft');
+  if(!p.part&&c.ptp>0&&gn>=c.ptp)return sell(s,m,Math.min(1,c.ptpPct/100),'Teilverkauf');
+  if(c.tp>0&&gn>=c.tp)return sell(s,m,1,'Take Profit');
+  const sm=stopMc(c,p);if(mc<=sm)return sell(s,m,1,sm>p.mc0?'Trailing Stop (über Einstieg)':p.part?'Break-even Stop':sm>p.mc0*(1-c.sl/100)?'Trailing Stop':'Stop Loss');
+  if(c.stall>0&&tk&&(Date.now()-tk.lastBuy)/1000>=c.stall)return sell(s,m,1,'Kein Momentum');
+  if(c.maxHold>0&&age>=c.maxHold)return sell(s,m,1,'Zeitlimit')}
+function sell(s,m,frac,why){const p=s.open[m];if(!p||p.busy)return;p.busy=true;
+  later(()=>{const p=s.open[m];if(!p)return;const mc=tok[m]?tok[m].last:p.last,amt=Math.min(1,frac)*p.rem;
+    const out=Math.max(0,p.stake*amt*F()*F()*mc*(1-g.slip/100)/p.entry-g.prio);
+    s.bal+=out;p.got+=out;p.rem-=amt;p.last=mc;p.busy=false;
+    if(frac<1&&p.rem>1e-9){p.part=true;save();check(s,m);return queue()}
+    close(s,m,why)})}
+const eqOf=s=>s.bal+Object.values(s.open).reduce((a,p)=>a+(p.entry?p.stake*p.rem*F()*F()*p.last*(1-g.slip/100)/p.entry:p.stake),0);
+function close(s,m,why){const p=s.open[m];const pnl=p.got-p.stake-g.prio;
+  s.hist.unshift({sym:p.sym,name:p.name,mint:m,pnl,pct:pnl/p.stake*100,why:(p.part&&why!=='Teilverkauf'?'Teilverkauf + ':'')+why,hold:Math.round((Date.now()-p.t)/1000),t:Date.now()});
+  s.hist=s.hist.slice(0,500);delete s.open[m];
+  const eq=eqOf(s);s.peakEq=Math.max(s.peakEq,eq);s.maxDD=Math.max(s.maxDD,s.peakEq-eq);
+  save();queue()}
+
+setInterval(()=>{const now=Date.now();prune(now);for(const s of S)for(const m in s.open)check(s,m);queue()},1000);
 
 /* ---------- Anzeige ---------- */
-function render(){
-  const h=st.hist,wins=h.filter(x=>x.pnl>0).length,openVal=Object.values(open).reduce((a,p)=>a+p.stake*(p.rem??1)*ret(p),0),eq=st.bal+openVal,tot=eq-cfg.start;
-  $('sBal').textContent=eq.toFixed(3)+' ◎';$('sPnl').innerHTML=`<span class="badge ${cls(tot)}">${sol(tot)}</span>`;
-  $('sWin').textContent=h.length?Math.round(wins/h.length*100)+'%':'–';$('sTr').textContent=h.length;
-  const om=Object.entries(open);$('cOpen').textContent=om.length;
-  $('open').innerHTML=om.length?om.map(([m,p])=>{const g=(ret(p)-1)*100,a=Math.round((Date.now()-p.t)/1000),sp=(stopMc(p)/p.mc0-1)*100,hp=(p.peak/p.mc0-1)*100;
-    return `<div class="row"><div class="n"><a href="${link(m)}" target="_blank" rel="noopener">${esc(p.sym)}</a><small>${esc(p.name)} · ${a}s · Hoch ${pct(hp)} · <span class="badge ${sp>=0?'up':'wt'}">Stop ${pct(sp)}</span>${p.part?' <span class="badge up">Teil gesichert</span>':''}</small></div>
-    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(g)}">${pct(g)}</span><button class="sec" style="min-height:34px;padding:5px 10px" data-sell="${esc(m)}">Verkauf</button></div></div>`}).join(''):'<div class="empty">Keine offenen Positionen</div>';
-  const wm=Object.entries(watch);$('cWatch').textContent=wm.length;
-  $('watch').innerHTML=wm.length?wm.map(([m,w])=>`<div class="row"><div class="n">${esc(w.sym)}<small>${esc(w.name)}</small></div><span class="badge wt">${w.buyers.size}/${cfg.minBuyers} Käufer · ${Math.max(0,cfg.watchSec-Math.round((Date.now()-w.t)/1000))}s</span></div>`).join(''):'<div class="empty">–</div>';
-  $('cSeen').textContent=seen;
-  $('feed').innerHTML=feed.length?feed.map(f=>`<div class="row"><div class="n"><a href="${link(f.mint)}" target="_blank" rel="noopener">${esc(f.sym)}</a><small>${esc(f.name)} · Dev ${f.dev.toFixed(2)} ◎ · MC ${f.mc.toFixed(1)} ◎</small></div>
-    <span class="badge ${f.why?'nt':'up'}">${f.why?esc(f.why):'✓ Signal'}</span></div>`).join(''):'<div class="empty">Noch keine Launches – starte Live oder Demo.</div>';
-  $('hist').innerHTML=h.length?h.slice(0,60).map(x=>`<div class="row"><div class="n">${esc(x.sym)}<small>${esc(x.why)} · ${x.hold}s</small></div><span class="badge ${cls(x.pnl)}">${pct(x.pct)} · ${sol(x.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine Trades</div>';
-}
-function form(){$('cfgForm').innerHTML=Object.keys(DEF).map(k=>`<div><label for="c_${k}">${LBL[k]}</label><input id="c_${k}" ${k==='black'?'':'type="number" step="any" inputmode="decimal"'} value="${esc(cfg[k])}"></div>`).join('')}
+function stats(s){const h=s.hist,w=h.filter(x=>x.pnl>0),l=h.filter(x=>x.pnl<=0),sw=w.reduce((a,x)=>a+x.pnl,0),sl=-l.reduce((a,x)=>a+x.pnl,0);
+  return{n:h.length,win:h.length?w.length/h.length*100:0,pf:sl>0?sw/sl:(sw>0?99:0),aw:w.length?sw/w.length:0,al:l.length?sl/l.length:0,eq:eqOf(s),pnl:eqOf(s)-g.start}}
+function queue(){if(rq)return;rq=true;setTimeout(()=>{rq=false;render()},400)}
+function render(){const s=cur(),st=stats(s),now=Date.now();
+  $('cmp').innerHTML=S.map(x=>{const t=stats(x),paused=g.dayLoss>0&&dayPnl(x)<=-g.dayLoss;
+    return `<div class="row strat${x.id===sel?' sel':''}" data-s="${esc(x.id)}"><div class="n"><b>${esc(x.name)}${paused?' <span class="badge wt">Pause</span>':''}</b><small>${t.n} Trades · ${t.n?Math.round(t.win)+' %':'–'} · PF ${t.n?t.pf.toFixed(2):'–'} · DD ${x.maxDD.toFixed(2)} ◎ · ${Object.keys(x.open).length} offen</small></div><span class="badge ${cls(t.pnl)}">${sol(t.pnl)}</span></div>`}).join('');
+  $('sName').textContent='· '+s.name;$('sBal').textContent=st.eq.toFixed(3)+' ◎';
+  $('sPnl').innerHTML=`<span class="badge ${cls(st.pnl)}">${sol(st.pnl)}</span>`;
+  $('sWin').textContent=st.n?Math.round(st.win)+'%':'–';
+  $('sAvg').innerHTML=st.n?`<span style="color:var(--g)">${st.aw.toFixed(3)}</span> / <span style="color:var(--r)">${st.al.toFixed(3)}</span>`:'–';
+  const om=Object.entries(s.open);$('cOpen').textContent=om.length;
+  $('open').innerHTML=om.length?om.map(([m,p])=>{if(p.entry==null)return `<div class="row"><div class="n"><b>${esc(p.sym)}</b><small>Kauf wird ausgeführt…</small></div><span class="badge wt">Order</span></div>`;
+    const gn=gain(p,p.last),a=Math.round((now-p.t)/1000),sp=(stopMc(s.cfg,p)/p.mc0-1)*100,hp=(p.peak/p.mc0-1)*100;
+    return `<div class="row"><div class="n"><a href="${link(m)}" target="_blank" rel="noopener">${esc(p.sym)}</a><small>${esc(p.name)} · ${a}s · Hoch ${pct(hp)}<br><span class="badge ${sp>=0?'up':'wt'}">Stop ${pct(sp)}</span>${p.part?' <span class="badge up">Teil gesichert</span>':''}${p.busy?' <span class="badge wt">Order</span>':''}</small></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(gn)}">${pct(gn)}</span><button class="sec" style="min-height:34px;padding:5px 10px" data-sell="${esc(m)}">Verkauf</button></div></div>`}).join(''):'<div class="empty">Keine offenen Positionen</div>';
+  const tl=Object.values(tok).sort((a,b)=>b.t0-a.t0).slice(0,25);$('cSeen').textContent=Object.keys(tok).length+' / '+seen;
+  $('feed').innerHTML=tl.length?tl.map(tk=>{const f=flow(tk,30,now),by=S.filter(x=>x.open[tk.m]||done[x.id].has(tk.m)).map(x=>x.name.split(/[- ]/)[0]);
+    const b=tk.devSold?'<span class="badge dn">Dev verkauft</span>':by.length?`<span class="badge pu">${esc(by.join(', '))}</span>`:'<span class="badge nt">beobachtet</span>';
+    return `<div class="row"><div class="n"><a href="${link(tk.m)}" target="_blank" rel="noopener">${esc(tk.sym)}</a><small>${Math.round((now-tk.t0)/1000)}s · MC ${tk.last.toFixed(0)} ◎ · ${tk.buyers.size} Käufer · Netto 30s ${f.net>=0?'+':''}${f.net.toFixed(1)} ◎ · Top ${topPct(tk).toFixed(0)}%</small></div>${b}</div>`}).join(''):'<div class="empty">Noch keine Coins – starte Live oder Demo.</div>';
+  $('hist').innerHTML=s.hist.length?s.hist.slice(0,60).map(x=>`<div class="row"><div class="n"><b>${esc(x.sym)}</b><small>${esc(x.why)} · ${x.hold}s</small></div><span class="badge ${cls(x.pnl)}">${pct(x.pct)} · ${sol(x.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine Trades</div>'}
+const inp=(p,k,lb,v)=>`<div><label for="${p}${k}">${lb}</label><input id="${p}${k}" ${k==='black'?'':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
+function form(){const s=cur();$('fName').textContent=s.name;
+  $('gForm').innerHTML=Object.keys(G0).map(k=>inp('g_',k,GL[k],g[k])).join('');
+  $('sForm').innerHTML=Object.keys(B).map(k=>inp('s_',k,SL[k],s.cfg[k])).join('')}
+const num=(v,d)=>v!==''&&isFinite(+v)?+v:d;
 
 $('bStart').onclick=startLive;$('bDemo').onclick=startDemo;$('bStop').onclick=stop;
-$('open').onclick=e=>{const m=e.target.dataset&&e.target.dataset.sell;if(m)exit(m,'Manuell')};
-$('bSave').onclick=()=>{for(const k in DEF){const v=$('c_'+k).value;cfg[k]=k==='black'?v:(isFinite(+v)&&v!==''?+v:DEF[k])}ls.set('ms_cfg',cfg);$('bSave').textContent='✓ Gespeichert';setTimeout(()=>$('bSave').textContent='Speichern',1200);render()};
-let armed=false;$('bReset').onclick=()=>{if(!armed){armed=true;$('bReset').textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;$('bReset').textContent='Konto zurücksetzen'},3000);return}
-  armed=false;$('bReset').textContent='Konto zurücksetzen';for(const m in open)delete open[m];st={bal:cfg.start,hist:[]};save();render()};
+$('cmp').onclick=e=>{const r=e.target.closest('[data-s]');if(r){sel=r.dataset.s;save();form();render()}};
+$('open').onclick=e=>{const m=e.target.dataset&&e.target.dataset.sell;if(m)sell(cur(),m,1,'Manuell')};
+$('bSave').onclick=()=>{for(const k in G0)g[k]=k==='black'?$('g_'+k).value:num($('g_'+k).value,G0[k]);
+  const s=cur();for(const k in B)s.cfg[k]=num($('s_'+k).value,B[k]);save();$('bSave').textContent='✓ Gespeichert';setTimeout(()=>$('bSave').textContent='Speichern',1200);render()};
+$('bDef').onclick=()=>{const s=cur(),p=PRE.find(x=>x.id===s.id);s.cfg={...p.cfg};save();form()};
+function confirmBtn(b,txt,fn){let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;b.textContent=txt},3000);return}armed=false;b.textContent=txt;fn()}}
+confirmBtn($('bResS'),'Konto dieser Strategie zurücksetzen',()=>{const i=S.findIndex(x=>x.id===sel),p=PRE.find(x=>x.id===sel);const cfg=S[i].cfg;S[i]=fresh(p);S[i].cfg=cfg;done[sel]=new Set();save();render()});
+confirmBtn($('bResA'),'Alles zurücksetzen',()=>{S=PRE.map(fresh);S.forEach(s=>done[s.id]=new Set());save();form();render()});
 async function wake(){try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode!=='off')wake()});
-
 form();render();
 }
 </script>
