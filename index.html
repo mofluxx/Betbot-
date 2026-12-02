@@ -69,6 +69,7 @@ details summary{cursor:pointer;font-weight:600;list-style:none}details summary::
 <div style="margin-top:10px">
 <span class="formula">Einstieg = MC × (1 + Slippage)</span>
 <span class="formula">Ausstieg = MC × (1 − Slippage)</span>
+<span class="formula">Stop = max(Einstieg × (1 − SL), Hoch × (1 − Trail))</span>
 <span class="formula">Erlös = Einsatz × (1 − Gebühr)² × Ausstieg / Einstieg</span>
 </div>
 <div class="btns"><button id="bSave">Speichern</button><button id="bReset" class="red">Konto zurücksetzen</button></div>
@@ -78,10 +79,11 @@ details summary{cursor:pointer;font-weight:600;list-style:none}details summary::
 
 <script>
 {
-const DEF={start:5,stake:0.1,maxOpen:3,minDev:0,maxDev:2,maxMc:40,minBuyers:5,watchSec:20,tp:60,sl:25,trail:20,maxHold:180,fee:1,slip:3,black:'test,rug,scam'};
-const LBL={start:'Startguthaben (SOL)',stake:'Einsatz pro Trade (SOL)',maxOpen:'Max. offene Positionen',minDev:'Dev-Kauf min (SOL)',maxDev:'Dev-Kauf max (SOL)',maxMc:'Max. Market Cap beim Einstieg (SOL)',minBuyers:'Min. versch. Käufer (0 = sofort)',watchSec:'Zeitfenster Käufer-Check (s)',tp:'Take Profit (%)',sl:'Stop Loss (%)',trail:'Trailing Stop ab Gewinn (%, 0 = aus)',maxHold:'Max. Haltezeit (s)',fee:'Gebühr je Seite (%)',slip:'Slippage je Seite (%)',black:'Blacklist-Wörter (Komma)'};
+const DEF={start:5,stake:0.1,maxOpen:3,minDev:0,maxDev:2,maxMc:40,minBuyers:5,watchSec:20,tp:0,sl:25,trail:20,maxHold:0,fee:1,slip:3,black:'test,rug,scam'};
+const LBL={start:'Startguthaben (SOL)',stake:'Einsatz pro Trade (SOL)',maxOpen:'Max. offene Positionen',minDev:'Dev-Kauf min (SOL)',maxDev:'Dev-Kauf max (SOL)',maxMc:'Max. Market Cap beim Einstieg (SOL)',minBuyers:'Min. versch. Käufer (0 = sofort)',watchSec:'Zeitfenster Käufer-Check (s)',tp:'Take Profit (%, 0 = aus)',sl:'Start-Stop-Loss unter Einstieg (%)',trail:'Trailing-Abstand zum Hoch (%)',maxHold:'Max. Haltezeit (s, 0 = aus)',fee:'Gebühr je Seite (%)',slip:'Slippage je Seite (%)',black:'Blacklist-Wörter (Komma)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=Object.assign({},DEF,ls.get('ms_cfg',{}));
+if(cfg.v!==2){cfg.tp=0;cfg.trail=DEF.trail;cfg.maxHold=0;cfg.v=2;ls.set('ms_cfg',cfg)}
 let st=ls.get('ms_state',null)||{bal:cfg.start,hist:[]};
 let open=st.open||{},watch={},feed=[],seen=0,ws=null,mode='off',demoT=null,demo={},retry=0;
 const $=id=>document.getElementById(id);
@@ -152,9 +154,12 @@ function enter(m,name,sym,mc){
   sub(m);save();render();
 }
 function ret(p){const f=1-cfg.fee/100;return f*f*(p.last*(1-cfg.slip/100))/p.entry}
-function check(m){const p=open[m];if(!p)return;const r=ret(p),g=(r-1)*100,age=(Date.now()-p.t)/1000,peakG=(p.peak/p.mc0-1)*100,dd=(1-p.last/p.peak)*100;
-  let why='';if(g>=cfg.tp)why='Take Profit';else if(g<=-cfg.sl)why='Stop Loss';
-  else if(cfg.trail>0&&peakG>=cfg.trail&&dd>=cfg.trail)why='Trailing Stop';else if(age>=cfg.maxHold)why='Zeitlimit';
+// Stop wandert mit dem Hoch nach oben, nie nach unten
+function stopMc(p){const base=p.mc0*(1-cfg.sl/100);return cfg.trail>0?Math.max(base,p.peak*(1-cfg.trail/100)):base}
+function check(m){const p=open[m];if(!p)return;const g=(ret(p)-1)*100,age=(Date.now()-p.t)/1000,sm=stopMc(p);
+  let why='';if(cfg.tp>0&&g>=cfg.tp)why='Take Profit';
+  else if(p.last<=sm)why=sm>p.mc0?'Trailing Stop (Gewinn)':sm>p.mc0*(1-cfg.sl/100)?'Trailing Stop':'Stop Loss';
+  else if(cfg.maxHold>0&&age>=cfg.maxHold)why='Zeitlimit';
   if(why)exit(m,why)}
 function exit(m,why){const p=open[m];if(!p)return;const out=p.stake*ret(p);st.bal+=out;
   st.hist.unshift({name:p.name,sym:p.sym,mint:m,stake:p.stake,pnl:out-p.stake,pct:(out/p.stake-1)*100,why,hold:Math.round((Date.now()-p.t)/1000),t:Date.now()});
@@ -170,8 +175,8 @@ function render(){
   $('sBal').textContent=eq.toFixed(3)+' ◎';$('sPnl').innerHTML=`<span class="badge ${cls(tot)}">${sol(tot)}</span>`;
   $('sWin').textContent=h.length?Math.round(wins/h.length*100)+'%':'–';$('sTr').textContent=h.length;
   const om=Object.entries(open);$('cOpen').textContent=om.length;
-  $('open').innerHTML=om.length?om.map(([m,p])=>{const g=(ret(p)-1)*100,a=Math.round((Date.now()-p.t)/1000);
-    return `<div class="row"><div class="n"><a href="${link(m)}" target="_blank" rel="noopener">${esc(p.sym)}</a><small>${esc(p.name)} · ${a}s · ${p.stake} ◎</small></div>
+  $('open').innerHTML=om.length?om.map(([m,p])=>{const g=(ret(p)-1)*100,a=Math.round((Date.now()-p.t)/1000),sp=(stopMc(p)/p.mc0-1)*100,hp=(p.peak/p.mc0-1)*100;
+    return `<div class="row"><div class="n"><a href="${link(m)}" target="_blank" rel="noopener">${esc(p.sym)}</a><small>${esc(p.name)} · ${a}s · Hoch ${pct(hp)} · <span class="badge ${sp>=0?'up':'wt'}">Stop ${pct(sp)}</span></small></div>
     <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(g)}">${pct(g)}</span><button class="sec" style="min-height:34px;padding:5px 10px" data-sell="${esc(m)}">Verkauf</button></div></div>`}).join(''):'<div class="empty">Keine offenen Positionen</div>';
   const wm=Object.entries(watch);$('cWatch').textContent=wm.length;
   $('watch').innerHTML=wm.length?wm.map(([m,w])=>`<div class="row"><div class="n">${esc(w.sym)}<small>${esc(w.name)}</small></div><span class="badge wt">${w.buyers.size}/${cfg.minBuyers} Käufer · ${Math.max(0,cfg.watchSec-Math.round((Date.now()-w.t)/1000))}s</span></div>`).join(''):'<div class="empty">–</div>';
