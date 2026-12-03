@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0f17">
+<title>MemeSniper Server</title>
+<style>
+:root{--bg:#0b0f17;--card:#121826;--line:#1f2937;--ink:#e5e7eb;--mut:#8b95a7;
+--g:#22c55e;--r:#ef4444;--b:#38bdf8;--p:#a78bfa;--y:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:12px 12px 40px;max-width:760px;margin-inline:auto}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}h3{font-size:13px;color:var(--mut);margin:14px 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:#1f2937;color:var(--mut);white-space:nowrap}
+.chip.on{background:#052e16;color:var(--g)}.chip.demo{background:#2e1f05;color:var(--y)}.chip.off{background:#2a0b0b;color:var(--r)}
+.note{font-size:12px;color:var(--mut);margin:4px 0 10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer;color:#0b0f17;background:var(--g)}
+button.sec{background:#1f2937;color:var(--ink)}button.red{background:var(--r);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:18px;white-space:nowrap}.stat span{font-size:11px;color:var(--mut)}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,var(--b));border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}.row .n{overflow:hidden;flex:1}.row .n>a,.row .n>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row>:last-child{flex:none}.row small{color:var(--mut);display:block;font-size:11px}.row small .badge{display:inline-block;margin-top:3px}
+.strat{cursor:pointer;border-radius:8px;padding-inline:8px}.strat.sel{background:#1a2133;outline:1px solid var(--p)}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;white-space:nowrap}
+.up{background:#052e16;color:var(--g)}.dn{background:#2a0b0b;color:var(--r)}.nt{background:#1f2937;color:var(--mut)}.wt{background:#2e1f05;color:var(--y)}.pu{background:#241a3d;color:var(--p)}
+a{color:var(--b);text-decoration:none}
+.empty{color:var(--mut);font-size:13px;padding:6px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:12px;color:var(--mut);display:block}
+input{width:100%;font:16px system-ui;background:#0b0f17;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:3px}
+input:focus,button:focus-visible{outline:2px solid var(--b);outline-offset:1px}
+.formula{font-family:ui-monospace,monospace;font-size:12px;background:#0b0f17;border:1px solid var(--line);border-radius:8px;padding:6px 9px;display:inline-block;margin:4px 4px 0 0;color:var(--y)}
+details summary{cursor:pointer;font-weight:600;list-style:none}details summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
+.feed{max-height:320px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1>MemeSniper Pro · Server</h1><div class="note">Läuft 24/7 auf deinem Server · App darf zu sein</div></div>
+  <span id="status" class="chip">lädt…</span>
+</div>
+
+<div id="login" class="card" style="--c:var(--r);display:none">
+  <h2>Passwort</h2>
+  <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Server-Passwort"><div class="btns"><button>Anmelden</button></div></form>
+  <div id="lerr" class="note"></div>
+</div>
+
+<div id="app" style="display:none">
+<div class="card" style="--c:var(--p)"><h2>Strategie-Vergleich</h2><div class="note" style="margin-top:-4px">Antippen zum Auswählen. PF = Profit-Faktor (über 1 = profitabel), DD = max. Rückgang.</div><div id="cmp"></div></div>
+
+<div class="stats">
+  <div class="stat"><span>Kontostand <i id="sName"></i></span><b id="sBal">–</b></div>
+  <div class="stat"><span>PnL gesamt · heute</span><b id="sPnl">–</b></div>
+  <div class="stat"><span>Trefferquote</span><b id="sWin">–</b></div>
+  <div class="stat"><span>Ø Gewinn / Ø Verlust</span><b id="sAvg">–</b></div>
+</div>
+
+<div class="card" style="--c:var(--g)"><h2>Offene Positionen <span id="cOpen" class="badge nt">0</span></h2><div id="open"></div></div>
+<div class="card" style="--c:var(--b)"><h2>Beobachtete Coins <span id="cSeen" class="badge nt">0</span></h2><div id="feed" class="feed"></div></div>
+<div class="card" style="--c:var(--p)"><h2>Verlauf</h2><div id="hist" class="feed"></div></div>
+
+<div class="card" style="--c:var(--y)">
+<details id="det"><summary>Einstellungen &amp; Strategie</summary>
+<h3>Global (alle Strategien)</h3><div class="grid" id="gForm"></div>
+<h3>Strategie: <span id="fName"></span></h3><div class="grid" id="sForm"></div>
+<h3>Regeln</h3>
+<span class="formula">Einstieg nur wenn: Alter, MC, Käufer, Käufe/Verkäufe, Netto-Zufluss, Holder-Anteil OK und Dev hat nicht verkauft</span>
+<span class="formula">Stop = max(Einstieg × (1 − SL), Hoch × (1 − Trail))</span>
+<span class="formula">Bei +Teilverkauf-%: Anteil verkaufen, Stop → Einstieg, Trail2</span>
+<span class="formula">Sofort raus: Dev verkauft · kein Kauf seit X s</span>
+<div class="btns"><button id="bSave">Speichern</button><button id="bDef" class="sec">Strategie auf Standard</button><button id="bResS" class="sec">Konto dieser Strategie zurücksetzen</button><button id="bResA" class="red">Alles zurücksetzen</button></div>
+</details>
+</div>
+<div class="note">Paper-Trading mit Live-Daten von PumpPortal. Kein echtes Geld, keine Gewinngarantie.</div>
+</div>
+
+<script>
+{
+const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)'};
+const SL={stake:'Einsatz je Trade (◎)',minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',maxTop:'Max. Anteil größter Holder (%)',maxDev:'Max. Dev-Erstkauf (◎)',sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei (%, 0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sol=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(3)+' ◎';
+const pct=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
+const cls=v=>v>0?'up':v<0?'dn':'nt';
+const link=m=>'https://pump.fun/coin/'+encodeURIComponent(m);
+let pw=ls.get('ms_pw',''),sel=ls.get('ms_sel','mom'),D=null,formFor='';
+
+async function api(url,body){const r=await fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-pass':pw},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  if(r.status===401){$('login').style.display='';$('app').style.display='none';throw new Error('401')}return r.json()}
+async function poll(){try{D=await api('/api/state');$('login').style.display='none';$('app').style.display='';render()}
+  catch(e){if(e.message!=='401'){const x=$('status');x.textContent='Server nicht erreichbar';x.className='chip off'}}}
+$('lf').onsubmit=e=>{e.preventDefault();pw=$('pw').value;ls.set('ms_pw',pw);poll()};
+
+function render(){
+  const x=$('status');x.textContent=D.mode==='demo'?'DEMO':D.status;x.className='chip '+(D.status==='LIVE'?'on':D.mode==='demo'?'demo':'off');
+  if(!D.S.find(s=>s.id===sel))sel=D.S[0].id;const s=D.S.find(q=>q.id===sel),st=s.stats;
+  $('cmp').innerHTML=D.S.map(q=>{const t=q.stats;return `<div class="row strat${q.id===sel?' sel':''}" data-s="${esc(q.id)}"><div class="n"><b>${esc(q.name)}${q.paused?' <span class="badge wt">Pause</span>':''}</b><small>${t.n} Trades · ${t.n?Math.round(t.win)+' %':'–'} · PF ${t.n?t.pf.toFixed(2):'–'} · DD ${q.maxDD.toFixed(2)} ◎ · ${q.open.length} offen</small></div><span class="badge ${cls(t.pnl)}">${sol(t.pnl)}</span></div>`}).join('');
+  $('sName').textContent='· '+s.name;$('sBal').textContent=st.eq.toFixed(3)+' ◎';
+  $('sPnl').innerHTML=`<span class="badge ${cls(st.pnl)}">${sol(st.pnl)}</span> <span class="badge ${cls(st.today)}" style="font-size:11px">${sol(st.today)}</span>`;
+  $('sWin').textContent=st.n?Math.round(st.win)+'%':'–';
+  $('sAvg').innerHTML=st.n?`<span style="color:var(--g)">${st.aw.toFixed(3)}</span> / <span style="color:var(--r)">${st.al.toFixed(3)}</span>`:'–';
+  $('cOpen').textContent=s.open.length;
+  $('open').innerHTML=s.open.length?s.open.map(p=>p.pending?`<div class="row"><div class="n"><b>${esc(p.sym)}</b><small>Kauf wird ausgeführt…</small></div><span class="badge wt">Order</span></div>`:
+    `<div class="row"><div class="n"><a href="${link(p.m)}" target="_blank" rel="noopener">${esc(p.sym)}</a><small>${esc(p.name)} · ${p.age}s · Hoch ${pct(p.hp)}<br><span class="badge ${p.sp>=0?'up':'wt'}">Stop ${pct(p.sp)}</span>${p.part?' <span class="badge up">Teil gesichert</span>':''}${p.busy?' <span class="badge wt">Order</span>':''}</small></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(p.gain)}">${pct(p.gain)}</span><button class="sec" style="min-height:34px;padding:5px 10px" data-sell="${esc(p.m)}">Verkauf</button></div></div>`).join(''):'<div class="empty">Keine offenen Positionen</div>';
+  $('cSeen').textContent=D.watched+' / '+D.seen;
+  $('feed').innerHTML=D.feed.length?D.feed.map(t=>{const b=t.devSold?'<span class="badge dn">Dev verkauft</span>':t.by.length?`<span class="badge pu">${esc(t.by.join(', '))}</span>`:'<span class="badge nt">beobachtet</span>';
+    return `<div class="row"><div class="n"><a href="${link(t.m)}" target="_blank" rel="noopener">${esc(t.sym)}</a><small>${t.age}s · MC ${(+t.mc).toFixed(0)} ◎ · ${t.buyers} Käufer · Netto 30s ${t.net>=0?'+':''}${t.net.toFixed(1)} ◎ · Top ${t.top.toFixed(0)}%</small></div>${b}</div>`}).join(''):'<div class="empty">Noch keine Coins.</div>';
+  $('hist').innerHTML=s.hist.length?s.hist.map(h=>`<div class="row"><div class="n"><b>${esc(h.sym)}</b><small>${esc(h.why)} · ${h.hold}s · ${new Date(h.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div><span class="badge ${cls(h.pnl)}">${pct(h.pct)} · ${sol(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine Trades</div>';
+  if(formFor!==sel)form();
+}
+const inp=(p,k,lb,v)=>`<div><label for="${p}${k}">${esc(lb)}</label><input id="${p}${k}" ${k==='black'?'':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
+function form(){const s=D.S.find(q=>q.id===sel);formFor=sel;$('fName').textContent=s.name;
+  $('gForm').innerHTML=Object.keys(D.G0).map(k=>inp('g_',k,GL[k]||k,D.g[k])).join('');
+  $('sForm').innerHTML=Object.keys(D.B).map(k=>inp('s_',k,SL[k]||k,s.cfg[k])).join('')}
+const act=async(u,b)=>{try{await api(u,b)}catch(e){}formFor='';poll()};
+$('cmp').onclick=e=>{const r=e.target.closest('[data-s]');if(r){sel=r.dataset.s;ls.set('ms_sel',sel);render()}};
+$('open').onclick=e=>{const m=e.target.dataset&&e.target.dataset.sell;if(m)act('/api/sell',{id:sel,mint:m})};
+$('bSave').onclick=async()=>{const g={},cfg={};for(const k in D.G0)g[k]=$('g_'+k).value;for(const k in D.B)cfg[k]=$('s_'+k).value;
+  await act('/api/config',{id:sel,g,cfg});$('bSave').textContent='✓ Gespeichert';setTimeout(()=>$('bSave').textContent='Speichern',1200)};
+$('bDef').onclick=()=>act('/api/default',{id:sel});
+function confirmBtn(b,txt,fn){let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;b.textContent=txt},3000);return}armed=false;b.textContent=txt;fn()}}
+confirmBtn($('bResS'),'Konto dieser Strategie zurücksetzen',()=>act('/api/reset',{id:sel}));
+confirmBtn($('bResA'),'Alles zurücksetzen',()=>act('/api/reset',{id:'all'}));
+poll();setInterval(()=>{if(!document.hidden)poll()},2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+}
+</script>
+</body>
+</html>
