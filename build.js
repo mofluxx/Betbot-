@@ -1,8 +1,8 @@
-// Baut die Browser-Version (../index.html) aus engine.js + public/index.html
-// Aufruf: node build-local.js
+// Baut index.html aus src/engine.js (Bot-Logik) + src/ui.html (Oberfläche)
+// Aufruf: node build.js
 const fs = require('fs'), path = require('path');
-const ui = fs.readFileSync(path.join(__dirname, 'public/index.html'), 'utf8');
-const eng = fs.readFileSync(path.join(__dirname, 'engine.js'), 'utf8');
+const ui = fs.readFileSync(path.join(__dirname, 'src/ui.html'), 'utf8');
+const eng = fs.readFileSync(path.join(__dirname, 'src/engine.js'), 'utf8');
 const adapter = `
 window.MS_ENGINE = (() => {
   const KEY = 'ms3_state';
@@ -19,6 +19,7 @@ window.MS_ENGINE = (() => {
   });
 })();`;
 const i = ui.indexOf('<script>');
-const out = ui.slice(0, i).replace('<!DOCTYPE html>\n', '<!DOCTYPE html>\n<!-- AUTOMATISCH ERZEUGT aus server/ – nicht direkt bearbeiten, sondern: node server/build-local.js -->\n') + '<script>\n' + eng.replace(/<\/script/gi, '<\\/script') + adapter + '\n</script>\n' + ui.slice(i);
-fs.writeFileSync(path.join(__dirname, '..', 'index.html'), out.replace('<title>MemeSniper Team</title>', '<title>MemeSniper Team · Browser</title>'));
+const out = ui.slice(0, i).replace('<!DOCTYPE html>\n', '<!DOCTYPE html>\n<!-- AUTOMATISCH ERZEUGT – nicht direkt bearbeiten. Quellen: src/engine.js + src/ui.html, dann: node build.js -->\n')
+  + '<script>\n' + eng.replace(/<\/script/gi, '<\\/script') + adapter + '\n</script>\n' + ui.slice(i);
+fs.writeFileSync(path.join(__dirname, 'index.html'), out);
 console.log('index.html gebaut');

@@ -1,9 +1,0 @@
-{
-  "name": "memesniper-server",
-  "version": "1.0.0",
-  "description": "MemeSniper Pro – Paper-Trading-Bot für Pump.fun, läuft 24/7",
-  "main": "bot.js",
-  "scripts": { "start": "node bot.js", "demo": "MODE=demo node bot.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "ws": "^8.18.0" }
-}

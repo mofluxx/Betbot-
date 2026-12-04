@@ -12,11 +12,12 @@ const PRE = [
   { id: 'safe', name: 'Konservativ', cfg: { ...B, minAge: 20, maxAge: 150, minBuyers: 25, minRatio: 2, minNet: 4, minMc: 50, maxMc: 150, maxTop: 10, maxDev: 1, sl: 15, trail: 15, ptp: 60, trail2: 30 } },
 ];
 
-let g = { ...G0 }, S;
+// Getrennte Konten: Demo und Live haben je eigenes Spielgeld, eigene Trades und Einstellungen
+let g = { ...G0 }, S, ACC = { live: null, demo: null }, curAcc = 'demo';
 const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, bal: g.start, hist: [], open: {}, peakEq: g.start, maxDD: 0 });
-try { const st = opt.load(); if (st) { g = Object.assign({}, G0, st.g); S = st.S; } } catch (e) { /* neu */ }
-if (!Array.isArray(S) || !S.length) S = PRE.map(fresh);
-else S.forEach(s => { const p = PRE.find(x => x.id === s.id); s.cfg = Object.assign({}, p ? p.cfg : B, s.cfg); s.open = s.open || {}; s.hist = s.hist || []; s.peakEq = s.peakEq ?? g.start; s.maxDD = s.maxDD || 0; });
+try { const st = opt.load(); if (st) { g = Object.assign({}, G0, st.g); if (st.acc) { ACC = st.acc; curAcc = st.cur === 'live' ? 'live' : 'demo'; } /* altes Format: alte Demo war unrealistisch -> frisch starten */ } } catch (e) { /* neu */ }
+const norm = a => { if (!Array.isArray(a) || !a.length) return PRE.map(fresh); PRE.forEach(p => { if (!a.find(x => x.id === p.id)) a.push(fresh(p)); }); a.forEach(s => { const p = PRE.find(x => x.id === s.id); s.cfg = Object.assign({}, p ? p.cfg : B, s.cfg); s.open = s.open || {}; s.hist = s.hist || []; s.peakEq = s.peakEq ?? g.start; s.maxDD = s.maxDD || 0; }); return a; };
+ACC.live = norm(ACC.live); ACC.demo = norm(ACC.demo); S = ACC[curAcc];
 
 const done = {}; S.forEach(s => done[s.id] = new Set());
 const tok = {}; let seen = 0, status = 'gestoppt', dirty = true, MODE = 'off';
@@ -33,15 +34,21 @@ const later = fn => setTimeout(fn, Math.max(0, +g.delay || 0));
 const save = () => { dirty = true; };
 setInterval(() => {
   if (!dirty) return; dirty = false;
-  try { opt.save({ g, S }); } catch (e) { log('Speichern fehlgeschlagen', e.message); }
+  try { opt.save({ g, acc: ACC, cur: curAcc }); } catch (e) { log('Speichern fehlgeschlagen', e.message); }
 }, 5000);
 
-// offene Positionen nach Neustart: Token-Stub anlegen
-for (const s of S) for (const m in s.open) {
-  const p = s.open[m]; p.busy = false;
-  if (p.entry == null) { s.bal += p.stake + g.prio; delete s.open[m]; continue; }
-  tok[m] = tok[m] || { m, name: p.name, sym: p.sym, dev: '', dev0: 0, t0: Date.now(), last: p.last || p.mc0, tr: [], buyers: new Set(), hold: new Map(), devSold: false, lastBuy: Date.now() };
+// Konto wechseln; offene Positionen bekommen einen Token-Stub, damit sie weiter bewacht werden
+function useAcc(a) {
+  curAcc = a; S = ACC[a]; for (const k in tok) delete tok[k];
+  S.forEach(s => { done[s.id] = new Set(); rej[s.id] = new Set(); });
+  for (const s of S) for (const m in s.open) {
+    const p = s.open[m]; p.busy = false;
+    if (p.entry == null) { s.bal += p.stake + g.prio; delete s.open[m]; continue; }
+    tok[m] = { m, name: p.name, sym: p.sym, dev: '', dev0: 0, t0: Date.now(), last: p.last || p.mc0, tr: [], buyers: new Set(), hold: new Map(), devSold: false, lastBuy: Date.now() };
+  }
+  save();
 }
+useAcc(curAcc);
 
 /* ---------- Verbindung zu PumpPortal ---------- */
 let ws = null, retry = 0, lastMsg = Date.now();
@@ -74,12 +81,13 @@ function startDemo() {
     const now = Date.now();
     if (Math.random() < 0.3) {
       const n = W1[Math.random() * W1.length | 0] + W2[Math.random() * W2.length | 0], m = 'DEMO' + Math.random().toString(36).slice(2, 12), f = Math.random(), mc = 28 + Math.random() * 3, dev = 'DEV' + m, dv = Math.random() * 2.5;
-      dm[m] = { mc, dev, t0: now, type: f < 0.65 ? 'rug' : f < 0.95 ? 'fade' : 'run', rugAt: 8 + Math.random() * 80, runEnd: 60 + Math.random() * 200, act: 2 };
+      // realistischer: 70 % Rug, 27 % Fade, 2,5 % kleiner Runner (×2–4), 0,5 % Moonshot (×10+)
+      dm[m] = { mc, dev, t0: now, type: f < 0.70 ? 'rug' : f < 0.97 ? 'fade' : 'run', moon: f >= 0.995, rugAt: 8 + Math.random() * 80, runEnd: f >= 0.995 ? 120 + Math.random() * 150 : 30 + Math.random() * 90, act: 2 };
       onMsg({ txType: 'create', mint: m, name: n, symbol: n.slice(0, 6), marketCapSol: mc, solAmount: dv, initialBuy: dv / mc * 1e9, traderPublicKey: dev });
     }
     for (const m in dm) {
       const d = dm[m], age = (now - d.t0) / 1000; if (age > 420) { delete dm[m]; continue; }
-      const drift = d.type === 'run' && age < d.runEnd ? 0.012 : d.type === 'fade' ? -0.004 : age < d.rugAt ? 0.006 : -0.02;
+      const drift = d.type === 'run' && age < d.runEnd ? (d.moon ? 0.008 : 0.004) : d.type === 'fade' ? -0.004 : age < d.rugAt ? 0.006 : -0.02;
       if (d.type === 'rug' && age >= d.rugAt && !d.rugged) { d.rugged = 1; d.mc *= 0.12; d.act = 0.4; onMsg({ txType: 'sell', mint: m, marketCapSol: d.mc, solAmount: 20, tokenAmount: 5e7, traderPublicKey: d.dev }); continue; }
       if (d.type !== 'run' || age > d.runEnd) d.act = Math.max(0.15, d.act * 0.995);
       const k = Math.random() < d.act / 2 ? 1 + (Math.random() * d.act | 0) : 0;
@@ -208,7 +216,8 @@ function coach() {
   if (!rows.length) t = `Noch keine abgeschlossenen Trades. Das Team beobachtet ${Object.keys(tok).length} Coins und wartet auf gute Signale.`;
   else {
     const b = rows[0], w = rows[rows.length - 1];
-    t = `Vorne: ${b.s.name} ${solS(b.st.pnl)} (${b.st.n} Trades, PF ${b.st.pf.toFixed(2)}).`;
+    t = `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto · Vorne: ${b.s.name} ${solS(b.st.pnl)} (${b.st.n} Trades, PF ${b.st.pf.toFixed(2)}).`;
+    if (b.st.n >= 20 && b.st.ex3 < 0) t += ` Achtung: Ohne die 3 besten Trades wäre ${b.s.name} bei ${solS(b.st.ex3)} – der Gewinn hängt an wenigen Glückstreffern.`;
     if (rows.length > 1) t += ` Hinten: ${w.s.name} ${solS(w.st.pnl)}.`;
     const cnt = {}; for (const s of S) for (const h of s.hist.slice(0, 50)) if (h.pnl < 0) { const k = h.why.replace('Teilverkauf + ', ''); cnt[k] = (cnt[k] || 0) + 1; }
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
@@ -216,6 +225,7 @@ function coach() {
     if (b.st.n >= 50 && b.st.pf > 1.2) t += ` ${b.s.name} ist nach ${b.st.n} Trades ein echter Kandidat.`;
     else if (b.st.n < 50) t += ` Für ein sicheres Urteil braucht es mind. 50 Trades.`;
   }
+  if (curAcc === 'demo') t += ' (Demo = Zufallsdaten, sagt nichts über echte Ergebnisse.)';
   AG.tip = t; AG.tipT = Date.now(); say('coach', t);
 }
 setTimeout(coach, 90000); setInterval(coach, 300000);
@@ -224,12 +234,14 @@ say('coach', 'Team ist online. Scout sucht Launches, Analyst prüft, Risiko-Mana
 /* ---------- Snapshot für die App ---------- */
 function stats(s) {
   const h = s.hist, w = h.filter(x => x.pnl > 0), l = h.filter(x => x.pnl <= 0), sw = w.reduce((a, x) => a + x.pnl, 0), sl = -l.reduce((a, x) => a + x.pnl, 0), eq = eqOf(s);
-  return { n: h.length, win: h.length ? w.length / h.length * 100 : 0, pf: sl > 0 ? sw / sl : (sw > 0 ? 99 : 0), aw: w.length ? sw / w.length : 0, al: l.length ? sl / l.length : 0, eq, pnl: eq - g.start, today: dayPnl(s) };
+  const srt = h.map(x => x.pnl).sort((a, b) => a - b), top3 = srt.slice(-3).filter(v => v > 0).reduce((a, v) => a + v, 0);
+  const med = srt.length ? (srt.length % 2 ? srt[srt.length >> 1] : (srt[srt.length / 2 - 1] + srt[srt.length / 2]) / 2) : 0;
+  return { n: h.length, win: h.length ? w.length / h.length * 100 : 0, pf: sl > 0 ? sw / sl : (sw > 0 ? 99 : 0), aw: w.length ? sw / w.length : 0, al: l.length ? sl / l.length : 0, eq, pnl: eq - g.start, today: dayPnl(s), ex3: eq - g.start - top3, med, best: srt.length ? srt[srt.length - 1] : 0 };
 }
 function snapshot() {
   const now = Date.now();
   return {
-    status, mode: MODE, seen, watched: Object.keys(tok).length, now, g, B, G0,
+    status, mode: MODE, acct: curAcc, seen, watched: Object.keys(tok).length, now, g, B, G0,
     ev: EV.slice(-100),
     agents: (() => {
       const nOpen = S.reduce((a, s) => a + Object.keys(s.open).length, 0), pend = S.reduce((a, s) => a + Object.values(s.open).filter(p => p.busy).length, 0);
@@ -249,6 +261,7 @@ function snapshot() {
         m, sym: p.sym, name: p.name, age: Math.round((now - p.t) / 1000), gain: gain(p, p.last), sp: (stopMc(s.cfg, p) / p.mc0 - 1) * 100, hp: (p.peak / p.mc0 - 1) * 100, part: p.part, busy: p.busy,
       }),
       hist: s.hist.slice(0, 60),
+      curve: (() => { let c = 0; const pts = s.hist.slice().reverse().map(x => c += x.pnl), st = Math.max(1, Math.ceil(pts.length / 150)); return pts.filter((_, i) => i % st === 0 || i === pts.length - 1); })(),
     })),
     feed: Object.values(tok).sort((a, b) => b.t0 - a.t0).slice(0, 25).map(tk => ({
       m: tk.m, sym: tk.sym, age: Math.round((now - tk.t0) / 1000), mc: tk.last, buyers: tk.buyers.size, net: flow(tk, 30, now).net, top: topPct(tk), devSold: tk.devSold,
@@ -268,20 +281,22 @@ function handle(url, d) {
   } else if (url === '/api/sell' && s) sell(s, String(d.mint), 1, 'Manuell');
   else if (url === '/api/default' && s) { s.cfg = { ...PRE.find(x => x.id === s.id).cfg }; }
   else if (url === '/api/reset') {
-    if (d.id === 'all') { S = PRE.map(fresh); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); }); say('coach', 'Alle Konten zurückgesetzt – neuer Start.'); }
+    if (d.id === 'all') { S = ACC[curAcc] = PRE.map(fresh); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); }); say('coach', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto zurückgesetzt – neuer Start.`); }
     else if (s) { const i = S.indexOf(s), cfg = s.cfg; S[i] = fresh(PRE.find(x => x.id === s.id)); S[i].cfg = cfg; done[s.id] = new Set(); }
-  } else return false;
+  } else if (url === '/api/acc' && MODE === 'off' && (d.acc === 'live' || d.acc === 'demo')) useAcc(d.acc);
+  else return false;
   save(); return true;
 }
 function start(mode) {
   stop(); MODE = mode === 'demo' ? 'demo' : 'live';
+  if (curAcc !== MODE) useAcc(MODE);
   say('coach', MODE === 'demo' ? 'Demo-Modus gestartet: Zufallsdaten, nur zum Testen.' : 'Live-Modus gestartet: echte Pump.fun-Daten.');
   if (MODE === 'demo') startDemo(); else connect();
 }
 function stop() {
   const was = MODE; MODE = 'off'; status = 'gestoppt';
   if (ws) { try { ws.terminate(); } catch (e) {} ws = null; }
-  if (demoT) { clearInterval(demoT); demoT = null; }
+  if (demoT) { clearInterval(demoT); demoT = null; for (const k in dm) delete dm[k]; }
   if (was !== 'off') say('coach', 'Team pausiert. Offene Positionen werden beim nächsten Start weiter bewacht.');
 }
 return { start, stop, snapshot, handle, get mode() { return MODE; } };

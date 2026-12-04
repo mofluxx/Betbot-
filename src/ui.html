@@ -97,24 +97,21 @@ nav div{display:flex;max-width:520px;width:100%;justify-content:space-around}
 nav button{flex:1;background:none;border:0;color:var(--mut);font:600 11px Inter,system-ui;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:50px;cursor:pointer;border-radius:12px}
 nav button svg{width:22px;height:22px}nav button.on{color:var(--ink);background:#1a2238}
 .tab{display:none}.tab.on{display:block;animation:pop .25s}
-.login{max-width:380px;margin:18vh auto 0}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:14px}.seg button{flex:1;border:0;background:none;color:var(--mut);font:600 13px Inter,system-ui;padding:9px;border-radius:9px;min-height:40px;cursor:pointer}.seg button.on{background:#1d2640;color:var(--ink)}.seg.lock button:not(.on){opacity:.4;cursor:not-allowed}
+.spark{width:100%;height:120px;display:block;margin-top:12px}.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <div class="top">
-  <div><h1>MemeSniper Team</h1><div class="mut sm" id="sub">6 Bots · Paper-Trading · läuft 24/7</div></div>
+  <div><h1>MemeSniper Team</h1><div class="mut sm" id="sub">6 Bots · Paper-Trading · läuft, solange die Seite offen ist</div></div>
   <span id="status" class="chip">lädt</span>
 </div>
-<div id="ctl" class="btns" style="display:none;margin:-2px 0 14px"><button class="b" id="cLive">▶ Live starten</button><button class="b sec" id="cDemo">Demo</button><button class="b sec" id="cStop">■ Stopp</button></div>
+<div id="ctl" class="btns" style="margin:-2px 0 8px"><button class="b" id="cLive">▶ Live starten</button><button class="b sec" id="cDemo">Demo</button><button class="b sec" id="cStop">■ Stopp</button></div>
+<div class="seg" id="acc"><button data-acc="demo">Demo-Konto</button><button data-acc="live">Live-Konto</button></div>
 
-<div id="login" class="card login" style="display:none">
-  <h2>Anmelden</h2><div class="mut sm" style="margin-bottom:10px">Server-Passwort eingeben</div>
-  <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Passwort"><div class="btns"><button class="b">Los</button></div></form>
-</div>
-
-<div id="app" style="display:none">
+<div id="app">
 <!-- TEAM -->
 <section class="tab on" id="t-team">
   <div class="card hero">
@@ -144,7 +141,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--ink);background:
 
 <!-- STRATEGIEN -->
 <section class="tab" id="t-strat">
-  <div class="card"><h2>Strategie-Vergleich</h2><div class="mut sm" style="margin:-4px 0 8px">PF = Profit-Faktor (über 1 = profitabel) · DD = max. Rückgang · antippen für Details</div><div id="cmp"></div></div>
+  <div class="card"><h2>Strategie-Vergleich <span id="accB" class="badge nt"></span></h2><div class="mut sm" style="margin:-4px 0 8px">PF = Profit-Faktor (über 1 = profitabel) · DD = max. Rückgang · antippen für Details</div><div id="cmp"></div></div>
   <div class="card" id="sDet"></div>
 </section>
 
@@ -164,14 +161,14 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--ink);background:
     <span class="formula">Wächter: Teilverkauf → Stop auf Einstieg · Dev-Verkauf → Notausstieg</span>
     <span class="formula">Coach: Auswertung alle 5 Min.</span>
     <h3>Zurücksetzen</h3>
-    <div class="btns" style="margin-top:0"><button class="b sec" id="bResS">Konto dieser Strategie zurücksetzen</button><button class="b red" id="bResA">Alles zurücksetzen</button><button class="b sec" id="bOut">Abmelden</button></div>
+    <div class="btns" style="margin-top:0"><button class="b sec" id="bResS">Konto dieser Strategie zurücksetzen</button><button class="b red" id="bResA">Aktuelles Konto komplett zurücksetzen</button></div>
   </div>
   <div class="mut sm">Paper-Trading mit Live-Daten von PumpPortal. Kein echtes Geld, keine Gewinngarantie.</div>
 </section>
 </div>
 </main>
 
-<nav id="nav" style="display:none"><div>
+<nav id="nav"><div>
   <button data-t="team" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Team</button>
   <button data-t="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Trades</button>
   <button data-t="strat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Strategien</button>
@@ -201,17 +198,13 @@ const cls=v=>v>0?'up':v<0?'dn':'nt';
 const link=m=>/^DEMO/.test(m)?null:'https://pump.fun/coin/'+encodeURIComponent(m);
 const name=(sym,m)=>{const l=link(m);return l?`<a href="${l}" target="_blank" rel="noopener">${esc(sym)}</a>`:`<b>${esc(sym)}</b>`};
 const hms=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-const LOCAL=window.MS_ENGINE||null;
-let pw=ls.get('ms_pw',''),sel=ls.get('ms_sel','mom'),tab=ls.get('ms_tab','team'),filt='all',D=null,formFor='',lastId=0,first=true;
+const LOCAL=window.MS_ENGINE;
+let sel=ls.get('ms_sel','mom'),tab=ls.get('ms_tab','team'),filt='all',D=null,formFor='',lastId=0,first=true;
 const chat=[],Q=[],act={};
 
 /* ---------- Server ---------- */
-async function api(url,body){if(LOCAL){if(url==='/api/state')return JSON.parse(JSON.stringify(LOCAL.snapshot()));LOCAL.handle(url,body);return{ok:true}}
-  const r=await fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-pass':pw},body:body?JSON.stringify(body):undefined,cache:'no-store'});
-  if(r.status===401){$('login').style.display='';$('app').style.display='none';$('nav').style.display='none';throw new Error('401')}return r.json()}
-async function poll(){try{D=await api('/api/state');$('login').style.display='none';$('app').style.display='';$('nav').style.display='';ingest();render()}
-  catch(e){if(e.message!=='401'){const x=$('status');x.textContent='Server offline';x.className='chip off'}}}
-$('lf').onsubmit=e=>{e.preventDefault();pw=$('pw').value;ls.set('ms_pw',pw);poll()};
+async function api(url,body){if(url==='/api/state')return JSON.parse(JSON.stringify(LOCAL.snapshot()));LOCAL.handle(url,body);return{ok:true}}
+async function poll(){D=await api('/api/state');ingest();render()}
 
 /* ---------- Team-Chat: neue Nachrichten nacheinander einblenden ---------- */
 function ingest(){const nw=D.ev.filter(e=>e.id>lastId);if(!nw.length)return;lastId=nw[nw.length-1].id;
@@ -241,7 +234,9 @@ $('agents').onclick=e=>{const c=e.target.closest('[data-a]');if(!c)return;const 
 /* ---------- Render ---------- */
 function render(){
   const x=$('status');x.textContent=D.mode==='demo'?'DEMO':D.status;x.className='chip '+(D.status==='LIVE'?'on':D.mode==='demo'?'demo':'off');
-  if(LOCAL){$('cLive').className='b'+(D.mode==='live'?'':' sec');$('cDemo').className='b'+(D.mode==='demo'?'':' sec')}
+  $('cLive').className='b'+(D.mode==='live'?'':' sec');$('cDemo').className='b'+(D.mode==='demo'?'':' sec');
+  for(const b of $('acc').children)b.classList.toggle('on',b.dataset.acc===D.acct);$('acc').classList.toggle('lock',D.mode!=='off');
+  $('sub').textContent=`6 Bots · ${D.acct==='demo'?'Demo-Konto (Zufallsdaten)':'Live-Konto (echte Daten)'} · läuft, solange die Seite offen ist`;
   if(!D.S.find(s=>s.id===sel))sel=D.S[0].id;
   const tot=D.S.reduce((a,s)=>a+s.stats.pnl,0),day=D.S.reduce((a,s)=>a+s.stats.today,0),no=D.S.reduce((a,s)=>a+s.open.length,0);
   $('kTot').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${sol(tot)}</span>`;$('kDay').innerHTML=`<span class="${day>=0?'pos':'neg'}">${sol(day)}</span>`;$('kOpen').textContent=no;
@@ -257,10 +252,17 @@ function render(){
   const hs=D.S.flatMap(s=>s.hist.map(h=>({...h,s:s.name}))).sort((a,b)=>b.t-a.t).slice(0,80);
   $('hist').innerHTML=hs.length?hs.map(h=>`<div class="row"><div class="n"><b>${esc(h.sym)}</b><small><span class="stg">${esc(h.s)}</span> ${esc(h.why)} · ${h.hold}s · ${new Date(h.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div><span class="badge ${cls(h.pnl)}">${pct(h.pct)} · ${sol(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine Trades</div>';
   // Strategien
+  $('accB').textContent=D.acct==='demo'?'Demo-Konto':'Live-Konto';$('accB').className='badge '+(D.acct==='demo'?'wt':'up');
   const mx=Math.max(0.001,...D.S.map(s=>Math.abs(s.stats.pnl)));
   $('cmp').innerHTML=D.S.map(q=>{const t=q.stats;return `<div class="row strat${q.id===sel?' sel':''}" data-st="${esc(q.id)}"><div class="n"><b>${esc(q.name)}${q.paused?' <span class="badge wt">Pause</span>':''}</b><small>${t.n} Trades · ${t.n?Math.round(t.win)+' %':'–'} · PF ${t.n?t.pf.toFixed(2):'–'} · DD ${q.maxDD.toFixed(2)} ◎ · ${q.open.length} offen</small><div class="bar"><i style="width:${Math.abs(t.pnl)/mx*100}%;background:${t.pnl>=0?'var(--g)':'var(--r)'}"></i></div></div><span class="badge ${cls(t.pnl)}">${sol(t.pnl)}</span></div>`}).join('');
   const s=D.S.find(q=>q.id===sel),st=s.stats;
-  $('sDet').innerHTML=`<h2>${esc(s.name)}</h2><div class="hero"><div class="kpi"><span>Kontostand</span><b class="num">${st.eq.toFixed(3)}</b></div><div class="kpi"><span>Trefferquote</span><b class="num">${st.n?Math.round(st.win)+'%':'–'}</b></div><div class="kpi"><span>Ø Gewinn / Verlust</span><b class="num" style="font-size:15px;white-space:nowrap"><span class="pos">${st.aw.toFixed(3)}</span> / <span class="neg">${st.al.toFixed(3)}</span></b></div></div>`;
+  const cv=s.curve||[];let sp='<div class="empty">Kurve erscheint nach den ersten Trades.</div>';
+  if(cv.length>1){const mn=Math.min(0,...cv),mxx=Math.max(0,...cv),W=600,H=120,X=i=>i/(cv.length-1)*W,Y=v=>H-6-(v-mn)/((mxx-mn)||1)*(H-12),last=cv[cv.length-1],col=last>=0?'#22c55e':'#ef4444';
+    const d=cv.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+    sp=`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#2a3350" stroke-dasharray="4 4"/><path d="${d} L${W} ${Y(0)} L0 ${Y(0)}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="mut sm">Gewinn-Kurve über ${s.stats.n} abgeschlossene Trades</div>`}
+  const robust=st.n>=20?(st.ex3<0?'<span class="badge dn">Glückstreffer-abhängig</span>':'<span class="badge up">robust</span>'):'<span class="badge nt">zu wenig Trades</span>';
+  $('sDet').innerHTML=`<h2>${esc(s.name)} ${robust}</h2><div class="hero"><div class="kpi"><span>Kontostand</span><b class="num">${st.eq.toFixed(3)}</b></div><div class="kpi"><span>Trefferquote</span><b class="num">${st.n?Math.round(st.win)+'%':'–'}</b></div><div class="kpi"><span>Ø Gewinn / Verlust</span><b class="num" style="font-size:15px;white-space:nowrap"><span class="pos">${st.aw.toFixed(3)}</span> / <span class="neg">${st.al.toFixed(3)}</span></b></div></div>
+  <div class="mgrid"><div class="kpi"><span>Ohne Top-3-Trades</span><b class="num ${st.ex3>=0?'pos':'neg'}" style="font-size:17px">${sol(st.ex3)}</b></div><div class="kpi"><span>Median je Trade</span><b class="num ${st.med>=0?'pos':'neg'}" style="font-size:17px">${sol(st.med)}</b></div><div class="kpi"><span>Bester Trade</span><b class="num" style="font-size:17px">${sol(st.best)}</b></div></div>${sp}`;
   if(formFor!==sel)form();
 }
 const inp=(p,k,lb,v)=>`<div><label for="${p}${k}">${esc(lb)}</label><input id="${p}${k}" ${k==='black'?'':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
@@ -280,8 +282,8 @@ $('bDef').onclick=()=>act2('/api/default',{id:sel});
 function confirmBtn(b,fn){const txt=b.textContent;let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;b.textContent=txt},3000);return}armed=false;b.textContent=txt;fn()}}
 confirmBtn($('bResS'),()=>act2('/api/reset',{id:sel}));
 confirmBtn($('bResA'),()=>act2('/api/reset',{id:'all'}));
-$('bOut').onclick=()=>{pw='';ls.set('ms_pw','');location.reload()};
-if(LOCAL){$('ctl').style.display='';$('bOut').style.display='none';$('sub').textContent='6 Bots · Browser-Version · läuft nur, solange die Seite offen ist';
+$('acc').onclick=e=>{const b=e.target.closest('[data-acc]');if(b&&D&&D.mode==='off'){first=true;lastId=0;chat.length=0;act2('/api/acc',{acc:b.dataset.acc})}};
+{
   const wake=async()=>{try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}};
   const go=m=>{if(m==='off')LOCAL.stop();else{LOCAL.start(m);wake()}ls.set('ms_mode',m);poll()};
   $('cLive').onclick=()=>go('live');$('cDemo').onclick=()=>go('demo');$('cStop').onclick=()=>go('off');
