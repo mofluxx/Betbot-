@@ -326,7 +326,8 @@ setInterval(pulse,500);
 
 /* Daten */
 async function api(url,body){if(url==='/api/state')return JSON.parse(JSON.stringify(LOCAL.snapshot()));LOCAL.handle(url,body);return{ok:true}}
-async function poll(){D=await api('/api/state');ingest();render()}
+let ep=null;
+async function poll(){D=await api('/api/state');if(ep!==null&&D.epoch!==ep){chat.length=0;Q.length=0;lastId=0;first=true;for(const k in act)delete act[k];renderChat()}ep=D.epoch;ingest();render()}
 
 function render(){
   const lv=$('live');lv.className='pill live '+(D.status==='LIVE'?'on':D.mode==='demo'?'demo on':'off');

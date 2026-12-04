@@ -267,7 +267,7 @@ const done = {}; S.forEach(s => done[s.id] = new Set());
 const tok = {}; let seen = 0, status = 'gestoppt', dirty = true, MODE = 'off';
 
 /* ---------- Team-Kommunikation (Agenten-Events) ---------- */
-let evId = 0; const EV = [], LAUNCH = [];
+let evId = 0, epoch = 0; const EV = [], LAUNCH = [];
 const AG = { rejected: 0, checked: 0, passed: 0, ok: 0, block: 0, orders: 0, saves: 0, moves: 0, tip: '', tipT: 0 };
 const rej = {}; S.forEach(s => rej[s.id] = new Set());
 const pctS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' %';
@@ -286,7 +286,15 @@ setInterval(() => {
 }, 5000);
 
 // Konto wechseln; offene Positionen bekommen einen Token-Stub, damit sie weiter bewacht werden
+// Team-Zähler, Chat und beobachtete Coins auf null (bei Konto-Reset und Kontowechsel)
+function resetTeam() {
+  for (const k in AG) AG[k] = typeof AG[k] === 'string' ? '' : 0;
+  EV.length = 0; LAUNCH.length = 0; seen = 0; epoch++;
+  for (const a in ACTM) ACTM[a] = {};
+  for (const m in tok) { if (!S.some(s => s.open[m])) { delete tok[m]; unsub(m); } }
+}
 function useAcc(a) {
+  resetTeam();
   curAcc = a; S = ACC[a]; for (const k in tok) delete tok[k];
   S.forEach(s => { done[s.id] = new Set(); rej[s.id] = new Set(); });
   for (const s of S) for (const m in s.open) {
@@ -489,7 +497,7 @@ function stats(s) {
 function snapshot() {
   const now = Date.now();
   return {
-    status, mode: MODE, acct: curAcc, seen, watched: Object.keys(tok).length, now, g, B, G0,
+    status, mode: MODE, acct: curAcc, epoch, seen, watched: Object.keys(tok).length, now, g, B, G0,
     ev: EV.slice(-100),
     agents: (() => {
       const nOpen = S.reduce((a, s) => a + Object.keys(s.open).length, 0), pend = S.reduce((a, s) => a + Object.values(s.open).filter(p => p.busy).length, 0);
@@ -535,7 +543,7 @@ function handle(url, d) {
   } else if (url === '/api/sell' && s) sell(s, String(d.mint), 1, 'Manuell');
   else if (url === '/api/default' && s) { s.cfg = { ...PRE.find(x => x.id === s.id).cfg }; }
   else if (url === '/api/reset') {
-    if (d.id === 'all') { S = ACC[curAcc] = PRE.map(fresh); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); }); say('coach', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto zurückgesetzt – neuer Start.`); }
+    if (d.id === 'all') { S = ACC[curAcc] = PRE.map(fresh); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); }); resetTeam(); say('coach', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto zurückgesetzt – neuer Start.`); }
     else if (s) { const i = S.indexOf(s), cfg = s.cfg; S[i] = fresh(PRE.find(x => x.id === s.id)); S[i].cfg = cfg; done[s.id] = new Set(); }
   } else if (url === '/api/acc' && MODE === 'off' && (d.acc === 'live' || d.acc === 'demo')) useAcc(d.acc);
   else return false;
@@ -658,7 +666,8 @@ setInterval(pulse,500);
 
 /* Daten */
 async function api(url,body){if(url==='/api/state')return JSON.parse(JSON.stringify(LOCAL.snapshot()));LOCAL.handle(url,body);return{ok:true}}
-async function poll(){D=await api('/api/state');ingest();render()}
+let ep=null;
+async function poll(){D=await api('/api/state');if(ep!==null&&D.epoch!==ep){chat.length=0;Q.length=0;lastId=0;first=true;for(const k in act)delete act[k];renderChat()}ep=D.epoch;ingest();render()}
 
 function render(){
   const lv=$('live');lv.className='pill live '+(D.status==='LIVE'?'on':D.mode==='demo'?'demo on':'off');
