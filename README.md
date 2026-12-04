@@ -16,7 +16,14 @@ App: https://mofluxx.github.io/Betbot-/
 - **Wächter** – Trailing Stop, Teilverkauf, Break-even, Notausstieg bei Dev-Verkauf
 - **Coach** – Auswertung alle 5 Min. mit Tipps
 
-4 Strategien laufen parallel: Momentum, Früh-Sniper, Spät-Momentum, Konservativ.
+4 Strategien laufen parallel:
+
+- **Momentum Pro** – kauft nur bei echtem Geldzufluss, sauberer Holder-Verteilung, ohne Bundle/Bots
+- **Graduation-Play** – kauft Coins kurz vor der Graduierung (~230–340 ◎ MC) und verkauft vor der Migration
+- **Smart Money** – kauft, wenn Wallets einsteigen, die schon mehrfach früh in Gewinnern waren (lernt selbst)
+- **Früh-Sniper (Vergleich)** – die alte Methode ohne Profi-Filter, als Messlatte
+
+Kosten realistisch: 1,25 % Pump.fun-Gebühr je Seite, Preiswirkung auf der Bonding Curve, Slippage, Priority Fee.
 
 ## Konten
 

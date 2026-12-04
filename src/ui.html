@@ -226,7 +226,9 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
       <div class="btns"><button class="b" id="bSave">Speichern</button><button class="b sec" id="bDef">Strategie auf Standard</button></div>
       <h3 class="sub">Regeln des Teams</h3>
       <span class="formula">Scout: meldet Launches und heiße Coins</span>
-      <span class="formula">Analyst: Alter, MC, Käufer, Käufe÷Verkäufe, Netto-Zufluss, Holder, Dev</span>
+      <span class="formula">Analyst: Alter, MC, Käufer, Käufe÷Verkäufe, Netto-Zufluss, Top-1/Top-10, Dev-Anteil, Bundle, Ø Kaufgröße, Bots, Smart-Money</span>
+      <span class="formula">Kosten: 1,25 % Gebühr je Seite + Preiswirkung auf der Bonding Curve (Einsatz ÷ vSOL) + Slippage</span>
+      <span class="formula">Graduierung bei ~410 ◎ MC (115 vSOL) → Graduation-Play verkauft vorher</span>
       <span class="formula">Risiko: Plätze, Guthaben, Tageslimit</span>
       <span class="formula">Händler: Ausführung nach Verzögerung ± Slippage</span>
       <span class="formula">Wächter: Stop = max(Einstieg × (1 − SL), Hoch × (1 − Trail))</span>
@@ -269,8 +271,8 @@ const I={
  acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>'),
  arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>')};
 const TABS=[['dash','Dashboard'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
-const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)'};
-const SL={stake:'Einsatz je Trade (◎)',minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',maxTop:'Max. Anteil größter Holder (%)',maxDev:'Max. Dev-Erstkauf (◎)',sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei (%, 0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
+const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)'};
+const SL={stake:'Einsatz je Trade (◎)',minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',maxTop:'Max. Anteil größter Holder (%)',maxTop10:'Max. Anteil Top-10-Holder (%)',maxDevPct:'Max. Dev-Anteil (%)',maxBundle:'Max. Bundle-/Sniper-Anteil am Start (%)',minAvgBuy:'Min. Ø Kaufgröße (◎)',maxMicro:'Max. Anteil Mini-Käufe/Bots (%)',minSmart:'Min. Smart-Money-Wallets (0 = egal)',maxDev:'Max. Dev-Erstkauf (◎)',gradExit:'Verkauf bei Bonding-Curve-% (0 = aus)',sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei (%, 0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -358,7 +360,7 @@ function render(){
     <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(p.gain)}">${pct(p.gain)}</span><button class="b sec mini" data-sell="${esc(p.m)}" data-s="${esc(p.sid)}">Verkauf</button></div></div>`).join(''):'<div class="empty">Keine offenen Positionen</div>';
   $('cSeen').textContent=D.watched+' / '+D.seen;
   $('feed').innerHTML=D.feed.length?D.feed.map(t=>{const b=t.devSold?'<span class="badge dn">Dev verkauft</span>':t.by.length?`<span class="badge up">${esc(t.by.join(', '))}</span>`:'<span class="badge nt">beobachtet</span>';
-    return `<div class="row"><div class="n">${nm(t.sym,t.m)}<small>${t.age}s · MC ${(+t.mc).toFixed(0)} ◎ · ${t.buyers} Käufer · Netto 30s ${t.net>=0?'+':''}${t.net.toFixed(1)} ◎ · Top ${t.top.toFixed(0)}%</small></div>${b}</div>`}).join(''):'<div class="empty">Noch keine Coins.</div>';
+    return `<div class="row"><div class="n">${nm(t.sym,t.m)}<small>${t.age}s · MC ${(+t.mc).toFixed(0)} ◎ · ${t.buyers} Käufer · Netto 30s ${t.net>=0?'+':''}${t.net.toFixed(1)} ◎ · Top ${t.top.toFixed(0)}% · Bundle ${t.bundle.toFixed(0)}% · Kurve ${t.prog.toFixed(0)}%${t.smart?` · ${t.smart} Smart`:''}</small></div>${b}</div>`}).join(''):'<div class="empty">Noch keine Coins.</div>';
   const hs=D.S.flatMap(s=>s.hist.map(h=>({...h,s:s.name}))).sort((a,b)=>b.t-a.t).slice(0,80);
   $('hist').innerHTML=hs.length?hs.map(h=>`<div class="row"><div class="n"><b>${esc(h.sym)}</b><small><span class="stg">${esc(h.s)}</span> ${esc(h.why)} · ${h.hold}s · ${new Date(h.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div><span class="badge ${cls(h.pnl)}">${pct(h.pct)} · ${sol(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine Trades</div>';
   // Analytics
