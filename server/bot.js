@@ -31,6 +31,14 @@ else S.forEach(s => { const p = PRE.find(x => x.id === s.id); s.cfg = Object.ass
 
 const done = {}; S.forEach(s => done[s.id] = new Set());
 const tok = {}; let seen = 0, status = 'startet', dirty = true;
+
+/* ---------- Team-Kommunikation (Agenten-Events) ---------- */
+let evId = 0; const EV = [], LAUNCH = [];
+const AG = { checked: 0, passed: 0, ok: 0, block: 0, orders: 0, saves: 0, moves: 0, tip: '', tipT: 0 };
+const rej = {}; S.forEach(s => rej[s.id] = new Set());
+const pctS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' %';
+const solS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(3) + ' ◎';
+function say(a, text, o = {}) { EV.push({ id: ++evId, t: Date.now(), a, text, ...o }); if (EV.length > 400) EV.shift(); }
 const F = () => 1 - g.fee / 100;
 const later = fn => setTimeout(fn, Math.max(0, +g.delay || 0));
 const save = () => { dirty = true; };
@@ -104,7 +112,7 @@ function onMsg(d) {
   if (d.txType === 'create') {
     const name = String(d.name || '?'), sym = String(d.symbol || '?'), bl = String(g.black).split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
     if (bl.some(w => (name + ' ' + sym).toLowerCase().includes(w))) return;
-    seen++;
+    seen++; LAUNCH.push(now);
     const tk = tok[m] = { m, name, sym, dev: String(d.traderPublicKey || ''), dev0: +d.solAmount || 0, t0: now, last: +d.marketCapSol, tr: [], buyers: new Set(), hold: new Map(), devSold: false, lastBuy: now };
     if (d.initialBuy) tk.hold.set(tk.dev, +d.initialBuy);
     sub(m); prune(now); for (const s of S) evalEntry(s, tk, now); return;
@@ -113,15 +121,16 @@ function onMsg(d) {
   const buy = d.txType === 'buy', sv = +d.solAmount || 0, who = String(d.traderPublicKey || ''), amt = +d.tokenAmount || 0;
   tk.last = +d.marketCapSol; tk.tr.push({ t: now, buy, sol: sv });
   while (tk.tr.length && tk.tr[0].t < now - 120000) tk.tr.shift();
-  if (buy) { tk.buyers.add(who); tk.lastBuy = now; tk.hold.set(who, (tk.hold.get(who) || 0) + amt); }
-  else { tk.hold.set(who, Math.max(0, (tk.hold.get(who) || 0) - amt)); if (who && who === tk.dev) tk.devSold = true; }
+  if (buy) { tk.buyers.add(who); tk.lastBuy = now; tk.hold.set(who, (tk.hold.get(who) || 0) + amt); if (tk.buyers.size === 12 && !tk.hot) { tk.hot = 1; say('scout', `${tk.sym} wird heiß: ${tk.buyers.size} Käufer nach ${Math.round((now - tk.t0) / 1000)} s, MC ${tk.last.toFixed(0)} ◎`, { m: tk.m }); } }
+  else { tk.hold.set(who, Math.max(0, (tk.hold.get(who) || 0) - amt)); if (who && who === tk.dev && !tk.devSold) { tk.devSold = true; if (tk.hot || S.some(s => s.open[m])) say('scout', `Achtung: Dev von ${tk.sym} verkauft!`, { m }); } }
   for (const s of S) { if (s.open[m]) check(s, m); else evalEntry(s, tk, now); }
 }
 function prune(now) {
   const lim = obsSec() * 1000, held = m => S.some(s => s.open[m]); let keys = Object.keys(tok);
-  for (const m of keys) if (now - tok[m].t0 > lim && !held(m)) { delete tok[m]; unsub(m); }
+  const drop = m => { delete tok[m]; unsub(m); for (const s of S) { rej[s.id].delete(m); rej[s.id].delete(m + 'r'); done[s.id].delete(m); } };
+  for (const m of keys) if (now - tok[m].t0 > lim && !held(m)) drop(m);
   keys = Object.keys(tok);
-  if (keys.length > 90) keys.sort((a, b) => tok[a].t0 - tok[b].t0).slice(0, keys.length - 90).forEach(m => { if (!held(m)) { delete tok[m]; unsub(m); } });
+  if (keys.length > 90) keys.sort((a, b) => tok[a].t0 - tok[b].t0).slice(0, keys.length - 90).forEach(m => { if (!held(m)) drop(m); });
 }
 
 /* ---------- Strategie-Logik ---------- */
@@ -129,15 +138,34 @@ const dayPnl = s => { const d = new Date().toDateString(); return s.hist.reduce(
 function evalEntry(s, tk, now) {
   const c = s.cfg, m = tk.m; if (done[s.id].has(m) || s.open[m]) return;
   const age = (now - tk.t0) / 1000; if (age < c.minAge || age > c.maxAge) return;
-  if (tk.devSold || tk.dev0 > c.maxDev || tk.last < c.minMc || tk.last > c.maxMc || tk.buyers.size < c.minBuyers) return;
-  const f = flow(tk, c.win, now); if (f.ratio < c.minRatio || f.net < c.minNet) return;
-  if (topPct(tk) > c.maxTop) return;
-  if (Object.keys(s.open).length >= g.maxOpen || s.bal < c.stake + g.prio) return;
-  if (g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss) return;
+  if (tk.last < c.minMc || tk.last > c.maxMc || tk.buyers.size < c.minBuyers) return;
+  if (!tk.chk) { tk.chk = 1; AG.checked++; }
+  const f = flow(tk, c.win, now), top = topPct(tk);
+  let why = '';
+  if (tk.devSold) why = 'Dev hat schon verkauft';
+  else if (tk.dev0 > c.maxDev) why = `Dev kaufte beim Start ${tk.dev0.toFixed(2)} ◎ (max ${c.maxDev})`;
+  else if (f.ratio < c.minRatio) why = `nur ${f.ratio.toFixed(1)}× mehr Käufe als Verkäufe (min ${c.minRatio})`;
+  else if (f.net < c.minNet) why = `Netto-Zufluss nur ${f.net.toFixed(1)} ◎ (min ${c.minNet})`;
+  else if (top > c.maxTop) why = `größter Holder hält ${top.toFixed(0)} % (max ${c.maxTop})`;
+  if (why) { if (!rej[s.id].has(m)) { rej[s.id].add(m); say('analyst', `${tk.sym} abgelehnt: ${why}`, { s: s.name, m }); } return; }
+  const pass = `${tk.sym} passt: ${tk.buyers.size} Käufer, ${f.ratio.toFixed(1)}× Käufe, Netto +${f.net.toFixed(1)} ◎, Top-Holder ${top.toFixed(0)} %`;
+  const n = Object.keys(s.open).length; let rb = '';
+  if (n >= g.maxOpen) rb = `alle ${g.maxOpen} Plätze belegt`;
+  else if (s.bal < c.stake + g.prio) rb = 'zu wenig Guthaben';
+  else if (g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss) rb = `Tageslimit −${g.dayLoss} ◎ erreicht, Pause bis morgen`;
+  if (rb) { if (!rej[s.id].has(m + 'r')) { rej[s.id].add(m + 'r'); AG.block++; say('analyst', pass, { s: s.name, m }); say('risk', `${tk.sym} blockiert: ${rb}`, { s: s.name, m }); } return; }
+  AG.passed++; AG.ok++;
+  say('analyst', pass, { s: s.name, m });
+  say('risk', `Freigabe: ${c.stake} ◎ in ${tk.sym} (Platz ${n + 1}/${g.maxOpen}, heute ${solS(dayPnl(s))})`, { s: s.name, m });
   done[s.id].add(m); s.bal -= c.stake + g.prio;
+  const sig = tk.last;
   s.open[m] = { name: tk.name, sym: tk.sym, stake: c.stake, entry: null, mc0: null, peak: 0, last: tk.last, t: now, rem: 1, got: 0, part: false, busy: true };
-  console.log(`[${s.name}] Kauf ${tk.sym} @ MC ${tk.last.toFixed(1)}`);
-  later(() => { const p = s.open[m]; if (!p) return; const mc = (tok[m] || {}).last || p.last; p.entry = mc * (1 + g.slip / 100); p.mc0 = mc; p.peak = mc; p.last = mc; p.t = Date.now(); p.busy = false; save(); check(s, m); });
+  later(() => {
+    const p = s.open[m]; if (!p) return; const mc = (tok[m] || {}).last || p.last;
+    p.entry = mc * (1 + g.slip / 100); p.mc0 = mc; p.peak = mc; p.last = mc; p.t = Date.now(); p.busy = false; AG.orders++;
+    say('trader', `Kauf ${p.sym} ausgeführt @ MC ${mc.toFixed(0)} ◎ (${pctS((mc / sig - 1) * 100)} seit Signal, ${g.slip} % Slippage)`, { s: s.name, m });
+    save(); check(s, m);
+  });
 }
 function stopMc(c, p) { const b = p.part ? p.mc0 : p.mc0 * (1 - c.sl / 100), tr = p.part ? c.trail2 : c.trail; return tr > 0 ? Math.max(b, p.peak * (1 - tr / 100)) : b; }
 const gain = (p, mc) => (F() * F() * mc * (1 - g.slip / 100) / p.entry - 1) * 100;
@@ -145,12 +173,13 @@ function check(s, m) {
   const p = s.open[m]; if (!p || p.busy || p.entry == null) return;
   const tk = tok[m], c = s.cfg, mc = tk ? tk.last : p.last;
   p.last = mc; p.peak = Math.max(p.peak, mc); const gn = gain(p, mc), age = (Date.now() - p.t) / 1000;
-  if (tk && tk.devSold) return sell(s, m, 1, 'Dev verkauft');
-  if (!p.part && c.ptp > 0 && gn >= c.ptp) return sell(s, m, Math.min(1, c.ptpPct / 100), 'Teilverkauf');
+  if (tk && tk.devSold) { AG.saves++; say('guard', `Alarm: Dev von ${p.sym} hat verkauft – Notausstieg!`, { s: s.name, m }); return sell(s, m, 1, 'Dev verkauft'); }
+  if (!p.part && c.ptp > 0 && gn >= c.ptp) { say('guard', `${p.sym} steht bei ${pctS(gn)}: verkaufe ${c.ptpPct} %, Einsatz wird gesichert`, { s: s.name, m }); return sell(s, m, Math.min(1, c.ptpPct / 100), 'Teilverkauf'); }
   if (c.tp > 0 && gn >= c.tp) return sell(s, m, 1, 'Take Profit');
-  const sm = stopMc(c, p);
+  const sm = stopMc(c, p), sp = (sm / p.mc0 - 1) * 100;
+  if (p.lsp == null) p.lsp = sp; else if (sp >= p.lsp + 10) { p.lsp = sp; AG.moves++; say('guard', `Stop für ${p.sym} nachgezogen auf ${pctS(sp)} (Hoch ${pctS((p.peak / p.mc0 - 1) * 100)})`, { s: s.name, m }); }
   if (mc <= sm) return sell(s, m, 1, sm > p.mc0 ? 'Trailing Stop (über Einstieg)' : p.part ? 'Break-even Stop' : sm > p.mc0 * (1 - c.sl / 100) ? 'Trailing Stop' : 'Stop Loss');
-  if (c.stall > 0 && tk && (Date.now() - tk.lastBuy) / 1000 >= c.stall) return sell(s, m, 1, 'Kein Momentum');
+  if (c.stall > 0 && tk && (Date.now() - tk.lastBuy) / 1000 >= c.stall) { say('guard', `${p.sym}: seit ${c.stall} s kein Käufer – Momentum weg, raus`, { s: s.name, m }); return sell(s, m, 1, 'Kein Momentum'); }
   if (c.maxHold > 0 && age >= c.maxHold) return sell(s, m, 1, 'Zeitlimit');
 }
 function sell(s, m, frac, why) {
@@ -160,7 +189,7 @@ function sell(s, m, frac, why) {
     const mc = tok[m] ? tok[m].last : p.last, amt = Math.min(1, frac) * p.rem;
     const out = Math.max(0, p.stake * amt * F() * F() * mc * (1 - g.slip / 100) / p.entry - g.prio);
     s.bal += out; p.got += out; p.rem -= amt; p.last = mc; p.busy = false;
-    if (frac < 1 && p.rem > 1e-9) { p.part = true; save(); return check(s, m); }
+    if (frac < 1 && p.rem > 1e-9) { p.part = true; AG.orders++; say('trader', `Teilverkauf ${p.sym}: ${out.toFixed(3)} ◎ zurück, Rest läuft weiter`, { s: s.name, m }); save(); return check(s, m); }
     close(s, m, why);
   });
 }
@@ -170,10 +199,37 @@ function close(s, m, why) {
   s.hist.unshift({ sym: p.sym, name: p.name, mint: m, pnl, pct: pnl / p.stake * 100, why: (p.part && why !== 'Teilverkauf' ? 'Teilverkauf + ' : '') + why, hold: Math.round((Date.now() - p.t) / 1000), t: Date.now() });
   s.hist = s.hist.slice(0, 2000); delete s.open[m];
   const eq = eqOf(s); s.peakEq = Math.max(s.peakEq, eq); s.maxDD = Math.max(s.maxDD, s.peakEq - eq);
+  AG.orders++; say('trader', `Verkauf ${p.sym}: ${pctS(pnl / p.stake * 100)} (${solS(pnl)}) · ${why}`, { s: s.name, m, pnl });
   console.log(`[${s.name}] Verkauf ${p.sym}: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(4)} SOL (${why})`);
   save();
 }
 setInterval(() => { prune(Date.now()); for (const s of S) for (const m in s.open) check(s, m); }, 1000);
+
+/* ---------- Scout- & Coach-Berichte ---------- */
+setInterval(() => {
+  const now = Date.now(); while (LAUNCH.length && LAUNCH[0] < now - 120000) LAUNCH.shift();
+  const hot = Object.values(tok).filter(t => t.hot && now - t.t0 < 120000).length;
+  say('scout', `Letzte 2 Min.: ${LAUNCH.length} neue Launches, ${hot} davon heiß. ${Object.keys(tok).length} Coins im Blick.`);
+}, 120000);
+const TIP = { 'Dev verkauft': 'Tipp: Min. Alter erhöhen oder Max. Holder-Anteil senken – Rugs kommen meist früh.', 'Stop Loss': 'Tipp: Einstiege kommen zu spät im Pump – Min. Netto-Zufluss oder Käufe÷Verkäufe erhöhen.', 'Kein Momentum': 'Tipp: Min. Käufer erhöhen oder Momentum-Fenster verkürzen.', 'Trailing Stop': 'Tipp: Trailing-Abstand etwas größer wählen, Meme-Coins schwanken stark.' };
+function coach() {
+  const rows = S.map(s => ({ s, st: stats(s) })).filter(r => r.st.n > 0).sort((a, b) => b.st.pnl - a.st.pnl);
+  let t;
+  if (!rows.length) t = `Noch keine abgeschlossenen Trades. Das Team beobachtet ${Object.keys(tok).length} Coins und wartet auf gute Signale.`;
+  else {
+    const b = rows[0], w = rows[rows.length - 1];
+    t = `Vorne: ${b.s.name} ${solS(b.st.pnl)} (${b.st.n} Trades, PF ${b.st.pf.toFixed(2)}).`;
+    if (rows.length > 1) t += ` Hinten: ${w.s.name} ${solS(w.st.pnl)}.`;
+    const cnt = {}; for (const s of S) for (const h of s.hist.slice(0, 50)) if (h.pnl < 0) { const k = h.why.replace('Teilverkauf + ', ''); cnt[k] = (cnt[k] || 0) + 1; }
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+    if (top) t += ` Häufigster Verlustgrund: „${top[0]}“ (${top[1]}×). ${TIP[top[0]] || ''}`;
+    if (b.st.n >= 50 && b.st.pf > 1.2) t += ` ${b.s.name} ist nach ${b.st.n} Trades ein echter Kandidat.`;
+    else if (b.st.n < 50) t += ` Für ein sicheres Urteil braucht es mind. 50 Trades.`;
+  }
+  AG.tip = t; AG.tipT = Date.now(); say('coach', t);
+}
+setTimeout(coach, 90000); setInterval(coach, 300000);
+say('coach', 'Team ist online. Scout sucht Launches, Analyst prüft, Risiko-Manager gibt frei, Händler kauft, Wächter passt auf.');
 
 /* ---------- Snapshot für die App ---------- */
 function stats(s) {
@@ -184,6 +240,19 @@ function snapshot() {
   const now = Date.now();
   return {
     status, mode: MODE, seen, watched: Object.keys(tok).length, now, g, B, G0,
+    ev: EV.slice(-100),
+    agents: (() => {
+      const nOpen = S.reduce((a, s) => a + Object.keys(s.open).length, 0), pend = S.reduce((a, s) => a + Object.values(s.open).filter(p => p.busy).length, 0);
+      const lpm = LAUNCH.filter(t => t > now - 60000).length;
+      return {
+        scout: `${Object.keys(tok).length} Coins im Blick · ${lpm} Launches/Min.`,
+        analyst: `${AG.checked} Kandidaten geprüft · ${AG.passed} empfohlen`,
+        risk: `${AG.ok} freigegeben · ${AG.block} blockiert`,
+        trader: `${AG.orders} Orders · ${pend} laufen gerade`,
+        guard: `${nOpen} Positionen bewacht · ${AG.saves} Notausstiege · ${AG.moves}× Stop nachgezogen`,
+        coach: AG.tipT ? `Letzte Analyse ${new Date(AG.tipT).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Erste Analyse in Kürze',
+      };
+    })(),
     S: S.map(s => ({
       id: s.id, name: s.name, cfg: s.cfg, maxDD: s.maxDD, stats: stats(s), paused: g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss,
       open: Object.entries(s.open).map(([m, p]) => p.entry == null ? { m, sym: p.sym, name: p.name, pending: true } : {
@@ -218,7 +287,7 @@ http.createServer(async (req, res) => {
   } else if (url === '/api/sell' && s) sell(s, String(d.mint), 1, 'Manuell');
   else if (url === '/api/default' && s) { s.cfg = { ...PRE.find(x => x.id === s.id).cfg }; }
   else if (url === '/api/reset') {
-    if (d.id === 'all') { S = PRE.map(fresh); S.forEach(x => done[x.id] = new Set()); }
+    if (d.id === 'all') { S = PRE.map(fresh); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); }); say('coach', 'Alle Konten zurückgesetzt – neuer Start.'); }
     else if (s) { const i = S.indexOf(s), cfg = s.cfg; S[i] = fresh(PRE.find(x => x.id === s.id)); S[i].cfg = cfg; done[s.id] = new Set(); }
   } else return json(res, 404, {});
   save(); json(res, 200, { ok: true });
