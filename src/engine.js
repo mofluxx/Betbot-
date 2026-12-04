@@ -24,11 +24,15 @@ const tok = {}; let seen = 0, status = 'gestoppt', dirty = true, MODE = 'off';
 
 /* ---------- Team-Kommunikation (Agenten-Events) ---------- */
 let evId = 0; const EV = [], LAUNCH = [];
-const AG = { checked: 0, passed: 0, ok: 0, block: 0, orders: 0, saves: 0, moves: 0, tip: '', tipT: 0 };
+const AG = { rejected: 0, checked: 0, passed: 0, ok: 0, block: 0, orders: 0, saves: 0, moves: 0, tip: '', tipT: 0 };
 const rej = {}; S.forEach(s => rej[s.id] = new Set());
 const pctS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' %';
 const solS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(3) + ' ◎';
-function say(a, text, o = {}) { EV.push({ id: ++evId, t: Date.now(), a, text, ...o }); if (EV.length > 400) EV.shift(); }
+const ACTM = { scout: {}, analyst: {}, risk: {}, trader: {}, guard: {}, coach: {} };
+function say(a, text, o = {}) {
+  const t = Date.now(); EV.push({ id: ++evId, t, a, text, ...o }); if (EV.length > 400) EV.shift();
+  const mn = Math.floor(t / 60000), h = ACTM[a]; if (h) { h[mn] = (h[mn] || 0) + 1; for (const k in h) if (k < mn - 40) delete h[k]; }
+}
 const F = () => 1 - g.fee / 100;
 const later = fn => setTimeout(fn, Math.max(0, +g.delay || 0));
 const save = () => { dirty = true; };
@@ -145,7 +149,7 @@ function evalEntry(s, tk, now) {
   else if (f.ratio < c.minRatio) why = `nur ${f.ratio.toFixed(1)}× mehr Käufe als Verkäufe (min ${c.minRatio})`;
   else if (f.net < c.minNet) why = `Netto-Zufluss nur ${f.net.toFixed(1)} ◎ (min ${c.minNet})`;
   else if (top > c.maxTop) why = `größter Holder hält ${top.toFixed(0)} % (max ${c.maxTop})`;
-  if (why) { if (!rej[s.id].has(m)) { rej[s.id].add(m); say('analyst', `${tk.sym} abgelehnt: ${why}`, { s: s.name, m }); } return; }
+  if (why) { if (!rej[s.id].has(m)) { rej[s.id].add(m); AG.rejected++; say('analyst', `${tk.sym} abgelehnt: ${why}`, { s: s.name, m }); } return; }
   const pass = `${tk.sym} passt: ${tk.buyers.size} Käufer, ${f.ratio.toFixed(1)}× Käufe, Netto +${f.net.toFixed(1)} ◎, Top-Holder ${top.toFixed(0)} %`;
   const n = Object.keys(s.open).length; let rb = '';
   if (n >= g.maxOpen) rb = `alle ${g.maxOpen} Plätze belegt`;
@@ -245,15 +249,21 @@ function snapshot() {
     ev: EV.slice(-100),
     agents: (() => {
       const nOpen = S.reduce((a, s) => a + Object.keys(s.open).length, 0), pend = S.reduce((a, s) => a + Object.values(s.open).filter(p => p.busy).length, 0);
-      const lpm = LAUNCH.filter(t => t > now - 60000).length;
-      return {
-        scout: `${Object.keys(tok).length} Coins im Blick · ${lpm} Launches/Min.`,
-        analyst: `${AG.checked} Kandidaten geprüft · ${AG.passed} empfohlen`,
-        risk: `${AG.ok} freigegeben · ${AG.block} blockiert`,
-        trader: `${AG.orders} Orders · ${pend} laufen gerade`,
-        guard: `${nOpen} Positionen bewacht · ${AG.saves} Notausstiege · ${AG.moves}× Stop nachgezogen`,
-        coach: AG.tipT ? `Letzte Analyse ${new Date(AG.tipT).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Erste Analyse in Kürze',
-      };
+      const lpm = LAUNCH.filter(t => t > now - 60000).length, hot = Object.values(tok).filter(t => t.hot).length;
+      const day = S.reduce((a, s) => a + dayPnl(s), 0), tot = S.reduce((a, s) => a + eqOf(s) - g.start, 0), mn = Math.floor(now / 60000);
+      const spark = a => Array.from({ length: 30 }, (_, i) => ACTM[a][mn - 29 + i] || 0);
+      const last = a => { for (let i = EV.length - 1; i >= 0; i--) if (EV[i].a === a) return EV[i].t; return 0; };
+      const L = (scout, analyst, risk, trader, guard, coach) => ({ scout, analyst, risk, trader, guard, coach });
+      const lines = L(
+        [['coins', `${Object.keys(tok).length} Coins im Blick`], ['rocket', `${lpm} Launches/Min.`], ['fire', `${hot} heiße Coins`]],
+        [['list', `${AG.checked} Kandidaten geprüft`], ['check', `${AG.passed} Empfehlungen`], ['x', `${AG.rejected} abgelehnt`]],
+        [['check', `${AG.ok} freigegeben`], ['block', `${AG.block} blockiert`], ['slot', `${nOpen}/${g.maxOpen * S.length} Plätze belegt`]],
+        [['list', `${AG.orders} Orders`], ['clock', `${pend} laufen gerade`], ['trend', `${solS(day)} heute`, day]],
+        [['shield', `${nOpen} Positionen bewacht`], ['alert', `${AG.saves} Notausstiege`], ['up', `${AG.moves}× Stop nachgezogen`]],
+        [['brain', AG.tipT ? `Analyse um ${new Date(AG.tipT).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Erste Analyse in Kürze'], ['acct', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto`], ['trend', `${solS(tot)} gesamt`, tot]],
+      );
+      const o = {}; for (const a in lines) o[a] = { lines: lines[a], spark: spark(a), last: last(a) };
+      return o;
     })(),
     S: S.map(s => ({
       id: s.id, name: s.name, cfg: s.cfg, maxDD: s.maxDD, stats: stats(s), paused: g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss,
