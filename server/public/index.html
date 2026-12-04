@@ -25,7 +25,7 @@ h1{font-size:24px;margin:0;line-height:1.1}h2{font-size:16px;margin:0 0 10px;dis
 @keyframes blink{50%{opacity:.25}}
 .card{background:linear-gradient(180deg,#131b2e,#0f1626);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
 .hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.kpi>span{display:block;font-size:11px;color:var(--mut)}.kpi b{font-size:22px;white-space:nowrap}
+.kpi>span{display:block;font-size:11px;color:var(--mut)}.kpi b{font-size:clamp(16px,5vw,22px);white-space:nowrap}
 .badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;white-space:nowrap;display:inline-block}
 .up{background:#062a17;color:var(--g)}.dn{background:#2a0b0b;color:var(--r)}.nt{background:#1d2640;color:var(--mut)}.wt{background:#2e1f05;color:var(--y)}
 .pos{color:var(--g)}.neg{color:var(--r)}
@@ -104,9 +104,10 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--ink);background:
 <body>
 <main>
 <div class="top">
-  <div><h1>MemeSniper Team</h1><div class="mut sm">6 Bots · Paper-Trading · läuft 24/7</div></div>
+  <div><h1>MemeSniper Team</h1><div class="mut sm" id="sub">6 Bots · Paper-Trading · läuft 24/7</div></div>
   <span id="status" class="chip">lädt</span>
 </div>
+<div id="ctl" class="btns" style="display:none;margin:-2px 0 14px"><button class="b" id="cLive">▶ Live starten</button><button class="b sec" id="cDemo">Demo</button><button class="b sec" id="cStop">■ Stopp</button></div>
 
 <div id="login" class="card login" style="display:none">
   <h2>Anmelden</h2><div class="mut sm" style="margin-bottom:10px">Server-Passwort eingeben</div>
@@ -200,11 +201,13 @@ const cls=v=>v>0?'up':v<0?'dn':'nt';
 const link=m=>/^DEMO/.test(m)?null:'https://pump.fun/coin/'+encodeURIComponent(m);
 const name=(sym,m)=>{const l=link(m);return l?`<a href="${l}" target="_blank" rel="noopener">${esc(sym)}</a>`:`<b>${esc(sym)}</b>`};
 const hms=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const LOCAL=window.MS_ENGINE||null;
 let pw=ls.get('ms_pw',''),sel=ls.get('ms_sel','mom'),tab=ls.get('ms_tab','team'),filt='all',D=null,formFor='',lastId=0,first=true;
 const chat=[],Q=[],act={};
 
 /* ---------- Server ---------- */
-async function api(url,body){const r=await fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-pass':pw},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+async function api(url,body){if(LOCAL){if(url==='/api/state')return JSON.parse(JSON.stringify(LOCAL.snapshot()));LOCAL.handle(url,body);return{ok:true}}
+  const r=await fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-pass':pw},body:body?JSON.stringify(body):undefined,cache:'no-store'});
   if(r.status===401){$('login').style.display='';$('app').style.display='none';$('nav').style.display='none';throw new Error('401')}return r.json()}
 async function poll(){try{D=await api('/api/state');$('login').style.display='none';$('app').style.display='';$('nav').style.display='';ingest();render()}
   catch(e){if(e.message!=='401'){const x=$('status');x.textContent='Server offline';x.className='chip off'}}}
@@ -238,6 +241,7 @@ $('agents').onclick=e=>{const c=e.target.closest('[data-a]');if(!c)return;const 
 /* ---------- Render ---------- */
 function render(){
   const x=$('status');x.textContent=D.mode==='demo'?'DEMO':D.status;x.className='chip '+(D.status==='LIVE'?'on':D.mode==='demo'?'demo':'off');
+  if(LOCAL){$('cLive').className='b'+(D.mode==='live'?'':' sec');$('cDemo').className='b'+(D.mode==='demo'?'':' sec')}
   if(!D.S.find(s=>s.id===sel))sel=D.S[0].id;
   const tot=D.S.reduce((a,s)=>a+s.stats.pnl,0),day=D.S.reduce((a,s)=>a+s.stats.today,0),no=D.S.reduce((a,s)=>a+s.open.length,0);
   $('kTot').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${sol(tot)}</span>`;$('kDay').innerHTML=`<span class="${day>=0?'pos':'neg'}">${sol(day)}</span>`;$('kOpen').textContent=no;
@@ -277,6 +281,12 @@ function confirmBtn(b,fn){const txt=b.textContent;let armed=false;b.onclick=()=>
 confirmBtn($('bResS'),()=>act2('/api/reset',{id:sel}));
 confirmBtn($('bResA'),()=>act2('/api/reset',{id:'all'}));
 $('bOut').onclick=()=>{pw='';ls.set('ms_pw','');location.reload()};
+if(LOCAL){$('ctl').style.display='';$('bOut').style.display='none';$('sub').textContent='6 Bots · Browser-Version · läuft nur, solange die Seite offen ist';
+  const wake=async()=>{try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}};
+  const go=m=>{if(m==='off')LOCAL.stop();else{LOCAL.start(m);wake()}ls.set('ms_mode',m);poll()};
+  $('cLive').onclick=()=>go('live');$('cDemo').onclick=()=>go('demo');$('cStop').onclick=()=>go('off');
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LOCAL.mode!=='off')wake()});
+  const m0=ls.get('ms_mode','off');if(m0!=='off')go(m0)}
 show(tab);poll();setInterval(()=>{if(!document.hidden)poll()},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 }

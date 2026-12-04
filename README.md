@@ -9,6 +9,9 @@ Zwei Versionen:
 | Browser-Version | `index.html` (GitHub Pages) | ❌ nur solange der Tab offen ist |
 | **Server-Version** | `server/` | ✅ 24/7 |
 
+Beide nutzen dieselbe Engine (`server/engine.js`) und dieselbe Team-Oberfläche (`server/public/index.html`).
+Nach Änderungen die Browser-Version neu bauen: `node server/build-local.js`
+
 ## Server-Version starten
 
 Voraussetzung: Node.js 18 oder neuer.

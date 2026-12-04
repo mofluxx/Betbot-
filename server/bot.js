@@ -2,6 +2,7 @@
 // Start: npm install && npm start   |   Env: PORT, PASSWORD, MODE=live|demo, DATA_DIR
 const http = require('http'), fs = require('fs'), path = require('path');
 const WebSocket = require('ws');
+const { createEngine } = require('./engine');
 
 const PORT = +process.env.PORT || 3000;
 const PASS = process.env.PASSWORD || '';
@@ -10,265 +11,13 @@ const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(DATA, { recursive: true });
 const FILE = path.join(DATA, 'state.json');
 
-/* ---------- Einstellungen & Strategien ---------- */
-const G0 = { start: 5, maxOpen: 3, delay: 1500, slip: 5, fee: 1, prio: 0.0005, dayLoss: 1, black: 'test,rug,scam' };
-const B = { stake: 0.1, minAge: 15, maxAge: 120, win: 30, minBuyers: 15, minRatio: 1.5, minNet: 2, minMc: 35, maxMc: 120, maxTop: 15, maxDev: 2, sl: 20, trail: 20, ptp: 100, ptpPct: 50, trail2: 35, tp: 0, stall: 45, maxHold: 0 };
-const PRE = [
-  { id: 'mom', name: 'Momentum', cfg: { ...B } },
-  { id: 'early', name: 'Früh-Sniper', cfg: { ...B, minAge: 0, maxAge: 15, win: 15, minBuyers: 5, minRatio: 1, minNet: 0, minMc: 0, maxMc: 45, maxTop: 100, sl: 25, stall: 30 } },
-  { id: 'late', name: 'Spät-Momentum', cfg: { ...B, minAge: 45, maxAge: 300, win: 60, minBuyers: 40, minRatio: 1.3, minNet: 5, minMc: 100, maxMc: 300, maxTop: 12, sl: 18, trail: 18, stall: 60 } },
-  { id: 'safe', name: 'Konservativ', cfg: { ...B, minAge: 20, maxAge: 150, minBuyers: 25, minRatio: 2, minNet: 4, minMc: 50, maxMc: 150, maxTop: 10, maxDev: 1, sl: 15, trail: 15, ptp: 60, trail2: 30 } },
-];
+const E = createEngine({
+  load: () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) { return null; } },
+  save: st => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(st)); fs.renameSync(FILE + '.tmp', FILE); },
+  WS: WebSocket,
+  log: (...a) => console.log(...a),
+});
 
-let g = { ...G0 }, S;
-const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, bal: g.start, hist: [], open: {}, peakEq: g.start, maxDD: 0 });
-try {
-  const st = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  g = Object.assign({}, G0, st.g); S = st.S;
-} catch (e) { /* neu */ }
-if (!Array.isArray(S) || !S.length) S = PRE.map(fresh);
-else S.forEach(s => { const p = PRE.find(x => x.id === s.id); s.cfg = Object.assign({}, p ? p.cfg : B, s.cfg); s.open = s.open || {}; s.hist = s.hist || []; s.peakEq = s.peakEq ?? g.start; s.maxDD = s.maxDD || 0; });
-
-const done = {}; S.forEach(s => done[s.id] = new Set());
-const tok = {}; let seen = 0, status = 'startet', dirty = true;
-
-/* ---------- Team-Kommunikation (Agenten-Events) ---------- */
-let evId = 0; const EV = [], LAUNCH = [];
-const AG = { checked: 0, passed: 0, ok: 0, block: 0, orders: 0, saves: 0, moves: 0, tip: '', tipT: 0 };
-const rej = {}; S.forEach(s => rej[s.id] = new Set());
-const pctS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' %';
-const solS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(3) + ' ◎';
-function say(a, text, o = {}) { EV.push({ id: ++evId, t: Date.now(), a, text, ...o }); if (EV.length > 400) EV.shift(); }
-const F = () => 1 - g.fee / 100;
-const later = fn => setTimeout(fn, Math.max(0, +g.delay || 0));
-const save = () => { dirty = true; };
-setInterval(() => {
-  if (!dirty) return; dirty = false;
-  try { fs.writeFileSync(FILE + '.tmp', JSON.stringify({ g, S })); fs.renameSync(FILE + '.tmp', FILE); } catch (e) { console.error('Speichern fehlgeschlagen', e.message); }
-}, 5000);
-
-// offene Positionen nach Neustart: Token-Stub anlegen
-for (const s of S) for (const m in s.open) {
-  const p = s.open[m]; p.busy = false;
-  if (p.entry == null) { s.bal += p.stake + g.prio; delete s.open[m]; continue; }
-  tok[m] = tok[m] || { m, name: p.name, sym: p.sym, dev: '', dev0: 0, t0: Date.now(), last: p.last || p.mc0, tr: [], buyers: new Set(), hold: new Map(), devSold: false, lastBuy: Date.now() };
-}
-
-/* ---------- Verbindung zu PumpPortal ---------- */
-let ws = null, retry = 0, lastMsg = Date.now();
-const send = o => { if (MODE === 'live' && ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
-const sub = m => send({ method: 'subscribeTokenTrade', keys: [m] });
-const unsub = m => send({ method: 'unsubscribeTokenTrade', keys: [m] });
-function connect() {
-  status = 'verbinde…';
-  ws = new WebSocket('wss://pumpportal.fun/api/data');
-  ws.on('open', () => {
-    retry = 0; status = 'LIVE'; lastMsg = Date.now(); console.log('Verbunden mit PumpPortal');
-    send({ method: 'subscribeNewToken' });
-    const k = Object.keys(tok); if (k.length) send({ method: 'subscribeTokenTrade', keys: k });
-  });
-  ws.on('message', buf => { lastMsg = Date.now(); try { onMsg(JSON.parse(buf.toString())); } catch (_) {} });
-  ws.on('close', () => { status = 'getrennt – neu…'; const t = Math.min(30000, 1000 * 2 ** retry++); console.log('Getrennt, neuer Versuch in', t, 'ms'); setTimeout(connect, t); });
-  ws.on('error', e => console.error('WS-Fehler', e.message));
-}
-// Watchdog: 90 s keine Daten -> Verbindung neu aufbauen
-setInterval(() => { if (MODE === 'live' && ws && ws.readyState === 1 && Date.now() - lastMsg > 90000) { console.log('Keine Daten – reconnect'); ws.terminate(); } }, 15000);
-
-/* ---------- Demo (Zufallsdaten) ---------- */
-const rnd = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-const W1 = ['PEPE', 'DOGE', 'CAT', 'FROG', 'MOON', 'WIF', 'BONK', 'CHAD', 'GIGA', 'NEKO', 'APE', 'BULL'], W2 = ['INU', 'AI', 'COIN', 'KING', 'X', 'GPT', 'MAX', 'SOL', 'CLUB'];
-const dm = {};
-function startDemo() {
-  status = 'DEMO';
-  setInterval(() => {
-    const now = Date.now();
-    if (Math.random() < 0.3) {
-      const n = W1[Math.random() * W1.length | 0] + W2[Math.random() * W2.length | 0], m = 'DEMO' + Math.random().toString(36).slice(2, 12), f = Math.random(), mc = 28 + Math.random() * 3, dev = 'DEV' + m, dv = Math.random() * 2.5;
-      dm[m] = { mc, dev, t0: now, type: f < 0.65 ? 'rug' : f < 0.95 ? 'fade' : 'run', rugAt: 8 + Math.random() * 80, runEnd: 60 + Math.random() * 200, act: 2 };
-      onMsg({ txType: 'create', mint: m, name: n, symbol: n.slice(0, 6), marketCapSol: mc, solAmount: dv, initialBuy: dv / mc * 1e9, traderPublicKey: dev });
-    }
-    for (const m in dm) {
-      const d = dm[m], age = (now - d.t0) / 1000; if (age > 420) { delete dm[m]; continue; }
-      const drift = d.type === 'run' && age < d.runEnd ? 0.012 : d.type === 'fade' ? -0.004 : age < d.rugAt ? 0.006 : -0.02;
-      if (d.type === 'rug' && age >= d.rugAt && !d.rugged) { d.rugged = 1; d.mc *= 0.12; d.act = 0.4; onMsg({ txType: 'sell', mint: m, marketCapSol: d.mc, solAmount: 20, tokenAmount: 5e7, traderPublicKey: d.dev }); continue; }
-      if (d.type !== 'run' || age > d.runEnd) d.act = Math.max(0.15, d.act * 0.995);
-      const k = Math.random() < d.act / 2 ? 1 + (Math.random() * d.act | 0) : 0;
-      for (let i = 0; i < k; i++) {
-        const buy = Math.random() < 0.5 + drift * 25, s = 0.05 + (-Math.log(Math.random())) * 0.5;
-        d.mc = Math.max(2, d.mc * Math.exp(drift + 0.035 * rnd()));
-        onMsg({ txType: buy ? 'buy' : 'sell', mint: m, marketCapSol: d.mc, solAmount: s, tokenAmount: s / d.mc * 1e9, traderPublicKey: 'W' + (Math.random() * 400 | 0) });
-      }
-    }
-  }, 700);
-}
-
-/* ---------- Token-Analyse ---------- */
-const topPct = tk => { let mx = 0; for (const v of tk.hold.values()) if (v > mx) mx = v; return mx / 1e9 * 100; };
-function flow(tk, sec, now) { const w = now - sec * 1000; let b = 0, s = 0, net = 0; for (const x of tk.tr) { if (x.t < w) continue; if (x.buy) { b++; net += x.sol; } else { s++; net -= x.sol; } } return { b, s, net, ratio: s ? b / s : b }; }
-const obsSec = () => Math.max(...S.map(s => +s.cfg.maxAge || 0)) + 10;
-function onMsg(d) {
-  if (!d || !d.mint || d.marketCapSol == null) return;
-  const now = Date.now(), m = d.mint;
-  if (d.txType === 'create') {
-    const name = String(d.name || '?'), sym = String(d.symbol || '?'), bl = String(g.black).split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
-    if (bl.some(w => (name + ' ' + sym).toLowerCase().includes(w))) return;
-    seen++; LAUNCH.push(now);
-    const tk = tok[m] = { m, name, sym, dev: String(d.traderPublicKey || ''), dev0: +d.solAmount || 0, t0: now, last: +d.marketCapSol, tr: [], buyers: new Set(), hold: new Map(), devSold: false, lastBuy: now };
-    if (d.initialBuy) tk.hold.set(tk.dev, +d.initialBuy);
-    sub(m); prune(now); for (const s of S) evalEntry(s, tk, now); return;
-  }
-  const tk = tok[m]; if (!tk) return;
-  const buy = d.txType === 'buy', sv = +d.solAmount || 0, who = String(d.traderPublicKey || ''), amt = +d.tokenAmount || 0;
-  tk.last = +d.marketCapSol; tk.tr.push({ t: now, buy, sol: sv });
-  while (tk.tr.length && tk.tr[0].t < now - 120000) tk.tr.shift();
-  if (buy) { tk.buyers.add(who); tk.lastBuy = now; tk.hold.set(who, (tk.hold.get(who) || 0) + amt); if (tk.buyers.size === 12 && !tk.hot) { tk.hot = 1; say('scout', `${tk.sym} wird heiß: ${tk.buyers.size} Käufer nach ${Math.round((now - tk.t0) / 1000)} s, MC ${tk.last.toFixed(0)} ◎`, { m: tk.m }); } }
-  else { tk.hold.set(who, Math.max(0, (tk.hold.get(who) || 0) - amt)); if (who && who === tk.dev && !tk.devSold) { tk.devSold = true; if (tk.hot || S.some(s => s.open[m])) say('scout', `Achtung: Dev von ${tk.sym} verkauft!`, { m }); } }
-  for (const s of S) { if (s.open[m]) check(s, m); else evalEntry(s, tk, now); }
-}
-function prune(now) {
-  const lim = obsSec() * 1000, held = m => S.some(s => s.open[m]); let keys = Object.keys(tok);
-  const drop = m => { delete tok[m]; unsub(m); for (const s of S) { rej[s.id].delete(m); rej[s.id].delete(m + 'r'); done[s.id].delete(m); } };
-  for (const m of keys) if (now - tok[m].t0 > lim && !held(m)) drop(m);
-  keys = Object.keys(tok);
-  if (keys.length > 90) keys.sort((a, b) => tok[a].t0 - tok[b].t0).slice(0, keys.length - 90).forEach(m => { if (!held(m)) drop(m); });
-}
-
-/* ---------- Strategie-Logik ---------- */
-const dayPnl = s => { const d = new Date().toDateString(); return s.hist.reduce((a, h) => new Date(h.t).toDateString() === d ? a + h.pnl : a, 0); };
-function evalEntry(s, tk, now) {
-  const c = s.cfg, m = tk.m; if (done[s.id].has(m) || s.open[m]) return;
-  const age = (now - tk.t0) / 1000; if (age < c.minAge || age > c.maxAge) return;
-  if (tk.last < c.minMc || tk.last > c.maxMc || tk.buyers.size < c.minBuyers) return;
-  if (!tk.chk) { tk.chk = 1; AG.checked++; }
-  const f = flow(tk, c.win, now), top = topPct(tk);
-  let why = '';
-  if (tk.devSold) why = 'Dev hat schon verkauft';
-  else if (tk.dev0 > c.maxDev) why = `Dev kaufte beim Start ${tk.dev0.toFixed(2)} ◎ (max ${c.maxDev})`;
-  else if (f.ratio < c.minRatio) why = `nur ${f.ratio.toFixed(1)}× mehr Käufe als Verkäufe (min ${c.minRatio})`;
-  else if (f.net < c.minNet) why = `Netto-Zufluss nur ${f.net.toFixed(1)} ◎ (min ${c.minNet})`;
-  else if (top > c.maxTop) why = `größter Holder hält ${top.toFixed(0)} % (max ${c.maxTop})`;
-  if (why) { if (!rej[s.id].has(m)) { rej[s.id].add(m); say('analyst', `${tk.sym} abgelehnt: ${why}`, { s: s.name, m }); } return; }
-  const pass = `${tk.sym} passt: ${tk.buyers.size} Käufer, ${f.ratio.toFixed(1)}× Käufe, Netto +${f.net.toFixed(1)} ◎, Top-Holder ${top.toFixed(0)} %`;
-  const n = Object.keys(s.open).length; let rb = '';
-  if (n >= g.maxOpen) rb = `alle ${g.maxOpen} Plätze belegt`;
-  else if (s.bal < c.stake + g.prio) rb = 'zu wenig Guthaben';
-  else if (g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss) rb = `Tageslimit −${g.dayLoss} ◎ erreicht, Pause bis morgen`;
-  if (rb) { if (!rej[s.id].has(m + 'r')) { rej[s.id].add(m + 'r'); AG.block++; say('analyst', pass, { s: s.name, m }); say('risk', `${tk.sym} blockiert: ${rb}`, { s: s.name, m }); } return; }
-  AG.passed++; AG.ok++;
-  say('analyst', pass, { s: s.name, m });
-  say('risk', `Freigabe: ${c.stake} ◎ in ${tk.sym} (Platz ${n + 1}/${g.maxOpen}, heute ${solS(dayPnl(s))})`, { s: s.name, m });
-  done[s.id].add(m); s.bal -= c.stake + g.prio;
-  const sig = tk.last;
-  s.open[m] = { name: tk.name, sym: tk.sym, stake: c.stake, entry: null, mc0: null, peak: 0, last: tk.last, t: now, rem: 1, got: 0, part: false, busy: true };
-  later(() => {
-    const p = s.open[m]; if (!p) return; const mc = (tok[m] || {}).last || p.last;
-    p.entry = mc * (1 + g.slip / 100); p.mc0 = mc; p.peak = mc; p.last = mc; p.t = Date.now(); p.busy = false; AG.orders++;
-    say('trader', `Kauf ${p.sym} ausgeführt @ MC ${mc.toFixed(0)} ◎ (${pctS((mc / sig - 1) * 100)} seit Signal, ${g.slip} % Slippage)`, { s: s.name, m });
-    save(); check(s, m);
-  });
-}
-function stopMc(c, p) { const b = p.part ? p.mc0 : p.mc0 * (1 - c.sl / 100), tr = p.part ? c.trail2 : c.trail; return tr > 0 ? Math.max(b, p.peak * (1 - tr / 100)) : b; }
-const gain = (p, mc) => (F() * F() * mc * (1 - g.slip / 100) / p.entry - 1) * 100;
-function check(s, m) {
-  const p = s.open[m]; if (!p || p.busy || p.entry == null) return;
-  const tk = tok[m], c = s.cfg, mc = tk ? tk.last : p.last;
-  p.last = mc; p.peak = Math.max(p.peak, mc); const gn = gain(p, mc), age = (Date.now() - p.t) / 1000;
-  if (tk && tk.devSold) { AG.saves++; say('guard', `Alarm: Dev von ${p.sym} hat verkauft – Notausstieg!`, { s: s.name, m }); return sell(s, m, 1, 'Dev verkauft'); }
-  if (!p.part && c.ptp > 0 && gn >= c.ptp) { say('guard', `${p.sym} steht bei ${pctS(gn)}: verkaufe ${c.ptpPct} %, Einsatz wird gesichert`, { s: s.name, m }); return sell(s, m, Math.min(1, c.ptpPct / 100), 'Teilverkauf'); }
-  if (c.tp > 0 && gn >= c.tp) return sell(s, m, 1, 'Take Profit');
-  const sm = stopMc(c, p), sp = (sm / p.mc0 - 1) * 100;
-  if (p.lsp == null) p.lsp = sp; else if (sp >= p.lsp + 10) { p.lsp = sp; AG.moves++; say('guard', `Stop für ${p.sym} nachgezogen auf ${pctS(sp)} (Hoch ${pctS((p.peak / p.mc0 - 1) * 100)})`, { s: s.name, m }); }
-  if (mc <= sm) return sell(s, m, 1, sm > p.mc0 ? 'Trailing Stop (über Einstieg)' : p.part ? 'Break-even Stop' : sm > p.mc0 * (1 - c.sl / 100) ? 'Trailing Stop' : 'Stop Loss');
-  if (c.stall > 0 && tk && (Date.now() - tk.lastBuy) / 1000 >= c.stall) { say('guard', `${p.sym}: seit ${c.stall} s kein Käufer – Momentum weg, raus`, { s: s.name, m }); return sell(s, m, 1, 'Kein Momentum'); }
-  if (c.maxHold > 0 && age >= c.maxHold) return sell(s, m, 1, 'Zeitlimit');
-}
-function sell(s, m, frac, why) {
-  const p = s.open[m]; if (!p || p.busy) return; p.busy = true;
-  later(() => {
-    const p = s.open[m]; if (!p) return;
-    const mc = tok[m] ? tok[m].last : p.last, amt = Math.min(1, frac) * p.rem;
-    const out = Math.max(0, p.stake * amt * F() * F() * mc * (1 - g.slip / 100) / p.entry - g.prio);
-    s.bal += out; p.got += out; p.rem -= amt; p.last = mc; p.busy = false;
-    if (frac < 1 && p.rem > 1e-9) { p.part = true; AG.orders++; say('trader', `Teilverkauf ${p.sym}: ${out.toFixed(3)} ◎ zurück, Rest läuft weiter`, { s: s.name, m }); save(); return check(s, m); }
-    close(s, m, why);
-  });
-}
-const eqOf = s => s.bal + Object.values(s.open).reduce((a, p) => a + (p.entry ? p.stake * p.rem * F() * F() * p.last * (1 - g.slip / 100) / p.entry : p.stake), 0);
-function close(s, m, why) {
-  const p = s.open[m], pnl = p.got - p.stake - g.prio;
-  s.hist.unshift({ sym: p.sym, name: p.name, mint: m, pnl, pct: pnl / p.stake * 100, why: (p.part && why !== 'Teilverkauf' ? 'Teilverkauf + ' : '') + why, hold: Math.round((Date.now() - p.t) / 1000), t: Date.now() });
-  s.hist = s.hist.slice(0, 2000); delete s.open[m];
-  const eq = eqOf(s); s.peakEq = Math.max(s.peakEq, eq); s.maxDD = Math.max(s.maxDD, s.peakEq - eq);
-  AG.orders++; say('trader', `Verkauf ${p.sym}: ${pctS(pnl / p.stake * 100)} (${solS(pnl)}) · ${why}`, { s: s.name, m, pnl });
-  console.log(`[${s.name}] Verkauf ${p.sym}: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(4)} SOL (${why})`);
-  save();
-}
-setInterval(() => { prune(Date.now()); for (const s of S) for (const m in s.open) check(s, m); }, 1000);
-
-/* ---------- Scout- & Coach-Berichte ---------- */
-setInterval(() => {
-  const now = Date.now(); while (LAUNCH.length && LAUNCH[0] < now - 120000) LAUNCH.shift();
-  const hot = Object.values(tok).filter(t => t.hot && now - t.t0 < 120000).length;
-  say('scout', `Letzte 2 Min.: ${LAUNCH.length} neue Launches, ${hot} davon heiß. ${Object.keys(tok).length} Coins im Blick.`);
-}, 120000);
-const TIP = { 'Dev verkauft': 'Tipp: Min. Alter erhöhen oder Max. Holder-Anteil senken – Rugs kommen meist früh.', 'Stop Loss': 'Tipp: Einstiege kommen zu spät im Pump – Min. Netto-Zufluss oder Käufe÷Verkäufe erhöhen.', 'Kein Momentum': 'Tipp: Min. Käufer erhöhen oder Momentum-Fenster verkürzen.', 'Trailing Stop': 'Tipp: Trailing-Abstand etwas größer wählen, Meme-Coins schwanken stark.' };
-function coach() {
-  const rows = S.map(s => ({ s, st: stats(s) })).filter(r => r.st.n > 0).sort((a, b) => b.st.pnl - a.st.pnl);
-  let t;
-  if (!rows.length) t = `Noch keine abgeschlossenen Trades. Das Team beobachtet ${Object.keys(tok).length} Coins und wartet auf gute Signale.`;
-  else {
-    const b = rows[0], w = rows[rows.length - 1];
-    t = `Vorne: ${b.s.name} ${solS(b.st.pnl)} (${b.st.n} Trades, PF ${b.st.pf.toFixed(2)}).`;
-    if (rows.length > 1) t += ` Hinten: ${w.s.name} ${solS(w.st.pnl)}.`;
-    const cnt = {}; for (const s of S) for (const h of s.hist.slice(0, 50)) if (h.pnl < 0) { const k = h.why.replace('Teilverkauf + ', ''); cnt[k] = (cnt[k] || 0) + 1; }
-    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-    if (top) t += ` Häufigster Verlustgrund: „${top[0]}“ (${top[1]}×). ${TIP[top[0]] || ''}`;
-    if (b.st.n >= 50 && b.st.pf > 1.2) t += ` ${b.s.name} ist nach ${b.st.n} Trades ein echter Kandidat.`;
-    else if (b.st.n < 50) t += ` Für ein sicheres Urteil braucht es mind. 50 Trades.`;
-  }
-  AG.tip = t; AG.tipT = Date.now(); say('coach', t);
-}
-setTimeout(coach, 90000); setInterval(coach, 300000);
-say('coach', 'Team ist online. Scout sucht Launches, Analyst prüft, Risiko-Manager gibt frei, Händler kauft, Wächter passt auf.');
-
-/* ---------- Snapshot für die App ---------- */
-function stats(s) {
-  const h = s.hist, w = h.filter(x => x.pnl > 0), l = h.filter(x => x.pnl <= 0), sw = w.reduce((a, x) => a + x.pnl, 0), sl = -l.reduce((a, x) => a + x.pnl, 0), eq = eqOf(s);
-  return { n: h.length, win: h.length ? w.length / h.length * 100 : 0, pf: sl > 0 ? sw / sl : (sw > 0 ? 99 : 0), aw: w.length ? sw / w.length : 0, al: l.length ? sl / l.length : 0, eq, pnl: eq - g.start, today: dayPnl(s) };
-}
-function snapshot() {
-  const now = Date.now();
-  return {
-    status, mode: MODE, seen, watched: Object.keys(tok).length, now, g, B, G0,
-    ev: EV.slice(-100),
-    agents: (() => {
-      const nOpen = S.reduce((a, s) => a + Object.keys(s.open).length, 0), pend = S.reduce((a, s) => a + Object.values(s.open).filter(p => p.busy).length, 0);
-      const lpm = LAUNCH.filter(t => t > now - 60000).length;
-      return {
-        scout: `${Object.keys(tok).length} Coins im Blick · ${lpm} Launches/Min.`,
-        analyst: `${AG.checked} Kandidaten geprüft · ${AG.passed} empfohlen`,
-        risk: `${AG.ok} freigegeben · ${AG.block} blockiert`,
-        trader: `${AG.orders} Orders · ${pend} laufen gerade`,
-        guard: `${nOpen} Positionen bewacht · ${AG.saves} Notausstiege · ${AG.moves}× Stop nachgezogen`,
-        coach: AG.tipT ? `Letzte Analyse ${new Date(AG.tipT).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Erste Analyse in Kürze',
-      };
-    })(),
-    S: S.map(s => ({
-      id: s.id, name: s.name, cfg: s.cfg, maxDD: s.maxDD, stats: stats(s), paused: g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss,
-      open: Object.entries(s.open).map(([m, p]) => p.entry == null ? { m, sym: p.sym, name: p.name, pending: true } : {
-        m, sym: p.sym, name: p.name, age: Math.round((now - p.t) / 1000), gain: gain(p, p.last), sp: (stopMc(s.cfg, p) / p.mc0 - 1) * 100, hp: (p.peak / p.mc0 - 1) * 100, part: p.part, busy: p.busy,
-      }),
-      hist: s.hist.slice(0, 60),
-    })),
-    feed: Object.values(tok).sort((a, b) => b.t0 - a.t0).slice(0, 25).map(tk => ({
-      m: tk.m, sym: tk.sym, age: Math.round((now - tk.t0) / 1000), mc: tk.last, buyers: tk.buyers.size, net: flow(tk, 30, now).net, top: topPct(tk), devSold: tk.devSold,
-      by: S.filter(x => x.open[tk.m] || done[x.id].has(tk.m)).map(x => x.name.split(/[- ]/)[0]),
-    })),
-  };
-}
-
-/* ---------- Web-Server ---------- */
-const num = (v, d) => v !== '' && v != null && isFinite(+v) ? +v : d;
 const body = req => new Promise(r => { let b = ''; req.on('data', c => { b += c; if (b.length > 1e5) req.destroy(); }); req.on('end', () => { try { r(JSON.parse(b || '{}')); } catch (e) { r({}); } }); });
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
 http.createServer(async (req, res) => {
@@ -278,19 +27,10 @@ http.createServer(async (req, res) => {
   }
   if (!url.startsWith('/api/')) { res.writeHead(404); return res.end(); }
   if (PASS && req.headers['x-pass'] !== PASS) return json(res, 401, { error: 'Passwort falsch' });
-  if (req.method === 'GET' && url === '/api/state') return json(res, 200, snapshot());
+  if (req.method === 'GET' && url === '/api/state') return json(res, 200, E.snapshot());
   if (req.method !== 'POST') return json(res, 405, {});
-  const d = await body(req), s = S.find(x => x.id === d.id);
-  if (url === '/api/config') {
-    if (d.g) for (const k in G0) if (k in d.g) g[k] = k === 'black' ? String(d.g[k]) : num(d.g[k], G0[k]);
-    if (s && d.cfg) for (const k in B) if (k in d.cfg) s.cfg[k] = num(d.cfg[k], B[k]);
-  } else if (url === '/api/sell' && s) sell(s, String(d.mint), 1, 'Manuell');
-  else if (url === '/api/default' && s) { s.cfg = { ...PRE.find(x => x.id === s.id).cfg }; }
-  else if (url === '/api/reset') {
-    if (d.id === 'all') { S = PRE.map(fresh); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); }); say('coach', 'Alle Konten zurückgesetzt – neuer Start.'); }
-    else if (s) { const i = S.indexOf(s), cfg = s.cfg; S[i] = fresh(PRE.find(x => x.id === s.id)); S[i].cfg = cfg; done[s.id] = new Set(); }
-  } else return json(res, 404, {});
-  save(); json(res, 200, { ok: true });
+  const ok = E.handle(url, await body(req));
+  json(res, ok ? 200 : 404, { ok });
 }).listen(PORT, () => console.log(`MemeSniper läuft auf Port ${PORT} (${MODE})${PASS ? ' mit Passwort' : ' OHNE Passwort'}`));
 
-if (MODE === 'demo') startDemo(); else connect();
+E.start(MODE);
