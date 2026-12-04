@@ -195,7 +195,7 @@ function prune(now) {
   for (const m of keys) if (now - tok[m].t0 > lim && !held(m)) drop(m);
   keys = Object.keys(tok);
   // Zu viele Coins: zuerst tote (kein Kauf seit 60 s) und kleine wegwerfen, aussichtsreiche (hohe MC) behalten
-  const CAP = Math.max(10, +g.maxWatch || 60);
+  const CAP = MODE === 'live' ? Math.max(10, +g.maxWatch || 60) : 150; // Limit nur im Live-Modus (API-Kosten), Demo kostet nichts
   if (keys.length > CAP) {
     const keep = m => (now - tok[m].lastBuy > 60000 ? 0 : 1e6) + tok[m].last;
     keys.filter(m => !held(m)).sort((a, b) => keep(a) - keep(b)).slice(0, keys.length - CAP).forEach(drop);
