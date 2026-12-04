@@ -3,7 +3,7 @@
 function createEngine(opt) {
 const log = opt.log || (() => {});
 /* ---------- Einstellungen & Strategien ---------- */
-const G0 = { start: 5, maxOpen: 3, delay: 1500, slip: 1, fee: 1.25, prio: 0.0005, dayLoss: 1, maxWatch: 60, black: 'test,rug,scam', apiKey: '' };
+const G0 = { start: 5, maxOpen: 3, delay: 1500, slip: 1, fee: 1.25, prio: 0.0005, dayLoss: 1, black: 'test,rug,scam', apiKey: '' };
 // Profi-Filter (Recherche): Bundle-Anteil, Dev-Anteil, Top-1/Top-10-Holder, Ø Kaufgröße (Liquiditäts-Tempo), Mini-Käufe (Bot-Aktivität), Smart-Money
 const B = { stake: 0.1, minAge: 20, maxAge: 300, win: 30, minBuyers: 20, minRatio: 1.5, minNet: 3, minMc: 45, maxMc: 150,
   maxTop: 8, maxTop10: 35, maxDevPct: 5, maxBundle: 15, minAvgBuy: 0.2, maxMicro: 30, minSmart: 0, maxDev: 2,
@@ -192,14 +192,9 @@ function metrics(tk) {
 function prune(now) {
   const lim = obsSec() * 1000, held = m => S.some(s => s.open[m]); let keys = Object.keys(tok);
   const drop = m => { learn(tok[m]); delete tok[m]; unsub(m); for (const s of S) { rej[s.id].delete(m); rej[s.id].delete(m + 'r'); done[s.id].delete(m); } };
-  for (const m of keys) if (now - tok[m].t0 > lim && !held(m)) drop(m);
-  keys = Object.keys(tok);
-  // Zu viele Coins: zuerst tote (kein Kauf seit 60 s) und kleine wegwerfen, aussichtsreiche (hohe MC) behalten
-  const CAP = MODE === 'live' ? Math.max(10, +g.maxWatch || 60) : 150; // Limit nur im Live-Modus (API-Kosten), Demo kostet nichts
-  if (keys.length > CAP) {
-    const keep = m => (now - tok[m].lastBuy > 60000 ? 0 : 1e6) + tok[m].last;
-    keys.filter(m => !held(m)).sort((a, b) => keep(a) - keep(b)).slice(0, keys.length - CAP).forEach(drop);
-  }
+  // Kein Maximum: ein Coin bleibt im Blick, solange er im Strategie-Zeitfenster ist ODER noch gekauft wird (Kauf in den letzten 2 Min.); nach 1 Std. ist Schluss
+  for (const m of keys) { const t = tok[m], age = now - t.t0, alive = now - (t.lastBuy || t.t0) < 120000;
+    if (!held(m) && age > lim && (!alive || age > 3600000)) drop(m); }
 }
 
 /* ---------- Strategie-Logik ---------- */

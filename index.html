@@ -251,7 +251,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
 function createEngine(opt) {
 const log = opt.log || (() => {});
 /* ---------- Einstellungen & Strategien ---------- */
-const G0 = { start: 5, maxOpen: 3, delay: 1500, slip: 1, fee: 1.25, prio: 0.0005, dayLoss: 1, maxWatch: 60, black: 'test,rug,scam', apiKey: '' };
+const G0 = { start: 5, maxOpen: 3, delay: 1500, slip: 1, fee: 1.25, prio: 0.0005, dayLoss: 1, black: 'test,rug,scam', apiKey: '' };
 // Profi-Filter (Recherche): Bundle-Anteil, Dev-Anteil, Top-1/Top-10-Holder, Ø Kaufgröße (Liquiditäts-Tempo), Mini-Käufe (Bot-Aktivität), Smart-Money
 const B = { stake: 0.1, minAge: 20, maxAge: 300, win: 30, minBuyers: 20, minRatio: 1.5, minNet: 3, minMc: 45, maxMc: 150,
   maxTop: 8, maxTop10: 35, maxDevPct: 5, maxBundle: 15, minAvgBuy: 0.2, maxMicro: 30, minSmart: 0, maxDev: 2,
@@ -440,14 +440,9 @@ function metrics(tk) {
 function prune(now) {
   const lim = obsSec() * 1000, held = m => S.some(s => s.open[m]); let keys = Object.keys(tok);
   const drop = m => { learn(tok[m]); delete tok[m]; unsub(m); for (const s of S) { rej[s.id].delete(m); rej[s.id].delete(m + 'r'); done[s.id].delete(m); } };
-  for (const m of keys) if (now - tok[m].t0 > lim && !held(m)) drop(m);
-  keys = Object.keys(tok);
-  // Zu viele Coins: zuerst tote (kein Kauf seit 60 s) und kleine wegwerfen, aussichtsreiche (hohe MC) behalten
-  const CAP = MODE === 'live' ? Math.max(10, +g.maxWatch || 60) : 150; // Limit nur im Live-Modus (API-Kosten), Demo kostet nichts
-  if (keys.length > CAP) {
-    const keep = m => (now - tok[m].lastBuy > 60000 ? 0 : 1e6) + tok[m].last;
-    keys.filter(m => !held(m)).sort((a, b) => keep(a) - keep(b)).slice(0, keys.length - CAP).forEach(drop);
-  }
+  // Kein Maximum: ein Coin bleibt im Blick, solange er im Strategie-Zeitfenster ist ODER noch gekauft wird (Kauf in den letzten 2 Min.); nach 1 Std. ist Schluss
+  for (const m of keys) { const t = tok[m], age = now - t.t0, alive = now - (t.lastBuy || t.t0) < 120000;
+    if (!held(m) && age > lim && (!alive || age > 3600000)) drop(m); }
 }
 
 /* ---------- Strategie-Logik ---------- */
@@ -683,7 +678,7 @@ const I={
  acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>'),
  arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>')};
 const TABS=[['dash','Dashboard'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
-const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',maxWatch:'Max. beobachtete Coins im Live-Modus (mehr = mehr API-Kosten)',black:'Blacklist-Wörter (Komma)',apiKey:'PumpPortal API-Key (für Live-Trades nötig, bleibt nur in diesem Browser)'};
+const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)',apiKey:'PumpPortal API-Key (für Live-Trades nötig, bleibt nur in diesem Browser)'};
 const SL={stake:'Einsatz je Trade (◎)',minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',maxTop:'Max. Anteil größter Holder (%)',maxTop10:'Max. Anteil Top-10-Holder (%)',maxDevPct:'Max. Dev-Anteil (%)',maxBundle:'Max. Bundle-/Sniper-Anteil am Start (%)',minAvgBuy:'Min. Ø Kaufgröße (◎)',maxMicro:'Max. Anteil Mini-Käufe/Bots (%)',minSmart:'Min. Smart-Money-Wallets (0 = egal)',maxDev:'Max. Dev-Erstkauf (◎)',gradExit:'Verkauf bei Bonding-Curve-% (0 = aus)',sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei (%, 0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
