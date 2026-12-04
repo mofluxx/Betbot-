@@ -170,7 +170,12 @@ function prune(now) {
   const drop = m => { learn(tok[m]); delete tok[m]; unsub(m); for (const s of S) { rej[s.id].delete(m); rej[s.id].delete(m + 'r'); done[s.id].delete(m); } };
   for (const m of keys) if (now - tok[m].t0 > lim && !held(m)) drop(m);
   keys = Object.keys(tok);
-  if (keys.length > 90) keys.sort((a, b) => tok[a].t0 - tok[b].t0).slice(0, keys.length - 90).forEach(m => { if (!held(m)) drop(m); });
+  // Zu viele Coins: zuerst tote (kein Kauf seit 60 s) und kleine wegwerfen, aussichtsreiche (hohe MC) behalten
+  const CAP = 150;
+  if (keys.length > CAP) {
+    const keep = m => (now - tok[m].lastBuy > 60000 ? 0 : 1e6) + tok[m].last;
+    keys.filter(m => !held(m)).sort((a, b) => keep(a) - keep(b)).slice(0, keys.length - CAP).forEach(drop);
+  }
 }
 
 /* ---------- Strategie-Logik ---------- */
