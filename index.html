@@ -35,7 +35,7 @@ h1{font-size:24px;margin:0;line-height:1.1}h2{font-size:16px;margin:0 0 10px;dis
 .pipe{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 2px}
 .node{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:58px}
 .node .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--bg2);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);transition:.3s}
-.node .ic svg{width:22px;height:22px}
+.node .ic svg{width:42px;height:42px}
 .node small{font-size:10.5px;color:var(--mut);white-space:nowrap}
 .node.act .ic{background:color-mix(in srgb,var(--c) 22%,var(--bg2));box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent),0 0 22px color-mix(in srgb,var(--c) 55%,transparent);transform:translateY(-2px)}
 .node.act small{color:var(--ink)}
@@ -48,9 +48,11 @@ h1{font-size:24px;margin:0;line-height:1.1}h2{font-size:16px;margin:0 0 10px;dis
 @media(min-width:640px){.agents{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ag{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:11px;position:relative;cursor:pointer;transition:.25s}
 .ag.sel{border-color:var(--c)}
-.ag .hd{display:flex;align-items:center;gap:9px}
-.av{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
-.av svg{width:18px;height:18px}
+.ag .hd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.ag .hd .av{width:84px;height:84px;border-radius:22px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%)}
+.ag .hd .av svg{width:76px;height:76px}.ag p{text-align:center}
+.av{width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.av svg{width:44px;height:44px}
 .ag b{display:block;font-size:14px}.ag i{font-style:normal;font-size:11px;color:var(--mut);display:block}
 .ag p{margin:8px 0 0;font-size:12px;color:#b6bfd3;line-height:1.35}
 .ag .dot{position:absolute;top:11px;right:11px;width:8px;height:8px;border-radius:50%;background:#2a3350}
@@ -64,7 +66,16 @@ h1{font-size:24px;margin:0;line-height:1.1}h2{font-size:16px;margin:0 0 10px;dis
 .chat{display:flex;flex-direction:column;gap:9px;max-height:62vh;overflow-y:auto;padding-right:2px}
 .msg{display:flex;gap:9px;align-items:flex-start;animation:pop .35s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
-.msg .av{width:30px;height:30px;border-radius:10px}.msg .av svg{width:16px;height:16px}
+.msg .av{width:38px;height:38px;border-radius:12px}.msg .av svg{width:36px;height:36px}
+/* Bot-Avatare */
+.bot{overflow:visible;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 55%,transparent))}
+.bot .k{fill:var(--c)}.bot .ks{stroke:var(--c)}
+.bot .e-h{display:none}.bot .e-n{transform-box:fill-box;transform-origin:center;animation:wink 5s infinite}
+.act .bot .e-n,.msg .bot .e-n{display:none}.act .bot .e-h,.msg .bot .e-h{display:inline}
+.act .bot{animation:bob .5s ease-in-out infinite alternate;filter:drop-shadow(0 0 9px var(--c))}
+.bot .tip{animation:blink 1.6s infinite}
+@keyframes wink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+@keyframes bob{to{transform:translateY(-2px) rotate(-3deg)}}
 .bub{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:4px 14px 14px 14px;padding:8px 11px;flex:1}
 .bub .who{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px;margin-bottom:2px}
 .bub .who b{color:var(--c)}.bub .who time{color:var(--mut);margin-left:auto}
@@ -508,7 +519,27 @@ const IC={
  coach:'<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/><path d="M4 8l6-4 6 5 5-4"/>'};
 const AG={scout:{n:'Scout',r:'Sucht neue Coins'},analyst:{n:'Analyst',r:'Prüft Momentum & Holder'},risk:{n:'Risiko-Manager',r:'Gibt Einsätze frei'},trader:{n:'Händler',r:'Führt Orders aus'},guard:{n:'Wächter',r:'Bewacht Stops & Rugs'},coach:{n:'Coach',r:'Wertet aus, gibt Tipps'}};
 const PIPE=['scout','analyst','risk','trader','guard'];
-const svg=a=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[a]}</svg>`;
+const ACC={
+ scout:'<g transform="translate(5 9) rotate(-28)"><path d="M-8 0a8 4.5 0 0 0 16 0z" fill="#2b3142" class="ks" stroke-width="1.6"/><path d="M0 0l3-6" class="ks" stroke-width="1.6"/><circle cx="3" cy="-6.5" r="1.8" class="k tip"/></g>',
+ analyst:'<circle cx="39" cy="31" r="8.5" fill="none" stroke="#e6e9f2" stroke-width="2.2"/><path d="M45 37.5l7 9" stroke="#e6e9f2" stroke-width="2.6" stroke-linecap="round"/>',
+ risk:'<path d="M53 42l8 3v6c0 4.5-3.6 7-8 8-4.4-1-8-3.5-8-8v-6z" fill="#2b3142" class="ks" stroke-width="1.8"/><path d="M49.5 50.5l2.5 2.5 4.2-4.6" fill="none" class="ks" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ trader:'<circle cx="53" cy="50" r="8.5" fill="#2b3142" class="ks" stroke-width="1.8"/><path d="M49 51.5l4-5 4 5M53 47v8" fill="none" class="ks" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ guard:'<rect x="27" y="5" width="10" height="6" rx="2.5" class="k tip"/>',
+ coach:'<path d="M8 38q1 11 13 11" fill="none" stroke="#b9c0d0" stroke-width="2"/><circle cx="22" cy="49" r="2.4" class="k"/><path d="M32 2.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" class="k tip"/>'};
+function bot(a){
+  const eyes=a==='guard'
+    ?'<g class="e-n"><circle cx="32" cy="31" r="7" fill="none" class="ks" stroke-width="3"/><circle cx="32" cy="31" r="2.6" class="k"/></g><g class="e-h"><circle cx="32" cy="31" r="8.5" fill="none" class="ks" stroke-width="3.4"/><circle cx="32" cy="31" r="3.8" class="k"/></g>'
+    :'<g class="e-n"><rect x="22" y="26" width="6" height="9.5" rx="3" class="k"/><rect x="36" y="26" width="6" height="9.5" rx="3" class="k"/></g><g class="e-h"><path d="M21 33q4.5-6.5 9 0M34 33q4.5-6.5 9 0" fill="none" class="ks" stroke-width="3" stroke-linecap="round"/></g>';
+  return `<svg class="bot" viewBox="-2 -2 68 68" aria-hidden="true">
+  <path d="M19 15L15 5M45 15L49 5" stroke="#aeb6c8" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="4.5" r="2.6" class="k tip"/><circle cx="49" cy="4.5" r="2.6" class="k tip"/>
+  <circle cx="10" cy="32" r="6.5" fill="#262c3b" class="ks" stroke-width="2"/><circle cx="54" cy="32" r="6.5" fill="#262c3b" class="ks" stroke-width="2"/>
+  <rect x="10" y="12" width="44" height="41" rx="19" fill="#d6dbe6"/><path d="M10 36h44v-1 1a19 19 0 0 1-19 17h-6a19 19 0 0 1-19-17z" fill="#aab2c4"/>
+  <path d="M21 15.5q11-4.5 22 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+  <rect x="15" y="18" width="34" height="29.5" rx="13.5" fill="#04060c" class="ks" stroke-width="1.3" stroke-opacity=".7"/>
+  <path d="M19.5 23q3.5-3 8.5-3.2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6" stroke-linecap="round"/>
+  ${eyes}<path d="M29 40q3 2.6 6 0" fill="none" class="ks" stroke-width="1.8" stroke-linecap="round"/><path d="M20.5 38.5h2.2M41.3 38.5h2.2" class="ks" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+  ${ACC[a]}</svg>`}
+const svg=bot;
 const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)'};
 const SL={stake:'Einsatz je Trade (◎)',minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',maxTop:'Max. Anteil größter Holder (%)',maxDev:'Max. Dev-Erstkauf (◎)',sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei (%, 0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
