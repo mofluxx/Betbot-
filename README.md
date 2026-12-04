@@ -1,61 +1,40 @@
-# MemeSniper Pro · Paper
+# MemeSniper Team · Paper
 
-Paper-Trading-Bot für neue Pump.fun-Launches auf Solana. **Nur simulierte Trades – kein echtes Geld.**
+Paper-Trading-Bot für neue Pump.fun-Launches auf Solana – läuft lokal im Browser (Handy oder PC).
+**Nur simulierte Trades – kein echtes Geld.**
 
-Zwei Versionen:
+App: https://mofluxx.github.io/Betbot-/
 
-| Version | Ordner | Läuft wenn App zu ist? |
-|---|---|---|
-| Browser-Version | `index.html` (GitHub Pages) | ❌ nur solange der Tab offen ist |
-| **Server-Version** | `server/` | ✅ 24/7 |
+## Das Team
 
-Beide nutzen dieselbe Engine (`server/engine.js`) und dieselbe Team-Oberfläche (`server/public/index.html`).
-Nach Änderungen die Browser-Version neu bauen: `node server/build-local.js`
+6 Bots arbeiten zusammen und schreiben im Team-Chat:
 
-## Server-Version starten
+- **Scout** – meldet neue Launches und heiße Coins
+- **Analyst** – prüft Alter, Market Cap, Käufer, Käufe÷Verkäufe, Netto-Zufluss, Holder, Dev
+- **Risiko-Manager** – gibt Einsätze frei (Plätze, Guthaben, Tageslimit)
+- **Händler** – Ausführung mit Verzögerung, Slippage, Gebühren
+- **Wächter** – Trailing Stop, Teilverkauf, Break-even, Notausstieg bei Dev-Verkauf
+- **Coach** – Auswertung alle 5 Min. mit Tipps
 
-Voraussetzung: Node.js 18 oder neuer.
+4 Strategien laufen parallel: Momentum, Früh-Sniper, Spät-Momentum, Konservativ.
 
-```bash
-git clone https://github.com/mofluxx/Betbot-.git
-cd Betbot-/server
-npm install
-PASSWORD=deinPasswort npm start
-```
+## Konten
 
-Dann am Handy öffnen: `http://<IP-des-Servers>:3000` → Passwort eingeben.
+- **Demo-Konto** – Zufallsdaten, nur zum Testen der App
+- **Live-Konto** – echte Pump.fun-Daten (PumpPortal), simulierte Trades
 
-Umgebungsvariablen:
+Beide Konten sind komplett getrennt. Der Stand wird im Browser gespeichert.
+Wichtig: Der Bot läuft nur, solange die Seite offen ist.
 
-| Variable | Standard | Bedeutung |
-|---|---|---|
-| `PASSWORD` | leer | Passwort für die App (**unbedingt setzen**) |
-| `PORT` | 3000 | Port der Web-App |
-| `MODE` | live | `demo` = Zufallsdaten zum Testen |
-| `DATA_DIR` | `server/data` | Hier wird der Stand gespeichert (`state.json`) |
+## Kennzahlen
 
-### Dauerhaft laufen lassen (auch nach Neustart)
+- **PF** (Profit-Faktor) – Gewinne ÷ Verluste, über 1 = profitabel
+- **Ohne Top-3-Trades** – PnL ohne die 3 besten Trades; negativ = Gewinn hängt an Glückstreffern
+- **Median je Trade** – typischer Trade
+- **DD** – größter Rückgang vom Höchststand
 
-```bash
-sudo npm install -g pm2
-PASSWORD=deinPasswort pm2 start bot.js --name memesniper
-pm2 save
-pm2 startup        # angezeigten Befehl einmal ausführen
-pm2 logs memesniper  # Logs ansehen
-```
+## Entwicklung
 
-### Wo hosten?
-
-- **Oracle Cloud „Always Free“** – kostenlose VM (Ubuntu). Kreditkarte nur zur Verifizierung.
-  Port 3000 freigeben: in der *Security List* (Ingress, TCP 3000) **und** auf der VM:
-  `sudo iptables -I INPUT -p tcp --dport 3000 -j ACCEPT && sudo netfilter-persistent save`
-- **Raspberry Pi / alter PC zu Hause** – kostenlos, nur im WLAN erreichbar (von unterwegs z. B. per Tailscale).
-- **Railway / Render (bezahlt, ca. 5 $/Monat)** – Root-Verzeichnis `server`, Start `npm start`, `PASSWORD` als Variable,
-  Volume auf `/app/server/data` damit der Stand Neustarts überlebt.
-
-## Strategie
-
-- 4 Strategien laufen parallel mit eigenem Spielgeld-Konto: Momentum, Früh-Sniper, Spät-Momentum, Konservativ
-- Einstieg nur bei: passendem Alter + Market Cap, genug Käufern, Käufe > Verkäufe, Netto-Zufluss, kein Holder zu groß, Dev hat nicht verkauft
-- Ausstieg: Start-Stop-Loss → Trailing Stop → Teilverkauf (+100 %) → Break-even + weiter Trailing; sofort raus bei Dev-Verkauf oder fehlendem Momentum
-- Realistisch: Ausführungsverzögerung, Slippage, Pump-Gebühr, Priority Fee, Tagesverlust-Limit
+- `src/engine.js` – Bot-Logik
+- `src/ui.html` – Oberfläche
+- `node build.js` – baut daraus `index.html` (nicht direkt bearbeiten)
