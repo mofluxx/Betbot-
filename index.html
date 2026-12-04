@@ -89,6 +89,7 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .ib svg{width:19px;height:19px}
 .ib+.ib{margin-left:0}
 
+.warn{border:1.5px solid var(--y);background:#2e1f0566;border-radius:16px;padding:14px 16px;margin-bottom:18px;font-size:14px;line-height:1.5}.warn b{color:var(--y)}
 /* Kennzahlen unten */
 .kg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:20px;margin-top:20px}
 .kc{background:linear-gradient(160deg,#0f1430,#0a0d1c);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden;min-height:130px}
@@ -184,6 +185,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
   <!-- DASHBOARD -->
   <section class="tab on" id="t-dash">
     <div class="head"><div><h1>Deine Trading-Bots</h1><p id="sub">Das Team arbeitet für dich.</p></div></div>
+    <div class="warn" id="warn" hidden></div>
     <div class="bots" id="bots"></div>
     <div class="kg">
       <div class="kc"><span><span class="dotg"></span><b style="color:#fff">Aktuelle Aktivitäten</b></span><div class="acti" id="acti"></div></div>
@@ -249,7 +251,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
 function createEngine(opt) {
 const log = opt.log || (() => {});
 /* ---------- Einstellungen & Strategien ---------- */
-const G0 = { start: 5, maxOpen: 3, delay: 1500, slip: 1, fee: 1.25, prio: 0.0005, dayLoss: 1, black: 'test,rug,scam' };
+const G0 = { start: 5, maxOpen: 3, delay: 1500, slip: 1, fee: 1.25, prio: 0.0005, dayLoss: 1, maxWatch: 60, black: 'test,rug,scam', apiKey: '' };
 // Profi-Filter (Recherche): Bundle-Anteil, Dev-Anteil, Top-1/Top-10-Holder, Ø Kaufgröße (Liquiditäts-Tempo), Mini-Käufe (Bot-Aktivität), Smart-Money
 const B = { stake: 0.1, minAge: 20, maxAge: 300, win: 30, minBuyers: 20, minRatio: 1.5, minNet: 3, minMc: 45, maxMc: 150,
   maxTop: 8, maxTop10: 35, maxDevPct: 5, maxBundle: 15, minAvgBuy: 0.2, maxMicro: 30, minSmart: 0, maxDev: 2,
@@ -340,7 +342,7 @@ const sub = m => send({ method: 'subscribeTokenTrade', keys: [m] });
 const unsub = m => send({ method: 'unsubscribeTokenTrade', keys: [m] });
 function connect() {
   status = 'verbinde…';
-  ws = new opt.WS('wss://pumpportal.fun/api/data');
+  ws = new opt.WS('wss://pumpportal.fun/api/data' + (g.apiKey ? '?api-key=' + encodeURIComponent(String(g.apiKey).trim()) : ''));
   ws.on('open', () => {
     retry = 0; status = 'LIVE'; lastMsg = Date.now(); log('Verbunden mit PumpPortal');
     send({ method: 'subscribeNewToken' });
@@ -392,8 +394,15 @@ function startDemo() {
 const topPct = tk => { let mx = 0; for (const v of tk.hold.values()) if (v > mx) mx = v; return mx / 1e9 * 100; };
 function flow(tk, sec, now) { const w = now - sec * 1000; let b = 0, s = 0, net = 0; for (const x of tk.tr) { if (x.t < w) continue; if (x.buy) { b++; net += x.sol; } else { s++; net -= x.sol; } } return { b, s, net, ratio: s ? b / s : b }; }
 const obsSec = () => Math.max(...S.map(s => +s.cfg.maxAge || 0)) + 10;
+let noTrades = false;
 function onMsg(d) {
+  // PumpPortal liefert Trades nur mit API-Key (Wallet mit mind. 0,02 SOL, 0,01 SOL je 10.000 Trade-Nachrichten)
+  if (d && typeof d.message === 'string' && /api key/i.test(d.message)) {
+    if (!noTrades) { noTrades = true; say('scout', 'Ich sehe nur neue Launches, aber KEINE Trades: PumpPortal gibt Trade-Daten nur mit API-Key heraus (Wallet mit mind. 0,02 SOL, kostet 0,01 SOL je 10.000 Nachrichten). Ohne Trades kann das Team nicht kaufen. Key unter Einstellungen eintragen.'); }
+    return;
+  }
   if (!d || !d.mint || d.marketCapSol == null) return;
+  if (d.txType && d.txType !== 'create') noTrades = false;
   const now = Date.now(), m = d.mint;
   if (d.txType === 'create') {
     const name = String(d.name || '?'), sym = String(d.symbol || '?'), bl = String(g.black).split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -434,7 +443,7 @@ function prune(now) {
   for (const m of keys) if (now - tok[m].t0 > lim && !held(m)) drop(m);
   keys = Object.keys(tok);
   // Zu viele Coins: zuerst tote (kein Kauf seit 60 s) und kleine wegwerfen, aussichtsreiche (hohe MC) behalten
-  const CAP = 150;
+  const CAP = Math.max(10, +g.maxWatch || 60);
   if (keys.length > CAP) {
     const keep = m => (now - tok[m].lastBuy > 60000 ? 0 : 1e6) + tok[m].last;
     keys.filter(m => !held(m)).sort((a, b) => keep(a) - keep(b)).slice(0, keys.length - CAP).forEach(drop);
@@ -562,7 +571,7 @@ function stats(s) {
 function snapshot() {
   const now = Date.now();
   return {
-    status, mode: MODE, acct: curAcc, epoch, seen, smartN: Object.keys(SW).filter(isSmart).length, watched: Object.keys(tok).length, now, g, B, G0,
+    status, mode: MODE, acct: curAcc, epoch, seen, noTrades: noTrades && MODE === 'live', smartN: Object.keys(SW).filter(isSmart).length, watched: Object.keys(tok).length, now, g, B, G0,
     ev: EV.slice(-100),
     agents: (() => {
       const nOpen = S.reduce((a, s) => a + Object.keys(s.open).length, 0), pend = S.reduce((a, s) => a + Object.values(s.open).filter(p => p.busy).length, 0);
@@ -603,7 +612,7 @@ const num = (v, d) => v !== '' && v != null && isFinite(+v) ? +v : d;
 function handle(url, d) {
   d = d || {}; const s = S.find(x => x.id === d.id);
   if (url === '/api/config') {
-    if (d.g) for (const k in G0) if (k in d.g) g[k] = k === 'black' ? String(d.g[k]) : num(d.g[k], G0[k]);
+    if (d.g) for (const k in G0) if (k in d.g) g[k] = typeof G0[k] === 'string' ? String(d.g[k]) : num(d.g[k], G0[k]);
     if (s && d.cfg) for (const k in B) if (k in d.cfg) s.cfg[k] = num(d.cfg[k], B[k]);
   } else if (url === '/api/sell' && s) sell(s, String(d.mint), 1, 'Manuell');
   else if (url === '/api/default' && s) { s.cfg = { ...PRE.find(x => x.id === s.id).cfg }; }
@@ -674,7 +683,7 @@ const I={
  acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>'),
  arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>')};
 const TABS=[['dash','Dashboard'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
-const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)'};
+const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',maxWatch:'Max. gleichzeitig beobachtete Coins (mehr = mehr API-Kosten)',black:'Blacklist-Wörter (Komma)',apiKey:'PumpPortal API-Key (für Live-Trades nötig, bleibt nur in diesem Browser)'};
 const SL={stake:'Einsatz je Trade (◎)',minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',maxTop:'Max. Anteil größter Holder (%)',maxTop10:'Max. Anteil Top-10-Holder (%)',maxDevPct:'Max. Dev-Anteil (%)',maxBundle:'Max. Bundle-/Sniper-Anteil am Start (%)',minAvgBuy:'Min. Ø Kaufgröße (◎)',maxMicro:'Max. Anteil Mini-Käufe/Bots (%)',minSmart:'Min. Smart-Money-Wallets (0 = egal)',maxDev:'Max. Dev-Erstkauf (◎)',gradExit:'Verkauf bei Bonding-Curve-% (0 = aus)',sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei (%, 0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
@@ -740,6 +749,7 @@ function render(){
   $('cLive').classList.toggle('on',D.mode==='live');$('cDemo').classList.toggle('on',D.mode==='demo');$('cStop').classList.toggle('on',D.mode==='off');
   for(const b of $('acc').children)b.classList.toggle('on',b.dataset.acc===D.acct);$('acc').classList.toggle('lock',D.mode!=='off');
   $('sub').textContent=`Das Team arbeitet für dich · ${D.acct==='demo'?'Demo-Konto (Zufallsdaten)':'Live-Konto (echte Daten)'} · läuft, solange die Seite offen ist.`;
+  $('warn').hidden=!D.noTrades;if(D.noTrades)$('warn').innerHTML='<b>Live-Modus bekommt keine Trade-Daten.</b> PumpPortal liefert Käufe/Verkäufe nur noch mit API-Key (Wallet mit mind. 0,02 SOL, Kosten 0,01 SOL je 10.000 Nachrichten). Ohne diese Daten können die Bots nichts kaufen. Key unter <b>Einstellungen → PumpPortal API-Key</b> eintragen.';
   if(!D.S.find(s=>s.id===sel))sel=D.S[0].id;
   const eq=D.S.reduce((a,s)=>a+s.stats.eq,0),start=D.g.start*D.S.length,tot=eq-start,day=D.S.reduce((a,s)=>a+s.stats.today,0),no=D.S.reduce((a,s)=>a+s.open.length,0);
   $('kBal').textContent=eq.toFixed(3)+' ◎';$('kBalP').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${tot>=0?'▲':'▼'} ${pct(tot/start*100)}</span>`;
@@ -777,7 +787,7 @@ function render(){
   <div class="hero" style="margin-top:12px"><div class="kpi"><span>Ohne Top-3-Trades</span><b class="${st.ex3>=0?'pos':'neg'}" style="font-size:16px">${sol(st.ex3)}</b></div><div class="kpi"><span>Median je Trade</span><b class="${st.med>=0?'pos':'neg'}" style="font-size:16px">${sol(st.med)}</b></div><div class="kpi"><span>Bester Trade</span><b style="font-size:16px">${sol(st.best)}</b></div></div>${curve}`;
   if(formFor!==sel)form();
 }
-const inp=(p,k,lb,v)=>`<div><label for="${p}${k}">${esc(lb)}</label><input id="${p}${k}" ${k==='black'?'':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
+const inp=(p,k,lb,v)=>`<div${k==='apiKey'?' style="grid-column:1/-1"':''}><label for="${p}${k}">${esc(lb)}</label><input id="${p}${k}" ${k==='black'?'':k==='apiKey'?'type="password" autocomplete="off" spellcheck="false"':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
 function form(){const s=D.S.find(q=>q.id===sel);formFor=sel;$('fName').textContent=s.name;
   $('gForm').innerHTML=Object.keys(D.G0).map(k=>inp('g_',k,GL[k]||k,D.g[k])).join('');
   $('sForm').innerHTML=Object.keys(D.B).map(k=>inp('s_',k,SL[k]||k,s.cfg[k])).join('')}

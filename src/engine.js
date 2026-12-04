@@ -3,7 +3,7 @@
 function createEngine(opt) {
 const log = opt.log || (() => {});
 /* ---------- Einstellungen & Strategien ---------- */
-const G0 = { start: 5, maxOpen: 3, delay: 1500, slip: 1, fee: 1.25, prio: 0.0005, dayLoss: 1, black: 'test,rug,scam' };
+const G0 = { start: 5, maxOpen: 3, delay: 1500, slip: 1, fee: 1.25, prio: 0.0005, dayLoss: 1, maxWatch: 60, black: 'test,rug,scam', apiKey: '' };
 // Profi-Filter (Recherche): Bundle-Anteil, Dev-Anteil, Top-1/Top-10-Holder, Ø Kaufgröße (Liquiditäts-Tempo), Mini-Käufe (Bot-Aktivität), Smart-Money
 const B = { stake: 0.1, minAge: 20, maxAge: 300, win: 30, minBuyers: 20, minRatio: 1.5, minNet: 3, minMc: 45, maxMc: 150,
   maxTop: 8, maxTop10: 35, maxDevPct: 5, maxBundle: 15, minAvgBuy: 0.2, maxMicro: 30, minSmart: 0, maxDev: 2,
@@ -94,7 +94,7 @@ const sub = m => send({ method: 'subscribeTokenTrade', keys: [m] });
 const unsub = m => send({ method: 'unsubscribeTokenTrade', keys: [m] });
 function connect() {
   status = 'verbinde…';
-  ws = new opt.WS('wss://pumpportal.fun/api/data');
+  ws = new opt.WS('wss://pumpportal.fun/api/data' + (g.apiKey ? '?api-key=' + encodeURIComponent(String(g.apiKey).trim()) : ''));
   ws.on('open', () => {
     retry = 0; status = 'LIVE'; lastMsg = Date.now(); log('Verbunden mit PumpPortal');
     send({ method: 'subscribeNewToken' });
@@ -146,8 +146,15 @@ function startDemo() {
 const topPct = tk => { let mx = 0; for (const v of tk.hold.values()) if (v > mx) mx = v; return mx / 1e9 * 100; };
 function flow(tk, sec, now) { const w = now - sec * 1000; let b = 0, s = 0, net = 0; for (const x of tk.tr) { if (x.t < w) continue; if (x.buy) { b++; net += x.sol; } else { s++; net -= x.sol; } } return { b, s, net, ratio: s ? b / s : b }; }
 const obsSec = () => Math.max(...S.map(s => +s.cfg.maxAge || 0)) + 10;
+let noTrades = false;
 function onMsg(d) {
+  // PumpPortal liefert Trades nur mit API-Key (Wallet mit mind. 0,02 SOL, 0,01 SOL je 10.000 Trade-Nachrichten)
+  if (d && typeof d.message === 'string' && /api key/i.test(d.message)) {
+    if (!noTrades) { noTrades = true; say('scout', 'Ich sehe nur neue Launches, aber KEINE Trades: PumpPortal gibt Trade-Daten nur mit API-Key heraus (Wallet mit mind. 0,02 SOL, kostet 0,01 SOL je 10.000 Nachrichten). Ohne Trades kann das Team nicht kaufen. Key unter Einstellungen eintragen.'); }
+    return;
+  }
   if (!d || !d.mint || d.marketCapSol == null) return;
+  if (d.txType && d.txType !== 'create') noTrades = false;
   const now = Date.now(), m = d.mint;
   if (d.txType === 'create') {
     const name = String(d.name || '?'), sym = String(d.symbol || '?'), bl = String(g.black).split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -188,7 +195,7 @@ function prune(now) {
   for (const m of keys) if (now - tok[m].t0 > lim && !held(m)) drop(m);
   keys = Object.keys(tok);
   // Zu viele Coins: zuerst tote (kein Kauf seit 60 s) und kleine wegwerfen, aussichtsreiche (hohe MC) behalten
-  const CAP = 150;
+  const CAP = Math.max(10, +g.maxWatch || 60);
   if (keys.length > CAP) {
     const keep = m => (now - tok[m].lastBuy > 60000 ? 0 : 1e6) + tok[m].last;
     keys.filter(m => !held(m)).sort((a, b) => keep(a) - keep(b)).slice(0, keys.length - CAP).forEach(drop);
@@ -316,7 +323,7 @@ function stats(s) {
 function snapshot() {
   const now = Date.now();
   return {
-    status, mode: MODE, acct: curAcc, epoch, seen, smartN: Object.keys(SW).filter(isSmart).length, watched: Object.keys(tok).length, now, g, B, G0,
+    status, mode: MODE, acct: curAcc, epoch, seen, noTrades: noTrades && MODE === 'live', smartN: Object.keys(SW).filter(isSmart).length, watched: Object.keys(tok).length, now, g, B, G0,
     ev: EV.slice(-100),
     agents: (() => {
       const nOpen = S.reduce((a, s) => a + Object.keys(s.open).length, 0), pend = S.reduce((a, s) => a + Object.values(s.open).filter(p => p.busy).length, 0);
@@ -357,7 +364,7 @@ const num = (v, d) => v !== '' && v != null && isFinite(+v) ? +v : d;
 function handle(url, d) {
   d = d || {}; const s = S.find(x => x.id === d.id);
   if (url === '/api/config') {
-    if (d.g) for (const k in G0) if (k in d.g) g[k] = k === 'black' ? String(d.g[k]) : num(d.g[k], G0[k]);
+    if (d.g) for (const k in G0) if (k in d.g) g[k] = typeof G0[k] === 'string' ? String(d.g[k]) : num(d.g[k], G0[k]);
     if (s && d.cfg) for (const k in B) if (k in d.cfg) s.cfg[k] = num(d.cfg[k], B[k]);
   } else if (url === '/api/sell' && s) sell(s, String(d.mint), 1, 'Manuell');
   else if (url === '/api/default' && s) { s.cfg = { ...PRE.find(x => x.id === s.id).cfg }; }
