@@ -15,7 +15,7 @@ window.MS_ENGINE = (() => {
   };
   return createEngine({
     load: () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
-    save: st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} },
+    save: st => localStorage.setItem(KEY, JSON.stringify(st)), // Fehler (Speicher voll) gehen an die Engine, die kürzt dann
     WS, log: () => {},
   });
 })();`;

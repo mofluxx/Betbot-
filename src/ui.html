@@ -393,7 +393,8 @@ $('acc').onclick=e=>{const b=e.target.closest('[data-acc]');if(b&&D&&D.mode==='o
 const wake=async()=>{try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}};
 const go=m=>{if(m==='off')LOCAL.stop();else{LOCAL.start(m);wake()}ls.set('ms_mode',m);poll()};
 $('cLive').onclick=()=>go('live');$('cDemo').onclick=()=>go('demo');$('cStop').onclick=()=>go('off');
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();if(LOCAL.mode!=='off')wake()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)LOCAL.flush();else{poll();if(LOCAL.mode!=='off')wake()}});
+addEventListener('pagehide',()=>LOCAL.flush());addEventListener('beforeunload',()=>LOCAL.flush());
 show(tab);poll();setInterval(()=>{if(!document.hidden)poll()},2000);
 const m0=ls.get('ms_mode','off');if(m0!=='off')go(m0);
 }

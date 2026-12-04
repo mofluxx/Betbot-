@@ -23,7 +23,8 @@ const prog = mc => Math.max(0, Math.min(100, (vSol(mc) - 30) / 85 * 100));
 let g = { ...G0 }, S, ACC = { live: null, demo: null }, curAcc = 'demo';
 const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, bal: g.start, hist: [], open: {}, peakEq: g.start, maxDD: 0 });
 let SW = {}; // Smart-Money: Wallet -> { n: Coins, w: Treffer (×3 nach Einstieg) }
-try { const st = opt.load(); if (st) { g = Object.assign({}, G0, st.g); if (st.ver === VER && st.acc) { ACC = st.acc; curAcc = st.cur === 'live' ? 'live' : 'demo'; SW = st.sw || {}; } else { g.fee = G0.fee; g.slip = G0.slip; } } } catch (e) { /* neu */ }
+let TEAM0 = null; // gespeicherter Team-Stand (Chat, Zähler) für Neuladen
+try { const st = opt.load(); if (st) { g = Object.assign({}, G0, st.g); if (st.ver === VER && st.acc) { ACC = st.acc; curAcc = st.cur === 'live' ? 'live' : 'demo'; SW = st.sw || {}; TEAM0 = st.team || null; } else { g.fee = G0.fee; g.slip = G0.slip; } } } catch (e) { /* neu */ }
 const norm = a => { if (!Array.isArray(a) || !a.length) return PRE.map(fresh); PRE.forEach(p => { if (!a.find(x => x.id === p.id)) a.push(fresh(p)); }); a.forEach(s => { const p = PRE.find(x => x.id === s.id); s.cfg = Object.assign({}, p ? p.cfg : B, s.cfg); s.open = s.open || {}; s.hist = s.hist || []; s.peakEq = s.peakEq ?? g.start; s.maxDD = s.maxDD || 0; }); return a; };
 ACC.live = norm(ACC.live); ACC.demo = norm(ACC.demo); S = ACC[curAcc];
 
@@ -38,16 +39,23 @@ const pctS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' %';
 const solS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(3) + ' ◎';
 const ACTM = { scout: {}, analyst: {}, risk: {}, trader: {}, guard: {}, coach: {} };
 function say(a, text, o = {}) {
-  const t = Date.now(); EV.push({ id: ++evId, t, a, text, ...o }); if (EV.length > 400) EV.shift();
+  const t = Date.now(); EV.push({ id: ++evId, t, a, text, ...o }); if (EV.length > 400) EV.shift(); dirty = true;
   const mn = Math.floor(t / 60000), h = ACTM[a]; if (h) { h[mn] = (h[mn] || 0) + 1; for (const k in h) if (k < mn - 40) delete h[k]; }
 }
 const F = () => 1 - g.fee / 100;
 const later = fn => setTimeout(fn, Math.max(0, +g.delay || 0));
 const save = () => { dirty = true; };
-setInterval(() => {
-  if (!dirty) return; dirty = false;
-  try { opt.save({ ver: VER, g, acc: ACC, cur: curAcc, sw: SW }); } catch (e) { log('Speichern fehlgeschlagen', e.message); }
-}, 5000);
+function flush() {
+  dirty = false;
+  const team = { ev: EV.slice(-200), ag: AG, actm: ACTM, seen, evId, launch: LAUNCH.slice(-300) };
+  try { opt.save({ ver: VER, g, acc: ACC, cur: curAcc, sw: SW, team }); }
+  catch (e) { // Speicher voll: Verlauf kürzen und nochmal
+    log('Speichern fehlgeschlagen', e.message);
+    for (const a of Object.values(ACC)) for (const x of a) x.hist = x.hist.slice(0, 300);
+    try { opt.save({ ver: VER, g, acc: ACC, cur: curAcc, sw: {}, team: { ...team, ev: EV.slice(-60) } }); } catch (e2) {}
+  }
+}
+setInterval(() => { if (dirty) flush(); }, 3000);
 
 // Konto wechseln; offene Positionen bekommen einen Token-Stub, damit sie weiter bewacht werden
 // Team-Zähler, Chat und beobachtete Coins auf null (bei Konto-Reset und Kontowechsel)
@@ -57,8 +65,8 @@ function resetTeam() {
   for (const a in ACTM) ACTM[a] = {};
   for (const m in tok) { if (!S.some(s => s.open[m])) { delete tok[m]; unsub(m); } }
 }
-function useAcc(a) {
-  resetTeam();
+function useAcc(a, keep) {
+  if (!keep) resetTeam();
   curAcc = a; S = ACC[a]; for (const k in tok) delete tok[k];
   S.forEach(s => { done[s.id] = new Set(); rej[s.id] = new Set(); });
   for (const s of S) for (const m in s.open) {
@@ -68,7 +76,16 @@ function useAcc(a) {
   }
   save();
 }
-useAcc(curAcc);
+useAcc(curAcc, true);
+// Team-Stand nach Neuladen wiederherstellen
+if (TEAM0) {
+  try {
+    (TEAM0.ev || []).forEach(e => EV.push(e)); evId = Math.max(evId, TEAM0.evId || 0); seen = TEAM0.seen || 0;
+    (TEAM0.launch || []).forEach(t => LAUNCH.push(t));
+    for (const k in AG) if (TEAM0.ag && k in TEAM0.ag) AG[k] = TEAM0.ag[k];
+    for (const a in ACTM) if (TEAM0.actm && TEAM0.actm[a]) ACTM[a] = TEAM0.actm[a];
+  } catch (e) {}
+}
 
 /* ---------- Verbindung zu PumpPortal ---------- */
 let ws = null, retry = 0, lastMsg = Date.now();
@@ -253,7 +270,7 @@ const eqOf = s => s.bal + Object.values(s.open).reduce((a, p) => a + (p.entry ? 
 function close(s, m, why) {
   const p = s.open[m], pnl = p.got - p.stake - g.prio;
   s.hist.unshift({ sym: p.sym, name: p.name, mint: m, pnl, pct: pnl / p.stake * 100, why: (p.part && why !== 'Teilverkauf' ? 'Teilverkauf + ' : '') + why, hold: Math.round((Date.now() - p.t) / 1000), t: Date.now() });
-  s.hist = s.hist.slice(0, 2000); delete s.open[m];
+  s.hist = s.hist.slice(0, 800); delete s.open[m];
   const eq = eqOf(s); s.peakEq = Math.max(s.peakEq, eq); s.maxDD = Math.max(s.maxDD, s.peakEq - eq);
   AG.orders++; say('trader', `Verkauf ${p.sym}: ${pctS(pnl / p.stake * 100)} (${solS(pnl)}) · ${why}`, { s: s.name, m, pnl });
   log(`[${s.name}] Verkauf ${p.sym}: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(4)} SOL (${why})`);
@@ -287,7 +304,7 @@ function coach() {
   AG.tip = t; AG.tipT = Date.now(); say('coach', t);
 }
 setTimeout(coach, 90000); setInterval(coach, 300000);
-say('coach', 'Team ist online. Scout sucht Launches, Analyst prüft, Risiko-Manager gibt frei, Händler kauft, Wächter passt auf.');
+if (!EV.length) say('coach', 'Team ist online. Scout sucht Launches, Analyst prüft, Risiko-Manager gibt frei, Händler kauft, Wächter passt auf.');
 
 /* ---------- Snapshot für die App ---------- */
 function stats(s) {
@@ -363,6 +380,6 @@ function stop() {
   if (demoT) { clearInterval(demoT); demoT = null; for (const k in dm) delete dm[k]; }
   if (was !== 'off') say('coach', 'Team pausiert. Offene Positionen werden beim nächsten Start weiter bewacht.');
 }
-return { start, stop, snapshot, handle, get mode() { return MODE; } };
+return { start, stop, snapshot, handle, flush, get mode() { return MODE; } };
 }
 if (typeof module !== 'undefined') module.exports = { createEngine };
