@@ -8,25 +8,34 @@ App: https://mofluxx.github.io/Betbot-/
 Installierbar als App (PWA): Home-Bildschirm-Icon, Vollbild, Startbildschirm, offline nutzbar (Demo),
 Update-Hinweis, Benachrichtigungen bei Trades, Shortcuts (Dashboard, Trades, Team-Chat, Analytics).
 
-## Das Team
+## So funktioniert's
 
-6 Bots arbeiten zusammen und schreiben im Team-Chat:
+Wie ein echter Trading-Bot (Trojan, BonkBot …), nur mit Spielgeld:
 
-- **Scout** – meldet neue Launches und heiße Coins
-- **Analyst** – prüft Alter, Market Cap, Käufer, Käufe÷Verkäufe, Netto-Zufluss, Holder, Dev
+1. **Konto wählen** – Demo (Zufallsdaten) oder Live (echte Pump.fun-Daten)
+2. **Strategie wählen** – genau eine ist aktiv (Tab „Strategie“), Einstellungen nach Kauf, Zeitfenster, Momentum, Sicherheit, Verkauf
+3. **Bot starten** – eine Wallet (Standard 5 ◎), alle Trades laufen über sie
+
+**Schatten-Test:** Die anderen Strategien laufen unsichtbar mit Standard-Einstellungen und eigenem Spielgeld mit.
+Der Coach meldet, wenn ein Wechsel sich lohnen würde. Kein Einfluss auf deine Wallet.
+
+### Strategien
+
+- **Momentum Pro** (Risiko mittel) – kauft bei echtem Geldzufluss, sauberer Holder-Verteilung, ohne Bundle/Bots
+- **Graduation-Play** (Risiko niedrig) – kauft kurz vor der Graduierung (~230–340 ◎ MC), verkauft vor der Migration
+- **Smart Money** (Risiko mittel) – kauft, wenn bewährte Wallets einsteigen (lernt selbst)
+- **Früh-Sniper** (Risiko sehr hoch) – kauft in den ersten Sekunden ohne Profi-Filter
+
+## Das Bot-Team
+
+6 Bots arbeiten für deine Strategie und schreiben im Team-Chat:
+
+- **Scout** – meldet neue Launches, lernt Smart-Money-Wallets
+- **Analyst** – prüft Momentum, Holder, Dev, Bundle, Bots
 - **Risiko-Manager** – gibt Einsätze frei (Plätze, Guthaben, Tageslimit)
-- **Händler** – Ausführung mit Verzögerung, Slippage, Gebühren
+- **Händler** – Ausführung mit Verzögerung, Gebühr, Preiswirkung
 - **Wächter** – Trailing Stop, Teilverkauf, Break-even, Notausstieg bei Dev-Verkauf
-- **Coach** – Auswertung alle 5 Min. mit Tipps
-
-4 Strategien laufen parallel:
-
-- **Momentum Pro** – kauft nur bei echtem Geldzufluss, sauberer Holder-Verteilung, ohne Bundle/Bots
-- **Graduation-Play** – kauft Coins kurz vor der Graduierung (~230–340 ◎ MC) und verkauft vor der Migration
-- **Smart Money** – kauft, wenn Wallets einsteigen, die schon mehrfach früh in Gewinnern waren (lernt selbst)
-- **Früh-Sniper (Vergleich)** – die alte Methode ohne Profi-Filter, als Messlatte
-
-Kosten realistisch: 1,25 % Pump.fun-Gebühr je Seite, Preiswirkung auf der Bonding Curve, Slippage, Priority Fee.
+- **Coach** – Auswertung + Schatten-Test alle 5 Min.
 
 ## Konten
 

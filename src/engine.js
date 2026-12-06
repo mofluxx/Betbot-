@@ -9,26 +9,34 @@ const B = { stake: 0.1, minAge: 20, maxAge: 300, win: 30, minBuyers: 20, minRati
   maxTop: 8, maxTop10: 35, maxDevPct: 5, maxBundle: 15, minAvgBuy: 0.2, maxMicro: 30, minSmart: 0, maxDev: 2,
   sl: 15, trail: 20, ptp: 80, ptpPct: 50, trail2: 30, tp: 0, gradExit: 0, stall: 30, maxHold: 0 };
 const PRE = [
-  { id: 'mom', name: 'Momentum Pro', cfg: { ...B } },
-  { id: 'grad', name: 'Graduation-Play', cfg: { ...B, minAge: 60, maxAge: 900, win: 60, minBuyers: 60, minRatio: 1.3, minNet: 5, minMc: 230, maxMc: 340, maxTop: 8, maxTop10: 40, maxBundle: 25, minAvgBuy: 0.25, sl: 12, trail: 12, ptp: 0, trail2: 20, gradExit: 97, stall: 45 } },
-  { id: 'smart', name: 'Smart Money', cfg: { ...B, minAge: 5, maxAge: 240, win: 30, minBuyers: 8, minRatio: 1.2, minNet: 1, minMc: 30, maxMc: 200, maxTop: 10, maxTop10: 45, minAvgBuy: 0.1, maxMicro: 40, minSmart: 2, sl: 20, trail: 25, ptp: 100, trail2: 35, stall: 45 } },
-  { id: 'early', name: 'Früh-Sniper (Vergleich)', cfg: { ...B, minAge: 0, maxAge: 15, win: 15, minBuyers: 5, minRatio: 1, minNet: 0, minMc: 0, maxMc: 45, maxTop: 100, maxTop10: 100, maxDevPct: 100, maxBundle: 100, minAvgBuy: 0, maxMicro: 100, sl: 25, trail: 20, ptp: 100, stall: 30 } },
+  { id: 'mom', name: 'Momentum Pro', risk: 'Mittel', desc: 'Kauft junge Coins (20 s–5 Min.), wenn echtes Geld reinfließt: viele Käufer, mehr Käufe als Verkäufe, saubere Holder-Verteilung, keine Bundles oder Bots. Sichert früh die Hälfte.', cfg: { ...B } },
+  { id: 'grad', name: 'Graduation-Play', risk: 'Niedrig', desc: 'Kauft nur Coins kurz vor der Graduierung (230–340 ◎ MC) mit starkem Zufluss und verkauft vor der Migration. Wenige, dafür ausgewählte Trades.', cfg: { ...B, minAge: 60, maxAge: 900, win: 60, minBuyers: 60, minRatio: 1.3, minNet: 5, minMc: 230, maxMc: 340, maxTop: 8, maxTop10: 40, maxBundle: 25, minAvgBuy: 0.25, sl: 12, trail: 12, ptp: 0, trail2: 20, gradExit: 97, stall: 45 } },
+  { id: 'smart', name: 'Smart Money', risk: 'Mittel', desc: 'Kauft, wenn Wallets einsteigen, die schon mehrfach früh in Gewinnern waren. Der Scout lernt diese Wallets selbst – braucht anfangs Anlaufzeit.', cfg: { ...B, minAge: 5, maxAge: 240, win: 30, minBuyers: 8, minRatio: 1.2, minNet: 1, minMc: 30, maxMc: 200, maxTop: 10, maxTop10: 45, minAvgBuy: 0.1, maxMicro: 40, minSmart: 2, sl: 20, trail: 25, ptp: 100, trail2: 35, stall: 45 } },
+  { id: 'early', name: 'Früh-Sniper', risk: 'Sehr hoch', desc: 'Kauft in den ersten Sekunden fast alles ohne Profi-Filter. Viele Trades, extrem hohe Ausfallrate – eher als Vergleich gedacht.', cfg: { ...B, minAge: 0, maxAge: 15, win: 15, minBuyers: 5, minRatio: 1, minNet: 0, minMc: 0, maxMc: 45, maxTop: 100, maxTop10: 100, maxDevPct: 100, maxBundle: 100, minAvgBuy: 0, maxMicro: 100, sl: 25, trail: 20, ptp: 100, stall: 30 } },
 ];
-const VER = 2;
+const VER = 3;
 // Bonding Curve: virtuelle SOL-Reserve aus Market Cap (k = 30 × 1,073 Mrd.), Graduierung bei 115 vSOL (~410 ◎ MC)
 const vSol = mc => Math.sqrt(32.2 * Math.max(1, mc));
 const prog = mc => Math.max(0, Math.min(100, (vSol(mc) - 30) / 85 * 100));
 
 // Getrennte Konten: Demo und Live haben je eigenes Spielgeld, eigene Trades und Einstellungen
 let g = { ...G0 }, S, ACC = { live: null, demo: null }, curAcc = 'demo';
-const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, bal: g.start, hist: [], open: {}, peakEq: g.start, maxDD: 0 });
+// Konto = [Wallet (deine Strategie), ...Schatten-Strategien (nur Vergleich, unsichtbar)]
+const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, bal: g.start, hist: [], open: {}, peakEq: g.start, maxDD: 0, shadow: true });
+function bindW(w) { if (!PRE.find(p => p.id === w.strat)) w.strat = 'mom'; w.cfgs = w.cfgs || {}; PRE.forEach(p => { w.cfgs[p.id] = Object.assign({}, p.cfg, w.cfgs[p.id]); }); w.cfg = w.cfgs[w.strat]; w.name = PRE.find(p => p.id === w.strat).name; }
+const freshW = (strat, cfgs) => { const w = { id: 'wallet', shadow: false, strat: strat || 'mom', cfgs: cfgs ? JSON.parse(JSON.stringify(cfgs)) : null, bal: g.start, hist: [], open: {}, peakEq: g.start, maxDD: 0, since: Date.now() }; bindW(w); return w; };
 let SW = {}; // Smart-Money: Wallet -> { n: Coins, w: Treffer (×3 nach Einstieg) }
 let TEAM0 = null; // gespeicherter Team-Stand (Chat, Zähler) für Neuladen
 try { const st = opt.load(); if (st) { g = Object.assign({}, G0, st.g); if (st.ver === VER && st.acc) { ACC = st.acc; curAcc = st.cur === 'live' ? 'live' : 'demo'; SW = st.sw || {}; TEAM0 = st.team || null; } else { g.fee = G0.fee; g.slip = G0.slip; } } } catch (e) { /* neu */ }
-const norm = a => { if (!Array.isArray(a) || !a.length) return PRE.map(fresh); PRE.forEach(p => { if (!a.find(x => x.id === p.id)) a.push(fresh(p)); }); a.forEach(s => { const p = PRE.find(x => x.id === s.id); s.cfg = Object.assign({}, p ? p.cfg : B, s.cfg); s.open = s.open || {}; s.hist = s.hist || []; s.peakEq = s.peakEq ?? g.start; s.maxDD = s.maxDD || 0; }); return a; };
+const norm = a => {
+  if (!Array.isArray(a)) a = [];
+  let w = a.find(x => x.id === 'wallet'); if (!w) w = freshW(); else { bindW(w); w.open = w.open || {}; w.hist = w.hist || []; w.shadow = false; w.peakEq = w.peakEq ?? g.start; w.maxDD = w.maxDD || 0; }
+  const sh = PRE.map(p => { const x = a.find(y => y.id === p.id) || fresh(p); x.cfg = Object.assign({}, p.cfg, x.cfg); x.name = p.name; x.shadow = true; x.open = x.open || {}; x.hist = x.hist || []; x.peakEq = x.peakEq ?? g.start; x.maxDD = x.maxDD || 0; return x; });
+  return [w, ...sh];
+};
 ACC.live = norm(ACC.live); ACC.demo = norm(ACC.demo); S = ACC[curAcc];
 
-const done = {}; S.forEach(s => done[s.id] = new Set());
+const done = { wallet: new Set() }; S.forEach(s => done[s.id] = new Set());
 const tok = {}; let seen = 0, status = 'gestoppt', dirty = true, MODE = 'off';
 
 /* ---------- Team-Kommunikation (Agenten-Events) ---------- */
@@ -39,6 +47,7 @@ const pctS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' %';
 const solS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(3) + ' ◎';
 const ACTM = { scout: {}, analyst: {}, risk: {}, trader: {}, guard: {}, coach: {} };
 function say(a, text, o = {}) {
+  if (o.sh) return; // Schatten-Strategien reden nicht im Team-Chat
   const t = Date.now(); EV.push({ id: ++evId, t, a, text, ...o }); if (EV.length > 400) EV.shift(); dirty = true;
   const mn = Math.floor(t / 60000), h = ACTM[a]; if (h) { h[mn] = (h[mn] || 0) + 1; for (const k in h) if (k < mn - 40) delete h[k]; }
 }
@@ -173,7 +182,7 @@ function onMsg(d) {
     if (tk.eb && tk.eb.size < 80 && !tk.eb.has(who) && now - tk.t0 < 120000) tk.eb.set(who, tk.last); }
   while (tk.tr.length && tk.tr[0].t < now - 120000) tk.tr.shift();
   if (buy) { tk.buyers.add(who); tk.lastBuy = now; tk.hold.set(who, (tk.hold.get(who) || 0) + amt); if (tk.buyers.size === 12 && !tk.hot) { tk.hot = 1; say('scout', `${tk.sym} wird heiß: ${tk.buyers.size} Käufer nach ${Math.round((now - tk.t0) / 1000)} s, MC ${tk.last.toFixed(0)} ◎`, { m: tk.m }); } }
-  else { tk.hold.set(who, Math.max(0, (tk.hold.get(who) || 0) - amt)); if (who && who === tk.dev && !tk.devSold) { tk.devSold = true; if (tk.hot || S.some(s => s.open[m])) say('scout', `Achtung: Dev von ${tk.sym} verkauft!`, { m }); } }
+  else { tk.hold.set(who, Math.max(0, (tk.hold.get(who) || 0) - amt)); if (who && who === tk.dev && !tk.devSold) { tk.devSold = true; if (tk.hot || S[0].open[m]) say('scout', `Achtung: Dev von ${tk.sym} verkauft!`, { m }); } }
   for (const s of S) { if (s.open[m]) check(s, m); else evalEntry(s, tk, now); }
 }
 // Smart-Money lernen: Wer früh in Coins war, die danach ×3 gingen, bekommt einen Treffer
@@ -220,23 +229,23 @@ function evalEntry(s, tk, now) {
     else if (mt.micro > c.maxMicro) why = `${mt.micro.toFixed(0)} % Mini-Käufe – vermutlich Bots (max ${c.maxMicro})`;
     else if (mt.smart < c.minSmart) why = `nur ${mt.smart} Smart-Money-Wallets (min ${c.minSmart})`;
   }
-  if (why) { if (!rej[s.id].has(m)) { rej[s.id].add(m); AG.rejected++; say('analyst', `${tk.sym} abgelehnt: ${why}`, { s: s.name, m }); } return; }
+  if (why) { if (!rej[s.id].has(m)) { rej[s.id].add(m); (s.shadow || AG.rejected++); say('analyst', `${tk.sym} abgelehnt: ${why}`, { sh: s.shadow, s: s.name, m }); } return; }
   const pass = `${tk.sym} passt: ${tk.buyers.size} Käufer, ${f.ratio.toFixed(1)}× Käufe, Netto +${f.net.toFixed(1)} ◎, Ø ${mt.avgBuy.toFixed(2)} ◎, Top-10 ${mt.top10.toFixed(0)} %, Bundle ${mt.bundle.toFixed(0)} %${mt.smart ? `, ${mt.smart} Smart-Money` : ''}, Kurve ${mt.prog.toFixed(0)} %`;
   const n = Object.keys(s.open).length; let rb = '';
   if (n >= g.maxOpen) rb = `alle ${g.maxOpen} Plätze belegt`;
   else if (s.bal < c.stake + g.prio) rb = 'zu wenig Guthaben';
   else if (g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss) rb = `Tageslimit −${g.dayLoss} ◎ erreicht, Pause bis morgen`;
-  if (rb) { if (!rej[s.id].has(m + 'r')) { rej[s.id].add(m + 'r'); AG.block++; say('analyst', pass, { s: s.name, m }); say('risk', `${tk.sym} blockiert: ${rb}`, { s: s.name, m }); } return; }
-  AG.passed++; AG.ok++;
-  say('analyst', pass, { s: s.name, m });
-  say('risk', `Freigabe: ${c.stake} ◎ in ${tk.sym} (Platz ${n + 1}/${g.maxOpen}, heute ${solS(dayPnl(s))})`, { s: s.name, m });
+  if (rb) { if (!rej[s.id].has(m + 'r')) { rej[s.id].add(m + 'r'); (s.shadow || AG.block++); say('analyst', pass, { sh: s.shadow, s: s.name, m }); say('risk', `${tk.sym} blockiert: ${rb}`, { sh: s.shadow, s: s.name, m }); } return; }
+  (s.shadow || AG.passed++); (s.shadow || AG.ok++);
+  say('analyst', pass, { sh: s.shadow, s: s.name, m });
+  say('risk', `Freigabe: ${c.stake} ◎ in ${tk.sym} (Platz ${n + 1}/${g.maxOpen}, heute ${solS(dayPnl(s))})`, { sh: s.shadow, s: s.name, m });
   done[s.id].add(m); s.bal -= c.stake + g.prio;
   const sig = tk.last;
   s.open[m] = { name: tk.name, sym: tk.sym, stake: c.stake, entry: null, mc0: null, peak: 0, last: tk.last, t: now, rem: 1, got: 0, part: false, busy: true };
   later(() => {
     const p = s.open[m]; if (!p) return; const mc = (tok[m] || {}).last || p.last;
-    p.entry = mc * (1 + c.stake / vSol(mc)) * (1 + g.slip / 100); p.mc0 = mc; p.peak = mc; p.last = mc; p.t = Date.now(); p.busy = false; AG.orders++;
-    say('trader', `Kauf ${p.sym} ausgeführt @ MC ${mc.toFixed(0)} ◎ (${pctS((mc / sig - 1) * 100)} seit Signal, Preiswirkung ${(c.stake / vSol(mc) * 100).toFixed(1)} %)`, { s: s.name, m });
+    p.entry = mc * (1 + c.stake / vSol(mc)) * (1 + g.slip / 100); p.mc0 = mc; p.peak = mc; p.last = mc; p.t = Date.now(); p.busy = false; (s.shadow || AG.orders++);
+    say('trader', `Kauf ${p.sym} ausgeführt @ MC ${mc.toFixed(0)} ◎ (${pctS((mc / sig - 1) * 100)} seit Signal, Preiswirkung ${(c.stake / vSol(mc) * 100).toFixed(1)} %)`, { sh: s.shadow, s: s.name, m });
     save(); check(s, m);
   });
 }
@@ -246,14 +255,14 @@ function check(s, m) {
   const p = s.open[m]; if (!p || p.busy || p.entry == null) return;
   const tk = tok[m], c = s.cfg, mc = tk ? tk.last : p.last;
   p.last = mc; p.peak = Math.max(p.peak, mc); const gn = gain(p, mc), age = (Date.now() - p.t) / 1000;
-  if (tk && tk.devSold) { AG.saves++; say('guard', `Alarm: Dev von ${p.sym} hat verkauft – Notausstieg!`, { s: s.name, m }); return sell(s, m, 1, 'Dev verkauft'); }
-  if (!p.part && c.ptp > 0 && gn >= c.ptp) { say('guard', `${p.sym} steht bei ${pctS(gn)}: verkaufe ${c.ptpPct} %, Einsatz wird gesichert`, { s: s.name, m }); return sell(s, m, Math.min(1, c.ptpPct / 100), 'Teilverkauf'); }
+  if (tk && tk.devSold) { (s.shadow || AG.saves++); say('guard', `Alarm: Dev von ${p.sym} hat verkauft – Notausstieg!`, { sh: s.shadow, s: s.name, m }); return sell(s, m, 1, 'Dev verkauft'); }
+  if (!p.part && c.ptp > 0 && gn >= c.ptp) { say('guard', `${p.sym} steht bei ${pctS(gn)}: verkaufe ${c.ptpPct} %, Einsatz wird gesichert`, { sh: s.shadow, s: s.name, m }); return sell(s, m, Math.min(1, c.ptpPct / 100), 'Teilverkauf'); }
   if (c.tp > 0 && gn >= c.tp) return sell(s, m, 1, 'Take Profit');
-  if (c.gradExit > 0 && prog(mc) >= c.gradExit) { say('guard', `${p.sym} ist bei ${prog(mc).toFixed(0)} % der Bonding Curve – verkaufe vor der Graduierung`, { s: s.name, m }); return sell(s, m, 1, 'Vor Graduierung'); }
+  if (c.gradExit > 0 && prog(mc) >= c.gradExit) { say('guard', `${p.sym} ist bei ${prog(mc).toFixed(0)} % der Bonding Curve – verkaufe vor der Graduierung`, { sh: s.shadow, s: s.name, m }); return sell(s, m, 1, 'Vor Graduierung'); }
   const sm = stopMc(c, p), sp = (sm / p.mc0 - 1) * 100;
-  if (p.lsp == null) p.lsp = sp; else if (sp >= p.lsp + 10) { p.lsp = sp; AG.moves++; say('guard', `Stop für ${p.sym} nachgezogen auf ${pctS(sp)} (Hoch ${pctS((p.peak / p.mc0 - 1) * 100)})`, { s: s.name, m }); }
+  if (p.lsp == null) p.lsp = sp; else if (sp >= p.lsp + 10) { p.lsp = sp; (s.shadow || AG.moves++); say('guard', `Stop für ${p.sym} nachgezogen auf ${pctS(sp)} (Hoch ${pctS((p.peak / p.mc0 - 1) * 100)})`, { sh: s.shadow, s: s.name, m }); }
   if (mc <= sm) return sell(s, m, 1, sm > p.mc0 ? 'Trailing Stop (über Einstieg)' : p.part ? 'Break-even Stop' : sm > p.mc0 * (1 - c.sl / 100) ? 'Trailing Stop' : 'Stop Loss');
-  if (c.stall > 0 && tk && (Date.now() - tk.lastBuy) / 1000 >= c.stall) { say('guard', `${p.sym}: seit ${c.stall} s kein Käufer – Momentum weg, raus`, { s: s.name, m }); return sell(s, m, 1, 'Kein Momentum'); }
+  if (c.stall > 0 && tk && (Date.now() - tk.lastBuy) / 1000 >= c.stall) { say('guard', `${p.sym}: seit ${c.stall} s kein Käufer – Momentum weg, raus`, { sh: s.shadow, s: s.name, m }); return sell(s, m, 1, 'Kein Momentum'); }
   if (c.maxHold > 0 && age >= c.maxHold) return sell(s, m, 1, 'Zeitlimit');
 }
 function sell(s, m, frac, why) {
@@ -264,7 +273,7 @@ function sell(s, m, frac, why) {
     const val = p.stake * amt * mc / p.entry, imp = Math.min(0.5, val / vSol(mc));
     const out = Math.max(0, val * F() * F() * (1 - imp) * (1 - g.slip / 100) - g.prio);
     s.bal += out; p.got += out; p.rem -= amt; p.last = mc; p.busy = false;
-    if (frac < 1 && p.rem > 1e-9) { p.part = true; AG.orders++; say('trader', `Teilverkauf ${p.sym}: ${out.toFixed(3)} ◎ zurück, Rest läuft weiter`, { s: s.name, m }); save(); return check(s, m); }
+    if (frac < 1 && p.rem > 1e-9) { p.part = true; (s.shadow || AG.orders++); say('trader', `Teilverkauf ${p.sym}: ${out.toFixed(3)} ◎ zurück, Rest läuft weiter`, { sh: s.shadow, s: s.name, m }); save(); return check(s, m); }
     close(s, m, why);
   });
 }
@@ -274,7 +283,7 @@ function close(s, m, why) {
   s.hist.unshift({ sym: p.sym, name: p.name, mint: m, pnl, pct: pnl / p.stake * 100, why: (p.part && why !== 'Teilverkauf' ? 'Teilverkauf + ' : '') + why, hold: Math.round((Date.now() - p.t) / 1000), t: Date.now() });
   s.hist = s.hist.slice(0, 800); delete s.open[m];
   const eq = eqOf(s); s.peakEq = Math.max(s.peakEq, eq); s.maxDD = Math.max(s.maxDD, s.peakEq - eq);
-  AG.orders++; say('trader', `Verkauf ${p.sym}: ${pctS(pnl / p.stake * 100)} (${solS(pnl)}) · ${why}`, { s: s.name, m, pnl });
+  (s.shadow || AG.orders++); say('trader', `Verkauf ${p.sym}: ${pctS(pnl / p.stake * 100)} (${solS(pnl)}) · ${why}`, { sh: s.shadow, s: s.name, m, pnl });
   log(`[${s.name}] Verkauf ${p.sym}: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(4)} SOL (${why})`);
   save();
 }
@@ -287,20 +296,24 @@ setInterval(() => {
   say('scout', `Letzte 2 Min.: ${LAUNCH.length} neue Launches, ${hot} davon heiß. ${Object.keys(tok).length} Coins im Blick.`);
 }, 120000);
 const TIP = { 'Vor Graduierung': 'Tipp: Verkauf vor der Graduierung war richtig – danach ist der Kurs oft wild.', 'Dev verkauft': 'Tipp: Min. Alter erhöhen oder Max. Holder-Anteil senken – Rugs kommen meist früh.', 'Stop Loss': 'Tipp: Einstiege kommen zu spät im Pump – Min. Netto-Zufluss oder Käufe÷Verkäufe erhöhen.', 'Kein Momentum': 'Tipp: Min. Käufer erhöhen oder Momentum-Fenster verkürzen.', 'Trailing Stop': 'Tipp: Trailing-Abstand etwas größer wählen, Meme-Coins schwanken stark.' };
+const acctN = () => curAcc === 'demo' ? 'Demo' : 'Live';
 function coach() {
-  const rows = S.map(s => ({ s, st: stats(s) })).filter(r => r.st.n > 0).sort((a, b) => b.st.pnl - a.st.pnl);
-  let t;
-  if (!rows.length) t = `Noch keine abgeschlossenen Trades. Das Team beobachtet ${Object.keys(tok).length} Coins und wartet auf gute Signale.`;
+  const W = S[0], ws = stats(W), sh = S.slice(1).map(s => ({ s, st: stats(s) }));
+  let t = `${acctN()}-Konto · ${W.name}: `;
+  if (!ws.n) t += `noch keine abgeschlossenen Trades. Das Team beobachtet ${Object.keys(tok).length} Coins und wartet auf gute Signale.`;
   else {
-    const b = rows[0], w = rows[rows.length - 1];
-    t = `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto · Vorne: ${b.s.name} ${solS(b.st.pnl)} (${b.st.n} Trades, PF ${b.st.pf.toFixed(2)}).`;
-    if (b.st.n >= 20 && b.st.ex3 < 0) t += ` Achtung: Ohne die 3 besten Trades wäre ${b.s.name} bei ${solS(b.st.ex3)} – der Gewinn hängt an wenigen Glückstreffern.`;
-    if (rows.length > 1) t += ` Hinten: ${w.s.name} ${solS(w.st.pnl)}.`;
-    const cnt = {}; for (const s of S) for (const h of s.hist.slice(0, 50)) if (h.pnl < 0) { const k = h.why.replace('Teilverkauf + ', ''); cnt[k] = (cnt[k] || 0) + 1; }
+    t += `${solS(ws.pnl)} (${ws.n} Trades, ${Math.round(ws.win)} % Treffer, PF ${ws.pf.toFixed(2)}).`;
+    if (ws.n >= 20 && ws.ex3 < 0) t += ` Achtung: Ohne die 3 besten Trades wärst du bei ${solS(ws.ex3)} – der Gewinn hängt an wenigen Glückstreffern.`;
+    const cnt = {}; for (const h of W.hist.slice(0, 50)) if (h.pnl < 0) { const k = h.why.replace('Teilverkauf + ', ''); cnt[k] = (cnt[k] || 0) + 1; }
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
     if (top) t += ` Häufigster Verlustgrund: „${top[0]}“ (${top[1]}×). ${TIP[top[0]] || ''}`;
-    if (b.st.n >= 50 && b.st.pf > 1.2) t += ` ${b.s.name} ist nach ${b.st.n} Trades ein echter Kandidat.`;
-    else if (b.st.n < 50) t += ` Für ein sicheres Urteil braucht es mind. 50 Trades.`;
+    if (ws.n < 50) t += ' Für ein sicheres Urteil braucht es mind. 50 Trades.';
+  }
+  // Schatten-Test: die anderen Strategien laufen unsichtbar mit
+  const mine = sh.find(r => r.s.id === W.strat), best = sh.filter(r => r.st.n >= 10).sort((a, b) => b.st.pnl - a.st.pnl)[0];
+  if (best && mine) {
+    if (best.s.id !== W.strat && best.st.pnl > mine.st.pnl + 0.2 && best.st.pf > 1) t += ` Schatten-Test: ${best.s.name} hätte ${solS(best.st.pnl)} gemacht (${best.st.n} Trades), ${mine.s.name} mit Standard-Einstellungen ${solS(mine.st.pnl)}. Ein Wechsel könnte sich lohnen – siehe Tab „Strategie“.`;
+    else if (best.s.id === W.strat) t += ` Schatten-Test: Deine Strategie liegt vorne.`;
   }
   if (curAcc === 'demo') t += ' (Demo = Zufallsdaten, sagt nichts über echte Ergebnisse.)';
   AG.tip = t; AG.tipT = Date.now(); say('coach', t);
@@ -321,34 +334,37 @@ function snapshot() {
     status, mode: MODE, acct: curAcc, epoch, seen, noTrades: noTrades && MODE === 'live', smartN: Object.keys(SW).filter(isSmart).length, watched: Object.keys(tok).length, now, g, B, G0,
     ev: EV.slice(-100),
     agents: (() => {
-      const nOpen = S.reduce((a, s) => a + Object.keys(s.open).length, 0), pend = S.reduce((a, s) => a + Object.values(s.open).filter(p => p.busy).length, 0);
-      const lpm = LAUNCH.filter(t => t > now - 60000).length, hot = Object.values(tok).filter(t => t.hot).length;
-      const day = S.reduce((a, s) => a + dayPnl(s), 0), tot = S.reduce((a, s) => a + eqOf(s) - g.start, 0), mn = Math.floor(now / 60000);
+      const W = S[0], nOpen = Object.keys(W.open).length, pend = Object.values(W.open).filter(p => p.busy).length;
+      const lpm = LAUNCH.filter(t => t > now - 60000).length;
+      const day = dayPnl(W), tot = eqOf(W) - g.start, mn = Math.floor(now / 60000);
       const spark = a => Array.from({ length: 30 }, (_, i) => ACTM[a][mn - 29 + i] || 0);
       const last = a => { for (let i = EV.length - 1; i >= 0; i--) if (EV[i].a === a) return EV[i].t; return 0; };
       const L = (scout, analyst, risk, trader, guard, coach) => ({ scout, analyst, risk, trader, guard, coach });
       const lines = L(
         [['coins', `${Object.keys(tok).length} Coins im Blick`], ['rocket', `${lpm} Launches/Min.`], ['fire', `${Object.keys(SW).filter(isSmart).length} Smart-Money-Wallets`]],
         [['list', `${AG.checked} Kandidaten geprüft`], ['check', `${AG.passed} Empfehlungen`], ['x', `${AG.rejected} abgelehnt`]],
-        [['check', `${AG.ok} freigegeben`], ['block', `${AG.block} blockiert`], ['slot', `${nOpen}/${g.maxOpen * S.length} Plätze belegt`]],
+        [['check', `${AG.ok} freigegeben`], ['block', `${AG.block} blockiert`], ['slot', `${nOpen}/${g.maxOpen} Plätze belegt`]],
         [['list', `${AG.orders} Orders`], ['clock', `${pend} laufen gerade`], ['trend', `${solS(day)} heute`, day]],
         [['shield', `${nOpen} Positionen bewacht`], ['alert', `${AG.saves} Notausstiege`], ['up', `${AG.moves}× Stop nachgezogen`]],
-        [['brain', AG.tipT ? `Analyse um ${new Date(AG.tipT).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Erste Analyse in Kürze'], ['acct', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto`], ['trend', `${solS(tot)} gesamt`, tot]],
+        [['brain', AG.tipT ? `Analyse um ${new Date(AG.tipT).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Erste Analyse in Kürze'], ['acct', `${W.name}`], ['trend', `${solS(tot)} gesamt`, tot]],
       );
       const o = {}; for (const a in lines) o[a] = { lines: lines[a], spark: spark(a), last: last(a) };
       return o;
     })(),
-    S: S.map(s => ({
-      id: s.id, name: s.name, cfg: s.cfg, maxDD: s.maxDD, stats: stats(s), paused: g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss,
-      open: Object.entries(s.open).map(([m, p]) => p.entry == null ? { m, sym: p.sym, name: p.name, pending: true } : {
-        m, sym: p.sym, name: p.name, age: Math.round((now - p.t) / 1000), gain: gain(p, p.last), sp: (stopMc(s.cfg, p) / p.mc0 - 1) * 100, hp: (p.peak / p.mc0 - 1) * 100, part: p.part, busy: p.busy,
+    PRE: PRE.map(p => ({ id: p.id, name: p.name, desc: p.desc, risk: p.risk, cfg: p.cfg })),
+    W: (() => { const s = S[0]; return {
+      strat: s.strat, name: s.name, cfg: s.cfg, maxDD: s.maxDD, stats: stats(s), paused: g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss, since: s.since,
+      open: Object.entries(s.open).map(([m, p]) => p.entry == null ? { m, sym: p.sym, name: p.name, pending: true, stake: p.stake } : {
+        m, sym: p.sym, name: p.name, stake: p.stake, age: Math.round((now - p.t) / 1000), gain: gain(p, p.last), sp: (stopMc(s.cfg, p) / p.mc0 - 1) * 100, hp: (p.peak / p.mc0 - 1) * 100, part: p.part, busy: p.busy, mc: p.last, mc0: p.mc0,
+        val: p.stake * p.rem * F() * F() * p.last * (1 - g.slip / 100) / p.entry + (p.got || 0),
       }),
-      hist: s.hist.slice(0, 60),
+      hist: s.hist.slice(0, 100),
       curve: (() => { let c = 0; const pts = s.hist.slice().reverse().map(x => c += x.pnl), st = Math.max(1, Math.ceil(pts.length / 150)); return pts.filter((_, i) => i % st === 0 || i === pts.length - 1); })(),
-    })),
+    }; })(),
+    shadows: S.slice(1).map(s => ({ id: s.id, name: s.name, stats: stats(s), maxDD: s.maxDD, open: Object.keys(s.open).length })),
     feed: Object.values(tok).sort((a, b) => b.t0 - a.t0).slice(0, 25).map(tk => ({
       m: tk.m, sym: tk.sym, age: Math.round((now - tk.t0) / 1000), mc: tk.last, buyers: tk.buyers.size, net: flow(tk, 30, now).net, top: topPct(tk), devSold: tk.devSold, bundle: (tk.bundle || 0) / 1e9 * 100, prog: prog(tk.last), smart: smartIn(tk),
-      by: S.filter(x => x.open[tk.m] || done[x.id].has(tk.m)).map(x => x.name.split(/[- ]/)[0]),
+      mine: !!(S[0].open[tk.m] || done.wallet.has(tk.m)),
     })),
   };
 }
@@ -357,15 +373,17 @@ function snapshot() {
 /* ---------- Steuerung ---------- */
 const num = (v, d) => v !== '' && v != null && isFinite(+v) ? +v : d;
 function handle(url, d) {
-  d = d || {}; const s = S.find(x => x.id === d.id);
+  d = d || {}; const W = S[0];
   if (url === '/api/config') {
     if (d.g) for (const k in G0) if (k in d.g) g[k] = typeof G0[k] === 'string' ? String(d.g[k]) : num(d.g[k], G0[k]);
-    if (s && d.cfg) for (const k in B) if (k in d.cfg) s.cfg[k] = num(d.cfg[k], B[k]);
-  } else if (url === '/api/sell' && s) sell(s, String(d.mint), 1, 'Manuell');
-  else if (url === '/api/default' && s) { s.cfg = { ...PRE.find(x => x.id === s.id).cfg }; }
+    if (d.cfg) for (const k in B) if (k in d.cfg) W.cfg[k] = num(d.cfg[k], B[k]);
+  } else if (url === '/api/strategy' && PRE.find(p => p.id === d.strat)) {
+    if (W.strat !== d.strat) { W.strat = d.strat; bindW(W); say('coach', `Strategie gewechselt auf ${W.name}. Offene Positionen laufen mit den neuen Regeln weiter.`); }
+  } else if (url === '/api/sell') sell(W, String(d.mint), 1, 'Manuell');
+  else if (url === '/api/default') { W.cfgs[W.strat] = { ...PRE.find(p => p.id === W.strat).cfg }; bindW(W); }
   else if (url === '/api/reset') {
-    if (d.id === 'all') { S = ACC[curAcc] = PRE.map(fresh); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); }); resetTeam(); say('coach', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto zurückgesetzt – neuer Start.`); }
-    else if (s) { const i = S.indexOf(s), cfg = s.cfg; S[i] = fresh(PRE.find(x => x.id === s.id)); S[i].cfg = cfg; done[s.id] = new Set(); }
+    S = ACC[curAcc] = norm([freshW(W.strat, W.cfgs)]); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); });
+    resetTeam(); say('coach', `${acctN()}-Wallet zurückgesetzt: ${g.start} ◎ Startguthaben, Strategie ${S[0].name}.`);
   } else if (url === '/api/acc' && MODE === 'off' && (d.acc === 'live' || d.acc === 'demo')) useAcc(d.acc);
   else return false;
   save(); return true;
@@ -373,14 +391,14 @@ function handle(url, d) {
 function start(mode) {
   stop(); MODE = mode === 'demo' ? 'demo' : 'live';
   if (curAcc !== MODE) useAcc(MODE);
-  say('coach', MODE === 'demo' ? 'Demo-Modus gestartet: Zufallsdaten, nur zum Testen.' : 'Live-Modus gestartet: echte Pump.fun-Daten.');
+  say('coach', `Bot gestartet · Strategie ${S[0].name} · ${MODE === 'demo' ? 'Demo-Modus (Zufallsdaten)' : 'Live-Modus (echte Pump.fun-Daten)'}. Einsatz ${S[0].cfg.stake} ◎ je Trade, max. ${g.maxOpen} Positionen.`);
   if (MODE === 'demo') startDemo(); else connect();
 }
 function stop() {
   const was = MODE; MODE = 'off'; status = 'gestoppt';
   if (ws) { try { ws.terminate(); } catch (e) {} ws = null; }
   if (demoT) { clearInterval(demoT); demoT = null; for (const k in dm) delete dm[k]; }
-  if (was !== 'off') say('coach', 'Team pausiert. Offene Positionen werden beim nächsten Start weiter bewacht.');
+  if (was !== 'off') say('coach', 'Bot gestoppt. Offene Positionen werden beim nächsten Start weiter bewacht.');
 }
 return { start, stop, snapshot, handle, flush, get mode() { return MODE; } };
 }

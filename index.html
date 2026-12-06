@@ -117,6 +117,34 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .ib+.ib{margin-left:0}
 
 .warn{border:1.5px solid var(--y);background:#2e1f0566;border-radius:16px;padding:14px 16px;margin-bottom:18px;font-size:14px;line-height:1.5}.warn b{color:var(--y)}
+/* Dashboard: Wallet, Bot, Positionen */
+.dgrid{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;gap:20px;margin-bottom:8px}.dgrid>.card{margin:0}
+.lab{font-size:13px;color:#c4cae0;display:flex;align-items:center;gap:8px}
+.big{display:block;font-size:34px;font-weight:800;letter-spacing:-.5px;margin-top:4px;white-space:nowrap}
+.wrow{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-top:4px}.wrow b{font-weight:700}
+.wsp{width:100%;height:70px;margin-top:10px;display:block}
+.wal{border-color:#2b3a7a;background:radial-gradient(80% 90% at 0% 0%,#3b82f622,transparent),linear-gradient(160deg,#0f1430,#0a0d1c)}
+.botc{border-color:#4c2a8a;background:radial-gradient(80% 90% at 100% 0%,#7c3aed2e,transparent),linear-gradient(160deg,#120f30,#0a0d1c)}
+.bh{display:flex;justify-content:space-between;align-items:center}
+.run{font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;background:#1a1d2e;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.run::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}.run.on{background:#062a17;color:var(--g)}.run.on::before{animation:blink 1.2s infinite}
+.sname{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.sname b{font-size:22px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:12px;background:#0a0d1c;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:#c4cae0;white-space:nowrap}
+.chips b{color:#fff}
+.b.go{background:linear-gradient(90deg,#16a34a,#22c55e);flex:1}.b.go.stop{background:#3a1420;color:#fecaca;border:1px solid #7f1d1d}
+.posc .row{font-size:13.5px}
+.sec2{margin:26px 0 14px}
+/* Strategie-Auswahl */
+.spick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.sp{position:relative;border-radius:18px;padding:16px;background:linear-gradient(160deg,#0f1430,#0a0d1c);border:1.5px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:.2s}
+.sp:hover{border-color:#4c3a8a}.sp.on{border-color:#8b5cf6;box-shadow:0 0 0 1px #8b5cf6 inset,0 0 26px #7c3aed44;background:radial-gradient(90% 80% at 50% 0%,#7c3aed2e,transparent),linear-gradient(160deg,#141a3a,#0a0d1c)}
+.sp h3{margin:0;font-size:17px;font-weight:800}.sp p{margin:0;font-size:13px;color:#c4cae0;line-height:1.45;flex:1}
+.sp .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.sp .pick{margin-top:4px}
+.fsec{margin-top:16px}.fsec h3{font-size:13px;color:#c4b5fd;margin:0 0 8px;font-weight:700;display:flex;gap:8px;align-items:center}
+.fsec .hint{font-weight:400;color:var(--mut);font-size:12px}
+@media(max-width:1280px){.spick{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid{grid-template-columns:1fr 1fr}.dgrid .posc{grid-column:1/-1}}
+@media(max-width:700px){.spick{grid-template-columns:1fr}.dgrid{grid-template-columns:1fr;gap:14px}.big{font-size:30px}}
 /* Kennzahlen unten */
 .kg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:20px;margin-top:20px}
 .kc{background:linear-gradient(160deg,#0f1430,#0a0d1c);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden;min-height:130px}
@@ -172,7 +200,9 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
 /* Tabs & Mobile */
 .tab{display:none}.tab.on{display:block;animation:pop .25s}
 .bnav{display:none}
-@media(max-width:1280px){.bots{grid-template-columns:repeat(2,minmax(0,1fr))}.kg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.fsec .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1560px){.bots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1280px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:980px){
  .app{grid-template-columns:1fr}.side{display:none}
  main{padding:max(14px,env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom))}
@@ -184,7 +214,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
 @media(max-width:700px){
  .bots{grid-template-columns:1fr;gap:14px}.kg{gap:12px}.kg .kc:first-child{grid-column:1/-1}
  h1{font-size:24px}.top{gap:8px}.bal{margin-left:0;order:-1;width:100%;flex-direction:row;justify-content:space-between;align-items:center;border-radius:14px}
- .ctl{flex:1}.cb{flex:1;padding:8px 10px}.seg{width:100%}.seg button{flex:1}
+ #cRun{flex:1}.seg{flex:1}.seg button{flex:1}
  .bc{grid-template-columns:minmax(0,40%) minmax(0,1fr)}.spk{display:none}.stats li{white-space:normal;align-items:flex-start;line-height:1.3}.info h3{font-size:19px}
  .live{display:none}.kg .kc:last-child{grid-column:1/-1}
  .kc>b{font-size:20px}
@@ -204,32 +234,54 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
 <main>
   <div class="top">
     <div class="pill live" id="live"><i></i><span id="status">Gestoppt</span><svg viewBox="0 0 52 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9h7l3-6 4 12 4-10 3 6 3-3 4 6 4-9 3 6h11"/></svg></div>
-    <div class="ctl"><button class="cb" id="cLive">▶ Live</button><button class="cb" id="cDemo">Demo</button><button class="cb stop" id="cStop">■ Stopp</button></div>
-    <div class="seg" id="acc"><button data-acc="demo">Demo-Konto</button><button data-acc="live">Live-Konto</button></div>
-    <div class="pill bal"><span class="mut sm">Kontostand (alle Bots)</span><b id="kBal">–</b><small id="kBalP">–</small></div>
+    <div class="seg" id="acc"><button data-acc="demo">Demo</button><button data-acc="live">Live</button></div>
+    <button class="cb" id="cRun">▶ Bot starten</button>
+    <div class="pill bal"><span class="mut sm">Wallet</span><b id="kBal">–</b><small id="kBalP">–</small></div>
   </div>
 
   <!-- DASHBOARD -->
   <section class="tab on" id="t-dash">
-    <div class="head"><div><h1>Deine Trading-Bots</h1><p id="sub">Das Team arbeitet für dich.</p></div></div>
+    <div class="head"><div><h1>Dein Trading-Bot</h1><p id="sub">Das Team arbeitet für dich.</p></div></div>
     <div class="warn" id="warn" hidden></div>
+    <div class="dgrid">
+      <div class="card wal"><span class="lab">Wallet <span id="wAcc" class="badge wt">Demo</span></span><b class="big" id="wBal">–</b>
+        <div class="wrow"><span>Gesamt <b id="wTot">–</b></span><span>Heute <b id="wDay">–</b></span></div>
+        <svg class="wsp" id="wSp" viewBox="0 0 300 70" preserveAspectRatio="none"></svg></div>
+      <div class="card botc"><div class="bh"><span class="lab">Bot</span><span class="run" id="bState">Gestoppt</span></div>
+        <div class="sname"><b id="bName">–</b><span id="bRisk" class="badge nt"></span></div>
+        <div class="chips" id="bChips"></div>
+        <div class="btns" style="margin-top:14px"><button class="b go" id="bRun">▶ Bot starten</button><button class="b sec" data-goto="cfg">Strategie ändern</button></div></div>
+      <div class="card posc"><div class="bh"><span class="lab">Offene Positionen</span><a href="#trades" class="sm">Alle →</a></div><div id="qOpen"></div></div>
+    </div>
+    <h2 class="sec2">Dein Bot-Team <span class="mut sm" style="font-weight:400">6 Bots arbeiten für deine Strategie</span></h2>
     <div class="bots" id="bots"></div>
     <div class="kg">
       <div class="kc"><span><span class="dotg"></span><b style="color:#fff">Aktuelle Aktivitäten</b></span><div class="acti" id="acti"></div></div>
-      <div class="kc green"><span>Gewinn heute</span><b id="kDay">–</b><svg class="spk2" id="spDay" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div>
-      <div class="kc purple"><span>Gesamt-PnL</span><b id="kTot">–</b><svg class="spk2" id="spTot" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div>
-      <div class="kc blue"><span>Aktive Bots</span><b id="kAct"><span class="dotg"></span>–</b><small class="mut" id="kOpen"></small><img class="abot" id="abot" alt=""></div>
+      <div class="kc green"><span>Trefferquote</span><b id="kWin">–</b><small class="mut" id="kN"></small></div>
+      <div class="kc purple"><span>Profit-Faktor</span><b id="kPf">–</b><small class="mut">über 1 = profitabel</small></div>
+      <div class="kc blue"><span>Schatten-Test</span><b id="kSh" style="font-size:17px">–</b><small class="mut" id="kSh2"></small><img class="abot" id="abot" alt=""></div>
+    </div>
+  </section>
+
+  <!-- STRATEGIE -->
+  <section class="tab" id="t-cfg">
+    <div class="head"><div><h1>Strategie</h1><p>Wähle, wie dein Bot handelt. Es ist immer genau eine Strategie aktiv.</p></div></div>
+    <div class="spick" id="sPick"></div>
+    <div class="card">
+      <h2>Einstellungen: <span id="fName"></span></h2>
+      <div id="sForm"></div>
+      <div class="btns"><button class="b" id="bSave">Speichern</button><button class="b sec" id="bDef">Auf Standard zurücksetzen</button></div>
     </div>
   </section>
 
   <!-- TRADES -->
   <section class="tab" id="t-trades">
-    <div class="head"><div><h1>Trades</h1><p>Offene Positionen, beobachtete Coins und Verlauf.</p></div></div>
+    <div class="head"><div><h1>Trades</h1><p>Deine Positionen, beobachtete Coins und dein Verlauf.</p></div></div>
     <div class="cols">
       <div class="card"><h2>Offene Positionen <span id="cOpen" class="badge nt">0</span></h2><div id="open"></div></div>
       <div class="card"><h2>Beobachtete Coins <span id="cSeen" class="badge nt">0</span></h2><div id="feed" class="scroll"></div></div>
     </div>
-    <div class="card" style="margin-top:18px"><h2>Verlauf (alle Strategien)</h2><div id="hist" class="scroll"></div></div>
+    <div class="card" style="margin-top:18px"><h2>Verlauf</h2><div id="hist" class="scroll"></div></div>
   </section>
 
   <!-- CHAT -->
@@ -240,38 +292,42 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
 
   <!-- ANALYTICS -->
   <section class="tab" id="t-strat">
-    <div class="head"><div><h1>Analytics</h1><p>4 Strategien im Vergleich <span id="accB" class="badge nt"></span></p></div></div>
+    <div class="head"><div><h1>Analytics</h1><p>Wie gut läuft deine Strategie? <span id="accB" class="badge nt"></span></p></div></div>
     <div class="cols">
-      <div class="card"><h2>Strategie-Vergleich</h2><div class="mut sm" style="margin:-6px 0 8px">PF = Profit-Faktor (über 1 = profitabel) · DD = max. Rückgang · antippen für Details</div><div id="cmp"></div></div>
       <div class="card" id="sDet"></div>
+      <div class="card"><h2>Schatten-Test</h2><div class="mut sm" style="margin:-6px 0 8px">Alle Strategien laufen unsichtbar mit Standard-Einstellungen und eigenem Spielgeld mit – ohne Einfluss auf deine Wallet. So siehst du, ob ein Wechsel sich lohnen würde.</div><div id="cmp"></div></div>
     </div>
   </section>
 
   <!-- EINSTELLUNGEN -->
   <section class="tab" id="t-set">
-    <div class="head"><div><h1>Einstellungen</h1><p>Strategie: <b id="fName"></b> <span class="mut">(Auswahl unter Analytics)</span></p></div></div>
-    <div class="card">
-      <h3 class="sub" style="margin-top:0">Global (alle Strategien)</h3><div class="grid" id="gForm"></div>
-      <h3 class="sub">Strategie</h3><div class="grid" id="sForm"></div>
-      <div class="btns"><button class="b" id="bSave">Speichern</button><button class="b sec" id="bDef">Strategie auf Standard</button></div>
-      <h3 class="sub">Regeln des Teams</h3>
-      <span class="formula">Scout: meldet Launches und heiße Coins</span>
-      <span class="formula">Analyst: Alter, MC, Käufer, Käufe÷Verkäufe, Netto-Zufluss, Top-1/Top-10, Dev-Anteil, Bundle, Ø Kaufgröße, Bots, Smart-Money</span>
-      <span class="formula">Kosten: 1,25 % Gebühr je Seite + Preiswirkung auf der Bonding Curve (Einsatz ÷ vSOL) + Slippage</span>
-      <span class="formula">Graduierung bei ~410 ◎ MC (115 vSOL) → Graduation-Play verkauft vorher</span>
-      <span class="formula">Risiko: Plätze, Guthaben, Tageslimit</span>
-      <span class="formula">Händler: Ausführung nach Verzögerung ± Slippage</span>
-      <span class="formula">Wächter: Stop = max(Einstieg × (1 − SL), Hoch × (1 − Trail))</span>
-      <span class="formula">Coach: Auswertung alle 5 Min.</span>
-      <h3 class="sub">App</h3>
-      <div class="switch"><span>Benachrichtigungen bei Käufen, Verkäufen &amp; Alarmen<br><span class="mut sm">wenn die App im Hintergrund ist</span></span><input type="checkbox" id="optNotif"></div>
-      <div class="switch"><span>Vibration bei Trades<br><span class="mut sm">nur Android</span></span><input type="checkbox" id="optVib"></div>
-      <div class="switch"><span>Als App installieren<br><span class="mut sm" id="instState">–</span></span><button class="b mini installBtn" hidden>Installieren</button></div>
-      <div class="mut sm" style="margin-top:6px" id="appInfo"></div>
-      <h3 class="sub">Zurücksetzen</h3>
-      <div class="btns" style="margin-top:0"><button class="b sec" id="bResS">Konto dieser Strategie zurücksetzen</button><button class="b red" id="bResA">Aktuelles Konto komplett zurücksetzen</button></div>
+    <div class="head"><div><h1>Einstellungen</h1><p>Wallet, Risiko, Kosten und App.</p></div></div>
+    <div class="cols">
+      <div class="card">
+        <h2>Wallet &amp; Risiko</h2><div class="grid" id="gRisk"></div>
+        <h3 class="sub">Ausführung &amp; Kosten</h3><div class="grid" id="gCost"></div>
+        <h3 class="sub">Daten</h3><div class="grid" id="gData"></div>
+        <div class="btns"><button class="b" id="bSaveG">Speichern</button></div>
+      </div>
+      <div class="card">
+        <h2>App</h2>
+        <div class="switch"><span>Benachrichtigungen bei Käufen, Verkäufen &amp; Alarmen<br><span class="mut sm">wenn die App im Hintergrund ist</span></span><input type="checkbox" id="optNotif"></div>
+        <div class="switch"><span>Vibration bei Trades<br><span class="mut sm">nur Android</span></span><input type="checkbox" id="optVib"></div>
+        <div class="switch"><span>Als App installieren<br><span class="mut sm" id="instState">–</span></span><button class="b mini installBtn" hidden>Installieren</button></div>
+        <div class="mut sm" style="margin-top:6px" id="appInfo"></div>
+        <h3 class="sub">Wallet zurücksetzen</h3>
+        <p class="mut sm" style="margin-top:0">Setzt die Wallet des aktuellen Kontos auf das Startguthaben zurück und löscht Trades, Chat und Zähler. Deine Strategie und Einstellungen bleiben.</p>
+        <div class="btns" style="margin-top:0"><button class="b red" id="bResA">Wallet zurücksetzen</button></div>
+        <h3 class="sub">So arbeitet das Team</h3>
+        <span class="formula">Scout: findet Launches, lernt Smart-Money-Wallets</span>
+        <span class="formula">Analyst: prüft Momentum, Holder, Dev, Bundle, Bots</span>
+        <span class="formula">Risiko: Plätze, Guthaben, Tageslimit</span>
+        <span class="formula">Händler: Ausführung mit Verzögerung, Gebühr, Preiswirkung</span>
+        <span class="formula">Wächter: Stop = max(Einstieg × (1 − SL), Hoch × (1 − Trail))</span>
+        <span class="formula">Coach: Auswertung + Schatten-Test alle 5 Min.</span>
+      </div>
     </div>
-    <div class="mut sm">Paper-Trading mit Live-Daten von PumpPortal. Kein echtes Geld, keine Gewinngarantie.</div>
+    <div class="mut sm" style="margin-top:14px">Paper-Trading mit Live-Daten von PumpPortal. Kein echtes Geld, keine Gewinngarantie.</div>
   </section>
 </main>
 </div>
@@ -294,26 +350,34 @@ const B = { stake: 0.1, minAge: 20, maxAge: 300, win: 30, minBuyers: 20, minRati
   maxTop: 8, maxTop10: 35, maxDevPct: 5, maxBundle: 15, minAvgBuy: 0.2, maxMicro: 30, minSmart: 0, maxDev: 2,
   sl: 15, trail: 20, ptp: 80, ptpPct: 50, trail2: 30, tp: 0, gradExit: 0, stall: 30, maxHold: 0 };
 const PRE = [
-  { id: 'mom', name: 'Momentum Pro', cfg: { ...B } },
-  { id: 'grad', name: 'Graduation-Play', cfg: { ...B, minAge: 60, maxAge: 900, win: 60, minBuyers: 60, minRatio: 1.3, minNet: 5, minMc: 230, maxMc: 340, maxTop: 8, maxTop10: 40, maxBundle: 25, minAvgBuy: 0.25, sl: 12, trail: 12, ptp: 0, trail2: 20, gradExit: 97, stall: 45 } },
-  { id: 'smart', name: 'Smart Money', cfg: { ...B, minAge: 5, maxAge: 240, win: 30, minBuyers: 8, minRatio: 1.2, minNet: 1, minMc: 30, maxMc: 200, maxTop: 10, maxTop10: 45, minAvgBuy: 0.1, maxMicro: 40, minSmart: 2, sl: 20, trail: 25, ptp: 100, trail2: 35, stall: 45 } },
-  { id: 'early', name: 'Früh-Sniper (Vergleich)', cfg: { ...B, minAge: 0, maxAge: 15, win: 15, minBuyers: 5, minRatio: 1, minNet: 0, minMc: 0, maxMc: 45, maxTop: 100, maxTop10: 100, maxDevPct: 100, maxBundle: 100, minAvgBuy: 0, maxMicro: 100, sl: 25, trail: 20, ptp: 100, stall: 30 } },
+  { id: 'mom', name: 'Momentum Pro', risk: 'Mittel', desc: 'Kauft junge Coins (20 s–5 Min.), wenn echtes Geld reinfließt: viele Käufer, mehr Käufe als Verkäufe, saubere Holder-Verteilung, keine Bundles oder Bots. Sichert früh die Hälfte.', cfg: { ...B } },
+  { id: 'grad', name: 'Graduation-Play', risk: 'Niedrig', desc: 'Kauft nur Coins kurz vor der Graduierung (230–340 ◎ MC) mit starkem Zufluss und verkauft vor der Migration. Wenige, dafür ausgewählte Trades.', cfg: { ...B, minAge: 60, maxAge: 900, win: 60, minBuyers: 60, minRatio: 1.3, minNet: 5, minMc: 230, maxMc: 340, maxTop: 8, maxTop10: 40, maxBundle: 25, minAvgBuy: 0.25, sl: 12, trail: 12, ptp: 0, trail2: 20, gradExit: 97, stall: 45 } },
+  { id: 'smart', name: 'Smart Money', risk: 'Mittel', desc: 'Kauft, wenn Wallets einsteigen, die schon mehrfach früh in Gewinnern waren. Der Scout lernt diese Wallets selbst – braucht anfangs Anlaufzeit.', cfg: { ...B, minAge: 5, maxAge: 240, win: 30, minBuyers: 8, minRatio: 1.2, minNet: 1, minMc: 30, maxMc: 200, maxTop: 10, maxTop10: 45, minAvgBuy: 0.1, maxMicro: 40, minSmart: 2, sl: 20, trail: 25, ptp: 100, trail2: 35, stall: 45 } },
+  { id: 'early', name: 'Früh-Sniper', risk: 'Sehr hoch', desc: 'Kauft in den ersten Sekunden fast alles ohne Profi-Filter. Viele Trades, extrem hohe Ausfallrate – eher als Vergleich gedacht.', cfg: { ...B, minAge: 0, maxAge: 15, win: 15, minBuyers: 5, minRatio: 1, minNet: 0, minMc: 0, maxMc: 45, maxTop: 100, maxTop10: 100, maxDevPct: 100, maxBundle: 100, minAvgBuy: 0, maxMicro: 100, sl: 25, trail: 20, ptp: 100, stall: 30 } },
 ];
-const VER = 2;
+const VER = 3;
 // Bonding Curve: virtuelle SOL-Reserve aus Market Cap (k = 30 × 1,073 Mrd.), Graduierung bei 115 vSOL (~410 ◎ MC)
 const vSol = mc => Math.sqrt(32.2 * Math.max(1, mc));
 const prog = mc => Math.max(0, Math.min(100, (vSol(mc) - 30) / 85 * 100));
 
 // Getrennte Konten: Demo und Live haben je eigenes Spielgeld, eigene Trades und Einstellungen
 let g = { ...G0 }, S, ACC = { live: null, demo: null }, curAcc = 'demo';
-const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, bal: g.start, hist: [], open: {}, peakEq: g.start, maxDD: 0 });
+// Konto = [Wallet (deine Strategie), ...Schatten-Strategien (nur Vergleich, unsichtbar)]
+const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, bal: g.start, hist: [], open: {}, peakEq: g.start, maxDD: 0, shadow: true });
+function bindW(w) { if (!PRE.find(p => p.id === w.strat)) w.strat = 'mom'; w.cfgs = w.cfgs || {}; PRE.forEach(p => { w.cfgs[p.id] = Object.assign({}, p.cfg, w.cfgs[p.id]); }); w.cfg = w.cfgs[w.strat]; w.name = PRE.find(p => p.id === w.strat).name; }
+const freshW = (strat, cfgs) => { const w = { id: 'wallet', shadow: false, strat: strat || 'mom', cfgs: cfgs ? JSON.parse(JSON.stringify(cfgs)) : null, bal: g.start, hist: [], open: {}, peakEq: g.start, maxDD: 0, since: Date.now() }; bindW(w); return w; };
 let SW = {}; // Smart-Money: Wallet -> { n: Coins, w: Treffer (×3 nach Einstieg) }
 let TEAM0 = null; // gespeicherter Team-Stand (Chat, Zähler) für Neuladen
 try { const st = opt.load(); if (st) { g = Object.assign({}, G0, st.g); if (st.ver === VER && st.acc) { ACC = st.acc; curAcc = st.cur === 'live' ? 'live' : 'demo'; SW = st.sw || {}; TEAM0 = st.team || null; } else { g.fee = G0.fee; g.slip = G0.slip; } } } catch (e) { /* neu */ }
-const norm = a => { if (!Array.isArray(a) || !a.length) return PRE.map(fresh); PRE.forEach(p => { if (!a.find(x => x.id === p.id)) a.push(fresh(p)); }); a.forEach(s => { const p = PRE.find(x => x.id === s.id); s.cfg = Object.assign({}, p ? p.cfg : B, s.cfg); s.open = s.open || {}; s.hist = s.hist || []; s.peakEq = s.peakEq ?? g.start; s.maxDD = s.maxDD || 0; }); return a; };
+const norm = a => {
+  if (!Array.isArray(a)) a = [];
+  let w = a.find(x => x.id === 'wallet'); if (!w) w = freshW(); else { bindW(w); w.open = w.open || {}; w.hist = w.hist || []; w.shadow = false; w.peakEq = w.peakEq ?? g.start; w.maxDD = w.maxDD || 0; }
+  const sh = PRE.map(p => { const x = a.find(y => y.id === p.id) || fresh(p); x.cfg = Object.assign({}, p.cfg, x.cfg); x.name = p.name; x.shadow = true; x.open = x.open || {}; x.hist = x.hist || []; x.peakEq = x.peakEq ?? g.start; x.maxDD = x.maxDD || 0; return x; });
+  return [w, ...sh];
+};
 ACC.live = norm(ACC.live); ACC.demo = norm(ACC.demo); S = ACC[curAcc];
 
-const done = {}; S.forEach(s => done[s.id] = new Set());
+const done = { wallet: new Set() }; S.forEach(s => done[s.id] = new Set());
 const tok = {}; let seen = 0, status = 'gestoppt', dirty = true, MODE = 'off';
 
 /* ---------- Team-Kommunikation (Agenten-Events) ---------- */
@@ -324,6 +388,7 @@ const pctS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' %';
 const solS = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(3) + ' ◎';
 const ACTM = { scout: {}, analyst: {}, risk: {}, trader: {}, guard: {}, coach: {} };
 function say(a, text, o = {}) {
+  if (o.sh) return; // Schatten-Strategien reden nicht im Team-Chat
   const t = Date.now(); EV.push({ id: ++evId, t, a, text, ...o }); if (EV.length > 400) EV.shift(); dirty = true;
   const mn = Math.floor(t / 60000), h = ACTM[a]; if (h) { h[mn] = (h[mn] || 0) + 1; for (const k in h) if (k < mn - 40) delete h[k]; }
 }
@@ -458,7 +523,7 @@ function onMsg(d) {
     if (tk.eb && tk.eb.size < 80 && !tk.eb.has(who) && now - tk.t0 < 120000) tk.eb.set(who, tk.last); }
   while (tk.tr.length && tk.tr[0].t < now - 120000) tk.tr.shift();
   if (buy) { tk.buyers.add(who); tk.lastBuy = now; tk.hold.set(who, (tk.hold.get(who) || 0) + amt); if (tk.buyers.size === 12 && !tk.hot) { tk.hot = 1; say('scout', `${tk.sym} wird heiß: ${tk.buyers.size} Käufer nach ${Math.round((now - tk.t0) / 1000)} s, MC ${tk.last.toFixed(0)} ◎`, { m: tk.m }); } }
-  else { tk.hold.set(who, Math.max(0, (tk.hold.get(who) || 0) - amt)); if (who && who === tk.dev && !tk.devSold) { tk.devSold = true; if (tk.hot || S.some(s => s.open[m])) say('scout', `Achtung: Dev von ${tk.sym} verkauft!`, { m }); } }
+  else { tk.hold.set(who, Math.max(0, (tk.hold.get(who) || 0) - amt)); if (who && who === tk.dev && !tk.devSold) { tk.devSold = true; if (tk.hot || S[0].open[m]) say('scout', `Achtung: Dev von ${tk.sym} verkauft!`, { m }); } }
   for (const s of S) { if (s.open[m]) check(s, m); else evalEntry(s, tk, now); }
 }
 // Smart-Money lernen: Wer früh in Coins war, die danach ×3 gingen, bekommt einen Treffer
@@ -505,23 +570,23 @@ function evalEntry(s, tk, now) {
     else if (mt.micro > c.maxMicro) why = `${mt.micro.toFixed(0)} % Mini-Käufe – vermutlich Bots (max ${c.maxMicro})`;
     else if (mt.smart < c.minSmart) why = `nur ${mt.smart} Smart-Money-Wallets (min ${c.minSmart})`;
   }
-  if (why) { if (!rej[s.id].has(m)) { rej[s.id].add(m); AG.rejected++; say('analyst', `${tk.sym} abgelehnt: ${why}`, { s: s.name, m }); } return; }
+  if (why) { if (!rej[s.id].has(m)) { rej[s.id].add(m); (s.shadow || AG.rejected++); say('analyst', `${tk.sym} abgelehnt: ${why}`, { sh: s.shadow, s: s.name, m }); } return; }
   const pass = `${tk.sym} passt: ${tk.buyers.size} Käufer, ${f.ratio.toFixed(1)}× Käufe, Netto +${f.net.toFixed(1)} ◎, Ø ${mt.avgBuy.toFixed(2)} ◎, Top-10 ${mt.top10.toFixed(0)} %, Bundle ${mt.bundle.toFixed(0)} %${mt.smart ? `, ${mt.smart} Smart-Money` : ''}, Kurve ${mt.prog.toFixed(0)} %`;
   const n = Object.keys(s.open).length; let rb = '';
   if (n >= g.maxOpen) rb = `alle ${g.maxOpen} Plätze belegt`;
   else if (s.bal < c.stake + g.prio) rb = 'zu wenig Guthaben';
   else if (g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss) rb = `Tageslimit −${g.dayLoss} ◎ erreicht, Pause bis morgen`;
-  if (rb) { if (!rej[s.id].has(m + 'r')) { rej[s.id].add(m + 'r'); AG.block++; say('analyst', pass, { s: s.name, m }); say('risk', `${tk.sym} blockiert: ${rb}`, { s: s.name, m }); } return; }
-  AG.passed++; AG.ok++;
-  say('analyst', pass, { s: s.name, m });
-  say('risk', `Freigabe: ${c.stake} ◎ in ${tk.sym} (Platz ${n + 1}/${g.maxOpen}, heute ${solS(dayPnl(s))})`, { s: s.name, m });
+  if (rb) { if (!rej[s.id].has(m + 'r')) { rej[s.id].add(m + 'r'); (s.shadow || AG.block++); say('analyst', pass, { sh: s.shadow, s: s.name, m }); say('risk', `${tk.sym} blockiert: ${rb}`, { sh: s.shadow, s: s.name, m }); } return; }
+  (s.shadow || AG.passed++); (s.shadow || AG.ok++);
+  say('analyst', pass, { sh: s.shadow, s: s.name, m });
+  say('risk', `Freigabe: ${c.stake} ◎ in ${tk.sym} (Platz ${n + 1}/${g.maxOpen}, heute ${solS(dayPnl(s))})`, { sh: s.shadow, s: s.name, m });
   done[s.id].add(m); s.bal -= c.stake + g.prio;
   const sig = tk.last;
   s.open[m] = { name: tk.name, sym: tk.sym, stake: c.stake, entry: null, mc0: null, peak: 0, last: tk.last, t: now, rem: 1, got: 0, part: false, busy: true };
   later(() => {
     const p = s.open[m]; if (!p) return; const mc = (tok[m] || {}).last || p.last;
-    p.entry = mc * (1 + c.stake / vSol(mc)) * (1 + g.slip / 100); p.mc0 = mc; p.peak = mc; p.last = mc; p.t = Date.now(); p.busy = false; AG.orders++;
-    say('trader', `Kauf ${p.sym} ausgeführt @ MC ${mc.toFixed(0)} ◎ (${pctS((mc / sig - 1) * 100)} seit Signal, Preiswirkung ${(c.stake / vSol(mc) * 100).toFixed(1)} %)`, { s: s.name, m });
+    p.entry = mc * (1 + c.stake / vSol(mc)) * (1 + g.slip / 100); p.mc0 = mc; p.peak = mc; p.last = mc; p.t = Date.now(); p.busy = false; (s.shadow || AG.orders++);
+    say('trader', `Kauf ${p.sym} ausgeführt @ MC ${mc.toFixed(0)} ◎ (${pctS((mc / sig - 1) * 100)} seit Signal, Preiswirkung ${(c.stake / vSol(mc) * 100).toFixed(1)} %)`, { sh: s.shadow, s: s.name, m });
     save(); check(s, m);
   });
 }
@@ -531,14 +596,14 @@ function check(s, m) {
   const p = s.open[m]; if (!p || p.busy || p.entry == null) return;
   const tk = tok[m], c = s.cfg, mc = tk ? tk.last : p.last;
   p.last = mc; p.peak = Math.max(p.peak, mc); const gn = gain(p, mc), age = (Date.now() - p.t) / 1000;
-  if (tk && tk.devSold) { AG.saves++; say('guard', `Alarm: Dev von ${p.sym} hat verkauft – Notausstieg!`, { s: s.name, m }); return sell(s, m, 1, 'Dev verkauft'); }
-  if (!p.part && c.ptp > 0 && gn >= c.ptp) { say('guard', `${p.sym} steht bei ${pctS(gn)}: verkaufe ${c.ptpPct} %, Einsatz wird gesichert`, { s: s.name, m }); return sell(s, m, Math.min(1, c.ptpPct / 100), 'Teilverkauf'); }
+  if (tk && tk.devSold) { (s.shadow || AG.saves++); say('guard', `Alarm: Dev von ${p.sym} hat verkauft – Notausstieg!`, { sh: s.shadow, s: s.name, m }); return sell(s, m, 1, 'Dev verkauft'); }
+  if (!p.part && c.ptp > 0 && gn >= c.ptp) { say('guard', `${p.sym} steht bei ${pctS(gn)}: verkaufe ${c.ptpPct} %, Einsatz wird gesichert`, { sh: s.shadow, s: s.name, m }); return sell(s, m, Math.min(1, c.ptpPct / 100), 'Teilverkauf'); }
   if (c.tp > 0 && gn >= c.tp) return sell(s, m, 1, 'Take Profit');
-  if (c.gradExit > 0 && prog(mc) >= c.gradExit) { say('guard', `${p.sym} ist bei ${prog(mc).toFixed(0)} % der Bonding Curve – verkaufe vor der Graduierung`, { s: s.name, m }); return sell(s, m, 1, 'Vor Graduierung'); }
+  if (c.gradExit > 0 && prog(mc) >= c.gradExit) { say('guard', `${p.sym} ist bei ${prog(mc).toFixed(0)} % der Bonding Curve – verkaufe vor der Graduierung`, { sh: s.shadow, s: s.name, m }); return sell(s, m, 1, 'Vor Graduierung'); }
   const sm = stopMc(c, p), sp = (sm / p.mc0 - 1) * 100;
-  if (p.lsp == null) p.lsp = sp; else if (sp >= p.lsp + 10) { p.lsp = sp; AG.moves++; say('guard', `Stop für ${p.sym} nachgezogen auf ${pctS(sp)} (Hoch ${pctS((p.peak / p.mc0 - 1) * 100)})`, { s: s.name, m }); }
+  if (p.lsp == null) p.lsp = sp; else if (sp >= p.lsp + 10) { p.lsp = sp; (s.shadow || AG.moves++); say('guard', `Stop für ${p.sym} nachgezogen auf ${pctS(sp)} (Hoch ${pctS((p.peak / p.mc0 - 1) * 100)})`, { sh: s.shadow, s: s.name, m }); }
   if (mc <= sm) return sell(s, m, 1, sm > p.mc0 ? 'Trailing Stop (über Einstieg)' : p.part ? 'Break-even Stop' : sm > p.mc0 * (1 - c.sl / 100) ? 'Trailing Stop' : 'Stop Loss');
-  if (c.stall > 0 && tk && (Date.now() - tk.lastBuy) / 1000 >= c.stall) { say('guard', `${p.sym}: seit ${c.stall} s kein Käufer – Momentum weg, raus`, { s: s.name, m }); return sell(s, m, 1, 'Kein Momentum'); }
+  if (c.stall > 0 && tk && (Date.now() - tk.lastBuy) / 1000 >= c.stall) { say('guard', `${p.sym}: seit ${c.stall} s kein Käufer – Momentum weg, raus`, { sh: s.shadow, s: s.name, m }); return sell(s, m, 1, 'Kein Momentum'); }
   if (c.maxHold > 0 && age >= c.maxHold) return sell(s, m, 1, 'Zeitlimit');
 }
 function sell(s, m, frac, why) {
@@ -549,7 +614,7 @@ function sell(s, m, frac, why) {
     const val = p.stake * amt * mc / p.entry, imp = Math.min(0.5, val / vSol(mc));
     const out = Math.max(0, val * F() * F() * (1 - imp) * (1 - g.slip / 100) - g.prio);
     s.bal += out; p.got += out; p.rem -= amt; p.last = mc; p.busy = false;
-    if (frac < 1 && p.rem > 1e-9) { p.part = true; AG.orders++; say('trader', `Teilverkauf ${p.sym}: ${out.toFixed(3)} ◎ zurück, Rest läuft weiter`, { s: s.name, m }); save(); return check(s, m); }
+    if (frac < 1 && p.rem > 1e-9) { p.part = true; (s.shadow || AG.orders++); say('trader', `Teilverkauf ${p.sym}: ${out.toFixed(3)} ◎ zurück, Rest läuft weiter`, { sh: s.shadow, s: s.name, m }); save(); return check(s, m); }
     close(s, m, why);
   });
 }
@@ -559,7 +624,7 @@ function close(s, m, why) {
   s.hist.unshift({ sym: p.sym, name: p.name, mint: m, pnl, pct: pnl / p.stake * 100, why: (p.part && why !== 'Teilverkauf' ? 'Teilverkauf + ' : '') + why, hold: Math.round((Date.now() - p.t) / 1000), t: Date.now() });
   s.hist = s.hist.slice(0, 800); delete s.open[m];
   const eq = eqOf(s); s.peakEq = Math.max(s.peakEq, eq); s.maxDD = Math.max(s.maxDD, s.peakEq - eq);
-  AG.orders++; say('trader', `Verkauf ${p.sym}: ${pctS(pnl / p.stake * 100)} (${solS(pnl)}) · ${why}`, { s: s.name, m, pnl });
+  (s.shadow || AG.orders++); say('trader', `Verkauf ${p.sym}: ${pctS(pnl / p.stake * 100)} (${solS(pnl)}) · ${why}`, { sh: s.shadow, s: s.name, m, pnl });
   log(`[${s.name}] Verkauf ${p.sym}: ${pnl >= 0 ? '+' : ''}${pnl.toFixed(4)} SOL (${why})`);
   save();
 }
@@ -572,20 +637,24 @@ setInterval(() => {
   say('scout', `Letzte 2 Min.: ${LAUNCH.length} neue Launches, ${hot} davon heiß. ${Object.keys(tok).length} Coins im Blick.`);
 }, 120000);
 const TIP = { 'Vor Graduierung': 'Tipp: Verkauf vor der Graduierung war richtig – danach ist der Kurs oft wild.', 'Dev verkauft': 'Tipp: Min. Alter erhöhen oder Max. Holder-Anteil senken – Rugs kommen meist früh.', 'Stop Loss': 'Tipp: Einstiege kommen zu spät im Pump – Min. Netto-Zufluss oder Käufe÷Verkäufe erhöhen.', 'Kein Momentum': 'Tipp: Min. Käufer erhöhen oder Momentum-Fenster verkürzen.', 'Trailing Stop': 'Tipp: Trailing-Abstand etwas größer wählen, Meme-Coins schwanken stark.' };
+const acctN = () => curAcc === 'demo' ? 'Demo' : 'Live';
 function coach() {
-  const rows = S.map(s => ({ s, st: stats(s) })).filter(r => r.st.n > 0).sort((a, b) => b.st.pnl - a.st.pnl);
-  let t;
-  if (!rows.length) t = `Noch keine abgeschlossenen Trades. Das Team beobachtet ${Object.keys(tok).length} Coins und wartet auf gute Signale.`;
+  const W = S[0], ws = stats(W), sh = S.slice(1).map(s => ({ s, st: stats(s) }));
+  let t = `${acctN()}-Konto · ${W.name}: `;
+  if (!ws.n) t += `noch keine abgeschlossenen Trades. Das Team beobachtet ${Object.keys(tok).length} Coins und wartet auf gute Signale.`;
   else {
-    const b = rows[0], w = rows[rows.length - 1];
-    t = `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto · Vorne: ${b.s.name} ${solS(b.st.pnl)} (${b.st.n} Trades, PF ${b.st.pf.toFixed(2)}).`;
-    if (b.st.n >= 20 && b.st.ex3 < 0) t += ` Achtung: Ohne die 3 besten Trades wäre ${b.s.name} bei ${solS(b.st.ex3)} – der Gewinn hängt an wenigen Glückstreffern.`;
-    if (rows.length > 1) t += ` Hinten: ${w.s.name} ${solS(w.st.pnl)}.`;
-    const cnt = {}; for (const s of S) for (const h of s.hist.slice(0, 50)) if (h.pnl < 0) { const k = h.why.replace('Teilverkauf + ', ''); cnt[k] = (cnt[k] || 0) + 1; }
+    t += `${solS(ws.pnl)} (${ws.n} Trades, ${Math.round(ws.win)} % Treffer, PF ${ws.pf.toFixed(2)}).`;
+    if (ws.n >= 20 && ws.ex3 < 0) t += ` Achtung: Ohne die 3 besten Trades wärst du bei ${solS(ws.ex3)} – der Gewinn hängt an wenigen Glückstreffern.`;
+    const cnt = {}; for (const h of W.hist.slice(0, 50)) if (h.pnl < 0) { const k = h.why.replace('Teilverkauf + ', ''); cnt[k] = (cnt[k] || 0) + 1; }
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
     if (top) t += ` Häufigster Verlustgrund: „${top[0]}“ (${top[1]}×). ${TIP[top[0]] || ''}`;
-    if (b.st.n >= 50 && b.st.pf > 1.2) t += ` ${b.s.name} ist nach ${b.st.n} Trades ein echter Kandidat.`;
-    else if (b.st.n < 50) t += ` Für ein sicheres Urteil braucht es mind. 50 Trades.`;
+    if (ws.n < 50) t += ' Für ein sicheres Urteil braucht es mind. 50 Trades.';
+  }
+  // Schatten-Test: die anderen Strategien laufen unsichtbar mit
+  const mine = sh.find(r => r.s.id === W.strat), best = sh.filter(r => r.st.n >= 10).sort((a, b) => b.st.pnl - a.st.pnl)[0];
+  if (best && mine) {
+    if (best.s.id !== W.strat && best.st.pnl > mine.st.pnl + 0.2 && best.st.pf > 1) t += ` Schatten-Test: ${best.s.name} hätte ${solS(best.st.pnl)} gemacht (${best.st.n} Trades), ${mine.s.name} mit Standard-Einstellungen ${solS(mine.st.pnl)}. Ein Wechsel könnte sich lohnen – siehe Tab „Strategie“.`;
+    else if (best.s.id === W.strat) t += ` Schatten-Test: Deine Strategie liegt vorne.`;
   }
   if (curAcc === 'demo') t += ' (Demo = Zufallsdaten, sagt nichts über echte Ergebnisse.)';
   AG.tip = t; AG.tipT = Date.now(); say('coach', t);
@@ -606,34 +675,37 @@ function snapshot() {
     status, mode: MODE, acct: curAcc, epoch, seen, noTrades: noTrades && MODE === 'live', smartN: Object.keys(SW).filter(isSmart).length, watched: Object.keys(tok).length, now, g, B, G0,
     ev: EV.slice(-100),
     agents: (() => {
-      const nOpen = S.reduce((a, s) => a + Object.keys(s.open).length, 0), pend = S.reduce((a, s) => a + Object.values(s.open).filter(p => p.busy).length, 0);
-      const lpm = LAUNCH.filter(t => t > now - 60000).length, hot = Object.values(tok).filter(t => t.hot).length;
-      const day = S.reduce((a, s) => a + dayPnl(s), 0), tot = S.reduce((a, s) => a + eqOf(s) - g.start, 0), mn = Math.floor(now / 60000);
+      const W = S[0], nOpen = Object.keys(W.open).length, pend = Object.values(W.open).filter(p => p.busy).length;
+      const lpm = LAUNCH.filter(t => t > now - 60000).length;
+      const day = dayPnl(W), tot = eqOf(W) - g.start, mn = Math.floor(now / 60000);
       const spark = a => Array.from({ length: 30 }, (_, i) => ACTM[a][mn - 29 + i] || 0);
       const last = a => { for (let i = EV.length - 1; i >= 0; i--) if (EV[i].a === a) return EV[i].t; return 0; };
       const L = (scout, analyst, risk, trader, guard, coach) => ({ scout, analyst, risk, trader, guard, coach });
       const lines = L(
         [['coins', `${Object.keys(tok).length} Coins im Blick`], ['rocket', `${lpm} Launches/Min.`], ['fire', `${Object.keys(SW).filter(isSmart).length} Smart-Money-Wallets`]],
         [['list', `${AG.checked} Kandidaten geprüft`], ['check', `${AG.passed} Empfehlungen`], ['x', `${AG.rejected} abgelehnt`]],
-        [['check', `${AG.ok} freigegeben`], ['block', `${AG.block} blockiert`], ['slot', `${nOpen}/${g.maxOpen * S.length} Plätze belegt`]],
+        [['check', `${AG.ok} freigegeben`], ['block', `${AG.block} blockiert`], ['slot', `${nOpen}/${g.maxOpen} Plätze belegt`]],
         [['list', `${AG.orders} Orders`], ['clock', `${pend} laufen gerade`], ['trend', `${solS(day)} heute`, day]],
         [['shield', `${nOpen} Positionen bewacht`], ['alert', `${AG.saves} Notausstiege`], ['up', `${AG.moves}× Stop nachgezogen`]],
-        [['brain', AG.tipT ? `Analyse um ${new Date(AG.tipT).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Erste Analyse in Kürze'], ['acct', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto`], ['trend', `${solS(tot)} gesamt`, tot]],
+        [['brain', AG.tipT ? `Analyse um ${new Date(AG.tipT).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Erste Analyse in Kürze'], ['acct', `${W.name}`], ['trend', `${solS(tot)} gesamt`, tot]],
       );
       const o = {}; for (const a in lines) o[a] = { lines: lines[a], spark: spark(a), last: last(a) };
       return o;
     })(),
-    S: S.map(s => ({
-      id: s.id, name: s.name, cfg: s.cfg, maxDD: s.maxDD, stats: stats(s), paused: g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss,
-      open: Object.entries(s.open).map(([m, p]) => p.entry == null ? { m, sym: p.sym, name: p.name, pending: true } : {
-        m, sym: p.sym, name: p.name, age: Math.round((now - p.t) / 1000), gain: gain(p, p.last), sp: (stopMc(s.cfg, p) / p.mc0 - 1) * 100, hp: (p.peak / p.mc0 - 1) * 100, part: p.part, busy: p.busy,
+    PRE: PRE.map(p => ({ id: p.id, name: p.name, desc: p.desc, risk: p.risk, cfg: p.cfg })),
+    W: (() => { const s = S[0]; return {
+      strat: s.strat, name: s.name, cfg: s.cfg, maxDD: s.maxDD, stats: stats(s), paused: g.dayLoss > 0 && dayPnl(s) <= -g.dayLoss, since: s.since,
+      open: Object.entries(s.open).map(([m, p]) => p.entry == null ? { m, sym: p.sym, name: p.name, pending: true, stake: p.stake } : {
+        m, sym: p.sym, name: p.name, stake: p.stake, age: Math.round((now - p.t) / 1000), gain: gain(p, p.last), sp: (stopMc(s.cfg, p) / p.mc0 - 1) * 100, hp: (p.peak / p.mc0 - 1) * 100, part: p.part, busy: p.busy, mc: p.last, mc0: p.mc0,
+        val: p.stake * p.rem * F() * F() * p.last * (1 - g.slip / 100) / p.entry + (p.got || 0),
       }),
-      hist: s.hist.slice(0, 60),
+      hist: s.hist.slice(0, 100),
       curve: (() => { let c = 0; const pts = s.hist.slice().reverse().map(x => c += x.pnl), st = Math.max(1, Math.ceil(pts.length / 150)); return pts.filter((_, i) => i % st === 0 || i === pts.length - 1); })(),
-    })),
+    }; })(),
+    shadows: S.slice(1).map(s => ({ id: s.id, name: s.name, stats: stats(s), maxDD: s.maxDD, open: Object.keys(s.open).length })),
     feed: Object.values(tok).sort((a, b) => b.t0 - a.t0).slice(0, 25).map(tk => ({
       m: tk.m, sym: tk.sym, age: Math.round((now - tk.t0) / 1000), mc: tk.last, buyers: tk.buyers.size, net: flow(tk, 30, now).net, top: topPct(tk), devSold: tk.devSold, bundle: (tk.bundle || 0) / 1e9 * 100, prog: prog(tk.last), smart: smartIn(tk),
-      by: S.filter(x => x.open[tk.m] || done[x.id].has(tk.m)).map(x => x.name.split(/[- ]/)[0]),
+      mine: !!(S[0].open[tk.m] || done.wallet.has(tk.m)),
     })),
   };
 }
@@ -642,15 +714,17 @@ function snapshot() {
 /* ---------- Steuerung ---------- */
 const num = (v, d) => v !== '' && v != null && isFinite(+v) ? +v : d;
 function handle(url, d) {
-  d = d || {}; const s = S.find(x => x.id === d.id);
+  d = d || {}; const W = S[0];
   if (url === '/api/config') {
     if (d.g) for (const k in G0) if (k in d.g) g[k] = typeof G0[k] === 'string' ? String(d.g[k]) : num(d.g[k], G0[k]);
-    if (s && d.cfg) for (const k in B) if (k in d.cfg) s.cfg[k] = num(d.cfg[k], B[k]);
-  } else if (url === '/api/sell' && s) sell(s, String(d.mint), 1, 'Manuell');
-  else if (url === '/api/default' && s) { s.cfg = { ...PRE.find(x => x.id === s.id).cfg }; }
+    if (d.cfg) for (const k in B) if (k in d.cfg) W.cfg[k] = num(d.cfg[k], B[k]);
+  } else if (url === '/api/strategy' && PRE.find(p => p.id === d.strat)) {
+    if (W.strat !== d.strat) { W.strat = d.strat; bindW(W); say('coach', `Strategie gewechselt auf ${W.name}. Offene Positionen laufen mit den neuen Regeln weiter.`); }
+  } else if (url === '/api/sell') sell(W, String(d.mint), 1, 'Manuell');
+  else if (url === '/api/default') { W.cfgs[W.strat] = { ...PRE.find(p => p.id === W.strat).cfg }; bindW(W); }
   else if (url === '/api/reset') {
-    if (d.id === 'all') { S = ACC[curAcc] = PRE.map(fresh); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); }); resetTeam(); say('coach', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto zurückgesetzt – neuer Start.`); }
-    else if (s) { const i = S.indexOf(s), cfg = s.cfg; S[i] = fresh(PRE.find(x => x.id === s.id)); S[i].cfg = cfg; done[s.id] = new Set(); }
+    S = ACC[curAcc] = norm([freshW(W.strat, W.cfgs)]); S.forEach(x => { done[x.id] = new Set(); rej[x.id] = new Set(); });
+    resetTeam(); say('coach', `${acctN()}-Wallet zurückgesetzt: ${g.start} ◎ Startguthaben, Strategie ${S[0].name}.`);
   } else if (url === '/api/acc' && MODE === 'off' && (d.acc === 'live' || d.acc === 'demo')) useAcc(d.acc);
   else return false;
   save(); return true;
@@ -658,14 +732,14 @@ function handle(url, d) {
 function start(mode) {
   stop(); MODE = mode === 'demo' ? 'demo' : 'live';
   if (curAcc !== MODE) useAcc(MODE);
-  say('coach', MODE === 'demo' ? 'Demo-Modus gestartet: Zufallsdaten, nur zum Testen.' : 'Live-Modus gestartet: echte Pump.fun-Daten.');
+  say('coach', `Bot gestartet · Strategie ${S[0].name} · ${MODE === 'demo' ? 'Demo-Modus (Zufallsdaten)' : 'Live-Modus (echte Pump.fun-Daten)'}. Einsatz ${S[0].cfg.stake} ◎ je Trade, max. ${g.maxOpen} Positionen.`);
   if (MODE === 'demo') startDemo(); else connect();
 }
 function stop() {
   const was = MODE; MODE = 'off'; status = 'gestoppt';
   if (ws) { try { ws.terminate(); } catch (e) {} ws = null; }
   if (demoT) { clearInterval(demoT); demoT = null; for (const k in dm) delete dm[k]; }
-  if (was !== 'off') say('coach', 'Team pausiert. Offene Positionen werden beim nächsten Start weiter bewacht.');
+  if (was !== 'off') say('coach', 'Bot gestoppt. Offene Positionen werden beim nächsten Start weiter bewacht.');
 }
 return { start, stop, snapshot, handle, flush, get mode() { return MODE; } };
 }
@@ -697,6 +771,7 @@ const I={
  trades:P('<path d="M4 7h13l-3-3M20 17H7l3 3"/>'),
  chat:P('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>'),
  strat:P('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+ cfg:P('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),
  set:P('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
  coins:P('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'),
  rocket:P('<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A13 13 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>'),
@@ -714,8 +789,8 @@ const I={
  brain:P('<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-2zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>'),
  acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>'),
  arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>')};
-const TABS=[['dash','Dashboard'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
-const GL={start:'Startguthaben je Strategie (◎)',maxOpen:'Max. offene Positionen je Strategie',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)',apiKey:'PumpPortal API-Key (für Live-Trades nötig, bleibt nur in diesem Browser)'};
+const TABS=[['dash','Dashboard'],['cfg','Strategie'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
+const GL={start:'Startguthaben der Wallet (◎, gilt ab Zurücksetzen)',maxOpen:'Max. gleichzeitig offene Positionen',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)',apiKey:'PumpPortal API-Key (für Live-Trades nötig, bleibt nur in diesem Browser)'};
 const SL={stake:'Einsatz je Trade (◎)',minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',maxTop:'Max. Anteil größter Holder (%)',maxTop10:'Max. Anteil Top-10-Holder (%)',maxDevPct:'Max. Dev-Anteil (%)',maxBundle:'Max. Bundle-/Sniper-Anteil am Start (%)',minAvgBuy:'Min. Ø Kaufgröße (◎)',maxMicro:'Max. Anteil Mini-Käufe/Bots (%)',minSmart:'Min. Smart-Money-Wallets (0 = egal)',maxDev:'Max. Dev-Erstkauf (◎)',gradExit:'Verkauf bei Bonding-Curve-% (0 = aus)',sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei (%, 0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
@@ -728,7 +803,7 @@ const nm=(sym,m)=>{const l=link(m);return l?`<a href="${l}" target="_blank" rel=
 const hms=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000|0);return s<60?`vor ${s} s`:`vor ${s/60|0} Min.`};
 const LOCAL=window.MS_ENGINE;
-let sel=ls.get('ms_sel','mom'),tab=ls.get('ms_tab2','dash'),filt='all',D=null,formFor='',lastId=0,first=true;
+let sel='wallet',tab=ls.get('ms_tab2','dash'),filt='all',D=null,formFor='',lastId=0,first=true;
 const chat=[],Q=[],act={};
 
 /* Sparkline als SVG-Pfad */
@@ -739,8 +814,8 @@ const cum=a=>{let c=0;return a.map(v=>c+=v)};
 const trim0=a=>{const i=a.findIndex(v=>v>0);return i<0?[0,0]:[0,...a.slice(i)]};
 
 /* Navigation */
-$('nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${I[k]}<span>${l}</span>${k==='dash'?'<span class="cnt">6</span>':''}</button>`).join('');
-$('bnav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${I[k]}${l.replace('Einstellungen','Setup')}</button>`).join('');
+$('nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${I[k]}<span>${l}</span></button>`).join('');
+$('bnav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${I[k]}${({dash:'Start',chat:'Chat',set:'Setup'})[k]||l}</button>`).join('');
 const TABK=TABS.map(x=>x[0]);
 function show(t){if(!TABK.includes(t))t='dash';tab=t;ls.set('ms_tab2',t);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);for(const b of document.querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===t);for(const s of document.querySelectorAll('.tab'))s.classList.toggle('on',s.id==='t-'+t);scrollTo(0,0)}
 for(const n of [$('nav'),$('bnav')])n.onclick=e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)};
@@ -751,7 +826,7 @@ $('bots').innerHTML=ORDER.map(a=>`<div class="bc" id="bc-${a}" style="--c:var(--
   <div class="info"><span class="st off" id="st-${a}">Pausiert</span><h3>${AG[a].n}</h3><p class="role">${AG[a].r}</p><hr>
     <div class="stats"><ul id="ln-${a}"></ul><svg class="spk" id="sp-${a}" viewBox="0 0 64 54" preserveAspectRatio="none"></svg></div></div>
   <div class="acts"><button class="det" data-det="${a}">Details →</button><button class="ib" data-set="1" aria-label="Einstellungen" style="color:var(--${a})">${I.set}</button></div></div>`).join('');
-$('bots').onclick=e=>{const d=e.target.closest('[data-det]');if(d){setFilt(d.dataset.det);show('chat');return}if(e.target.closest('[data-set]'))show('set')};
+$('bots').onclick=e=>{const d=e.target.closest('[data-det]');if(d){setFilt(d.dataset.det);show('chat');return}if(e.target.closest('[data-set]'))show('cfg')};
 $('abot').src=IMG.scout||'';
 
 /* Team-Chat */
@@ -776,69 +851,97 @@ async function api(url,body){if(url==='/api/state')return JSON.parse(JSON.string
 let ep=null;
 async function poll(){D=await api('/api/state');if(ep!==null&&D.epoch!==ep){chat.length=0;Q.length=0;lastId=0;first=true;for(const k in act)delete act[k];renderChat()}ep=D.epoch;ingest();render()}
 
+const RISKC={'Niedrig':'up','Mittel':'wt','Hoch':'dn','Sehr hoch':'dn'};
+const FSEC=[['Kauf',['stake'],'wie viel pro Trade'],['Zeitfenster & Größe',['minAge','maxAge','minMc','maxMc'],'wann ein Coin infrage kommt'],
+ ['Momentum',['win','minBuyers','minRatio','minNet','minAvgBuy','minSmart'],'wie stark der Coin laufen muss'],
+ ['Sicherheit',['maxTop','maxTop10','maxDevPct','maxBundle','maxMicro','maxDev'],'Schutz vor Rugs, Bundles und Bots'],
+ ['Verkauf',['sl','trail','ptp','ptpPct','trail2','tp','gradExit','stall','maxHold'],'Stop Loss, Trailing, Teilverkauf']];
+const GSEC={gRisk:['start','maxOpen','dayLoss'],gCost:['delay','slip','fee','prio'],gData:['apiKey','black']};
+let formS='',formG=false;
 function render(){
+  const W=D.W,st=W.stats,run=D.mode!=='off';
   const lv=$('live');lv.className='pill live '+(D.status==='LIVE'?'on':D.mode==='demo'?'demo on':'off');
-  $('status').textContent=!navigator.onLine&&D.mode==='live'?'Offline':D.mode==='demo'?'Demo':D.status==='LIVE'?'Live':D.mode==='off'?'Gestoppt':D.status;
-  $('cLive').classList.toggle('on',D.mode==='live');$('cDemo').classList.toggle('on',D.mode==='demo');$('cStop').classList.toggle('on',D.mode==='off');
-  for(const b of $('acc').children)b.classList.toggle('on',b.dataset.acc===D.acct);$('acc').classList.toggle('lock',D.mode!=='off');
-  $('sub').textContent=`Das Team arbeitet für dich · ${D.acct==='demo'?'Demo-Konto (Zufallsdaten)':'Live-Konto (echte Daten)'} · läuft, solange die Seite offen ist.`;
-  $('warn').hidden=!D.noTrades;if(D.noTrades)$('warn').innerHTML='<b>Live-Modus bekommt keine Trade-Daten.</b> PumpPortal liefert Käufe/Verkäufe nur noch mit API-Key (Wallet mit mind. 0,02 SOL, Kosten 0,01 SOL je 10.000 Nachrichten). Ohne diese Daten können die Bots nichts kaufen. Key unter <b>Einstellungen → PumpPortal API-Key</b> eintragen.';
-  if(!D.S.find(s=>s.id===sel))sel=D.S[0].id;
-  const eq=D.S.reduce((a,s)=>a+s.stats.eq,0),start=D.g.start*D.S.length,tot=eq-start,day=D.S.reduce((a,s)=>a+s.stats.today,0),no=D.S.reduce((a,s)=>a+s.open.length,0);
-  $('kBal').textContent=eq.toFixed(3)+' ◎';$('kBalP').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${tot>=0?'▲':'▼'} ${pct(tot/start*100)}</span>`;
-  // Bot-Karten
-  const now=Date.now();let nAct=0;
+  $('status').textContent=!navigator.onLine&&D.mode==='live'?'Offline':D.mode==='demo'?'Demo läuft':D.status==='LIVE'?'Live':run?D.status:'Gestoppt';
+  for(const b of $('acc').children)b.classList.toggle('on',b.dataset.acc===D.acct);$('acc').classList.toggle('lock',run);
+  for(const b of [$('cRun'),$('bRun')]){b.textContent=run?'■ Bot stoppen':`▶ Bot starten (${D.acct==='demo'?'Demo':'Live'})`}
+  $('cRun').classList.toggle('on',!run);$('bRun').classList.toggle('stop',run);
+  $('sub').textContent=`Strategie ${W.name} · ${D.acct==='demo'?'Demo-Konto (Zufallsdaten)':'Live-Konto (echte Daten)'} · läuft, solange die App offen ist.`;
+  $('warn').hidden=!D.noTrades;if(D.noTrades)$('warn').innerHTML='<b>Live-Modus bekommt keine Trade-Daten.</b> PumpPortal liefert Käufe/Verkäufe nur noch mit API-Key (Wallet mit mind. 0,02 SOL, Kosten 0,01 SOL je 10.000 Nachrichten). Ohne diese Daten kann der Bot nichts kaufen. Key unter <b>Einstellungen → Daten</b> eintragen.';
+  // Wallet
+  const start=D.g.start,tot=st.pnl;
+  $('kBal').textContent=st.eq.toFixed(3)+' ◎';$('kBalP').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${tot>=0?'▲':'▼'} ${pct(tot/start*100)}</span>`;
+  $('wBal').textContent=st.eq.toFixed(3)+' ◎';$('wAcc').textContent=D.acct==='demo'?'Demo':'Live';$('wAcc').className='badge '+(D.acct==='demo'?'wt':'up');
+  $('wTot').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${sol(tot)} (${pct(tot/start*100)})</span>`;$('wDay').innerHTML=`<span class="${st.today>=0?'pos':'neg'}">${sol(st.today)}</span>`;
+  const wc=W.curve||[];$('wSp').style.display=wc.length?'':'none';$('wSp').innerHTML=wc.length?spark([0,...wc],wc[wc.length-1]>=0?'#22c55e':'#ef4444',300,70):'';
+  // Bot-Karte
+  const P0=D.PRE.find(p=>p.id===W.strat)||{},c=W.cfg;
+  $('bState').textContent=run?(W.paused?'Pause (Tageslimit)':'Läuft'):'Gestoppt';$('bState').className='run'+(run&&!W.paused?' on':'');
+  $('bName').textContent=W.name;$('bRisk').textContent='Risiko: '+(P0.risk||'–');$('bRisk').className='badge '+(RISKC[P0.risk]||'nt');
+  $('bChips').innerHTML=[['Einsatz',c.stake+' ◎'],['Max. Positionen',D.g.maxOpen],['Stop Loss',c.sl+' %'],['Trailing',c.trail+' %'],['Teilverkauf',c.ptp?`${c.ptpPct} % bei +${c.ptp} %`:'aus'],['Tageslimit',D.g.dayLoss?'−'+D.g.dayLoss+' ◎':'aus']].map(([k,v])=>`<span>${k} <b>${esc(v)}</b></span>`).join('');
+  $('qOpen').innerHTML=W.open.length?W.open.slice(0,4).map(p=>p.pending?`<div class="row"><div class="n"><b>${esc(p.sym)}</b><small>Kauf wird ausgeführt…</small></div><span class="badge wt">Order</span></div>`:
+    `<div class="row"><div class="n">${nm(p.sym,p.m)}<small>${p.age}s · Stop ${pct(p.sp)}</small></div><span class="badge ${cls(p.gain)}">${pct(p.gain)}</span></div>`).join(''):`<div class="empty">${run?'Der Bot sucht nach passenden Coins…':'Starte den Bot, um zu handeln.'}</div>`;
+  // Bot-Team
+  const now=Date.now();
   for(const a of ORDER){const ag=D.agents[a];if(!ag)continue;
-    const st=$('st-'+a),recent=now-(ag.last||0)<60000;
-    if(D.mode==='off'){st.className='st off';st.textContent='Pausiert'}else if(recent){st.className='st';st.textContent='Aktiv';nAct++}else{st.className='st idle';st.textContent='Bereit';nAct++}
+    const el=$('st-'+a),recent=now-(ag.last||0)<60000;
+    if(!run){el.className='st off';el.textContent='Pausiert'}else if(recent){el.className='st';el.textContent='Aktiv'}else{el.className='st idle';el.textContent='Bereit'}
     $('ln-'+a).innerHTML=ag.lines.map(([ic,t,v])=>`<li>${I[ic]||''}<span${v!=null?` class="${v>=0?'pos':'neg'}"`:''}>${esc(t)}</span></li>`).join('');
     $('sp-'+a).innerHTML=spark(cum(trim0(ag.spark)),getComputedStyle(document.documentElement).getPropertyValue('--'+a).trim())}
   // Kennzahlen
-  const allH=D.S.flatMap(s=>s.hist).sort((x,y)=>x.t-y.t),dstr=new Date().toDateString(),dH=allH.filter(h=>new Date(h.t).toDateString()===dstr);
-  $('kDay').innerHTML=`<span class="${day>=0?'pos':'neg'}">${day>=0?'▲':'▼'} ${sol(day)}</span>`;$('spDay').innerHTML=spark([0,...cum(dH.map(h=>h.pnl))],'#22c55e',100,40);
-  $('kTot').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${sol(tot)}</span>`;$('spTot').innerHTML=spark([0,...cum(allH.map(h=>h.pnl))],'#a855f7',100,40);
-  $('kAct').innerHTML=`<span class="dotg" style="${D.mode==='off'?'background:#64748b;box-shadow:none':''}"></span>${nAct} / 6`;$('kOpen').textContent=`${no} offene Positionen`;
+  $('kWin').textContent=st.n?Math.round(st.win)+' %':'–';$('kN').textContent=`${st.n} abgeschlossene Trades`;
+  $('kPf').innerHTML=st.n?`<span class="${st.pf>=1?'pos':'neg'}">${st.pf.toFixed(2)}</span>`:'–';
+  const shs=[...D.shadows].filter(x=>x.stats.n>0).sort((a,b)=>b.stats.pnl-a.stats.pnl);
+  $('kSh').textContent=shs.length?shs[0].name:'sammelt Daten';$('kSh2').textContent=shs.length?`führt mit ${sol(shs[0].stats.pnl)}`:'alle Strategien testen unsichtbar mit';
   acti();
+  // Strategie-Auswahl
+  $('sPick').innerHTML=D.PRE.map(p=>{const sh=D.shadows.find(x=>x.id===p.id),t=sh?sh.stats:{n:0},on=p.id===W.strat;
+    return `<div class="sp${on?' on':''}" data-pick="${p.id}"><div class="meta"><span class="badge ${RISKC[p.risk]||'nt'}">Risiko: ${esc(p.risk)}</span>${on?'<span class="badge up">✓ Aktiv</span>':''}</div>
+    <h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+    <div class="meta"><span>Schatten-Test: ${t.n?`<b class="${t.pnl>=0?'pos':'neg'}">${sol(t.pnl)}</b> · ${t.n} Trades`:'noch keine Trades'}</span></div>
+    ${on?'':`<button class="b sec mini pick">Diese Strategie wählen</button>`}</div>`}).join('');
   // Trades
-  const op=D.S.flatMap(s=>s.open.map(p=>({...p,s:s.name,sid:s.id})));$('cOpen').textContent=op.length;
-  $('open').innerHTML=op.length?op.map(p=>p.pending?`<div class="row"><div class="n"><b>${esc(p.sym)}</b><small><span class="stg">${esc(p.s)}</span> Kauf wird ausgeführt…</small></div><span class="badge wt">Order</span></div>`:
-    `<div class="row"><div class="n">${nm(p.sym,p.m)}<small><span class="stg">${esc(p.s)}</span> ${p.age}s · Hoch ${pct(p.hp)}<br><span class="badge ${p.sp>=0?'up':'wt'}">Stop ${pct(p.sp)}</span>${p.part?' <span class="badge up">Teil gesichert</span>':''}${p.busy?' <span class="badge wt">Order</span>':''}</small></div>
-    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(p.gain)}">${pct(p.gain)}</span><button class="b sec mini" data-sell="${esc(p.m)}" data-s="${esc(p.sid)}">Verkauf</button></div></div>`).join(''):'<div class="empty">Keine offenen Positionen</div>';
+  $('cOpen').textContent=W.open.length;
+  $('open').innerHTML=W.open.length?W.open.map(p=>p.pending?`<div class="row"><div class="n"><b>${esc(p.sym)}</b><small>Kauf über ${p.stake} ◎ wird ausgeführt…</small></div><span class="badge wt">Order</span></div>`:
+    `<div class="row"><div class="n">${nm(p.sym,p.m)}<small>${p.stake} ◎ · ${p.age}s · Hoch ${pct(p.hp)} · Wert ${p.val.toFixed(3)} ◎<br><span class="badge ${p.sp>=0?'up':'wt'}">Stop ${pct(p.sp)}</span>${p.part?' <span class="badge up">Teil gesichert</span>':''}${p.busy?' <span class="badge wt">Order</span>':''}</small></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(p.gain)}">${pct(p.gain)}</span><button class="b sec mini" data-sell="${esc(p.m)}">Verkaufen</button></div></div>`).join(''):'<div class="empty">Keine offenen Positionen</div>';
   $('cSeen').textContent=D.watched+' / '+D.seen;
-  $('feed').innerHTML=D.feed.length?D.feed.map(t=>{const b=t.devSold?'<span class="badge dn">Dev verkauft</span>':t.by.length?`<span class="badge up">${esc(t.by.join(', '))}</span>`:'<span class="badge nt">beobachtet</span>';
+  $('feed').innerHTML=D.feed.length?D.feed.map(t=>{const b=t.devSold?'<span class="badge dn">Dev verkauft</span>':t.mine?'<span class="badge up">gekauft</span>':'<span class="badge nt">beobachtet</span>';
     return `<div class="row"><div class="n">${nm(t.sym,t.m)}<small>${t.age}s · MC ${(+t.mc).toFixed(0)} ◎ · ${t.buyers} Käufer · Netto 30s ${t.net>=0?'+':''}${t.net.toFixed(1)} ◎ · Top ${t.top.toFixed(0)}% · Bundle ${t.bundle.toFixed(0)}% · Kurve ${t.prog.toFixed(0)}%${t.smart?` · ${t.smart} Smart`:''}</small></div>${b}</div>`}).join(''):'<div class="empty">Noch keine Coins.</div>';
-  const hs=D.S.flatMap(s=>s.hist.map(h=>({...h,s:s.name}))).sort((a,b)=>b.t-a.t).slice(0,80);
-  $('hist').innerHTML=hs.length?hs.map(h=>`<div class="row"><div class="n"><b>${esc(h.sym)}</b><small><span class="stg">${esc(h.s)}</span> ${esc(h.why)} · ${h.hold}s · ${new Date(h.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div><span class="badge ${cls(h.pnl)}">${pct(h.pct)} · ${sol(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine Trades</div>';
+  $('hist').innerHTML=W.hist.length?W.hist.map(h=>`<div class="row"><div class="n"><b>${esc(h.sym)}</b><small>${esc(h.why)} · ${h.hold}s · ${new Date(h.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div><span class="badge ${cls(h.pnl)}">${pct(h.pct)} · ${sol(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine Trades</div>';
   // Analytics
   $('accB').textContent=D.acct==='demo'?'Demo-Konto':'Live-Konto';$('accB').className='badge '+(D.acct==='demo'?'wt':'up');
-  const mx=Math.max(0.001,...D.S.map(s=>Math.abs(s.stats.pnl)));
-  $('cmp').innerHTML=D.S.map(q=>{const t=q.stats;return `<div class="row strat${q.id===sel?' sel':''}" data-st="${esc(q.id)}"><div class="n"><b>${esc(q.name)}${q.paused?' <span class="badge wt">Pause</span>':''}</b><small>${t.n} Trades · ${t.n?Math.round(t.win)+' %':'–'} · PF ${t.n?t.pf.toFixed(2):'–'} · DD ${q.maxDD.toFixed(2)} ◎ · ${q.open.length} offen</small><div class="bar"><i style="width:${Math.abs(t.pnl)/mx*100}%;background:${t.pnl>=0?'var(--g)':'var(--r)'}"></i></div></div><span class="badge ${cls(t.pnl)}">${sol(t.pnl)}</span></div>`}).join('');
-  const s=D.S.find(q=>q.id===sel),st=s.stats,cv=s.curve||[];
-  const robust=st.n>=20?(st.ex3<0?'<span class="badge dn">Glückstreffer-abhängig</span>':'<span class="badge up">robust</span>'):'<span class="badge nt">zu wenig Trades</span>';
+  const cv=W.curve||[],robust=st.n>=20?(st.ex3<0?'<span class="badge dn">Glückstreffer-abhängig</span>':'<span class="badge up">robust</span>'):'<span class="badge nt">zu wenig Trades</span>';
   const curve=cv.length>1?`<svg class="spark" viewBox="0 0 600 130" preserveAspectRatio="none">${spark([0,...cv],(cv[cv.length-1]>=0?'#22c55e':'#ef4444'),600,130)}</svg><div class="mut sm">Gewinn-Kurve über ${st.n} abgeschlossene Trades</div>`:'<div class="empty">Kurve erscheint nach den ersten Trades.</div>';
-  $('sDet').innerHTML=`<h2>${esc(s.name)} ${robust}</h2><div class="hero"><div class="kpi"><span>Kontostand</span><b>${st.eq.toFixed(3)}</b></div><div class="kpi"><span>Trefferquote</span><b>${st.n?Math.round(st.win)+'%':'–'}</b></div><div class="kpi"><span>Ø Gewinn / Verlust</span><b style="font-size:15px"><span class="pos">${st.aw.toFixed(3)}</span> / <span class="neg">${st.al.toFixed(3)}</span></b></div></div>
-  <div class="hero" style="margin-top:12px"><div class="kpi"><span>Ohne Top-3-Trades</span><b class="${st.ex3>=0?'pos':'neg'}" style="font-size:16px">${sol(st.ex3)}</b></div><div class="kpi"><span>Median je Trade</span><b class="${st.med>=0?'pos':'neg'}" style="font-size:16px">${sol(st.med)}</b></div><div class="kpi"><span>Bester Trade</span><b style="font-size:16px">${sol(st.best)}</b></div></div>${curve}`;
-  if(formFor!==sel)form();
+  $('sDet').innerHTML=`<h2>${esc(W.name)} ${robust}</h2><div class="hero"><div class="kpi"><span>Wallet</span><b>${st.eq.toFixed(3)}</b></div><div class="kpi"><span>Trefferquote</span><b>${st.n?Math.round(st.win)+'%':'–'}</b></div><div class="kpi"><span>Profit-Faktor</span><b>${st.n?st.pf.toFixed(2):'–'}</b></div></div>
+  <div class="hero" style="margin-top:12px"><div class="kpi"><span>Ø Gewinn / Verlust</span><b style="font-size:15px"><span class="pos">${st.aw.toFixed(3)}</span> / <span class="neg">${st.al.toFixed(3)}</span></b></div><div class="kpi"><span>Ohne Top-3-Trades</span><b class="${st.ex3>=0?'pos':'neg'}" style="font-size:16px">${sol(st.ex3)}</b></div><div class="kpi"><span>Max. Rückgang</span><b style="font-size:16px">${W.maxDD.toFixed(3)} ◎</b></div></div>${curve}`;
+  const mx=Math.max(0.001,...D.shadows.map(s=>Math.abs(s.stats.pnl)));
+  $('cmp').innerHTML=D.shadows.map(q=>{const t=q.stats,on=q.id===W.strat;return `<div class="row"><div class="n"><b>${esc(q.name)}${on?' <span class="badge up">deine</span>':''}</b><small>${t.n} Trades · ${t.n?Math.round(t.win)+' %':'–'} · PF ${t.n?t.pf.toFixed(2):'–'} · DD ${q.maxDD.toFixed(2)} ◎</small><div class="bar"><i style="width:${Math.abs(t.pnl)/mx*100}%;background:${t.pnl>=0?'var(--g)':'var(--r)'}"></i></div></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(t.pnl)}">${sol(t.pnl)}</span>${on?'':`<button class="b sec mini" data-pick="${q.id}">Wechseln</button>`}</div></div>`}).join('');
+  if(formS!==W.strat)form();if(!formG)gform();
 }
 const inp=(p,k,lb,v)=>`<div${k==='apiKey'?' style="grid-column:1/-1"':''}><label for="${p}${k}">${esc(lb)}</label><input id="${p}${k}" ${k==='black'?'':k==='apiKey'?'type="password" autocomplete="off" spellcheck="false"':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
-function form(){const s=D.S.find(q=>q.id===sel);formFor=sel;$('fName').textContent=s.name;
-  $('gForm').innerHTML=Object.keys(D.G0).map(k=>inp('g_',k,GL[k]||k,D.g[k])).join('');
-  $('sForm').innerHTML=Object.keys(D.B).map(k=>inp('s_',k,SL[k]||k,s.cfg[k])).join('')}
+function form(){const W=D.W;formS=W.strat;$('fName').textContent=W.name;
+  $('sForm').innerHTML=FSEC.map(([t,ks,h])=>`<div class="fsec"><h3>${t} <span class="hint">${h}</span></h3><div class="grid">${ks.filter(k=>k in D.B).map(k=>inp('s_',k,SL[k]||k,W.cfg[k])).join('')}</div></div>`).join('')}
+function gform(){formG=true;for(const id in GSEC)$(id).innerHTML=GSEC[id].map(k=>inp('g_',k,GL[k]||k,D.g[k])).join('')}
 
 /* Aktionen */
-const act2=async(u,b)=>{await api(u,b);formFor='';poll()};
-$('cmp').onclick=e=>{const r=e.target.closest('[data-st]');if(r){sel=r.dataset.st;ls.set('ms_sel',sel);render()}};
-$('open').onclick=e=>{const b=e.target.closest('[data-sell]');if(b)act2('/api/sell',{id:b.dataset.s,mint:b.dataset.sell})};
-$('bSave').onclick=async()=>{const g={},cfg={};for(const k in D.G0)g[k]=$('g_'+k).value;for(const k in D.B)cfg[k]=$('s_'+k).value;
-  await act2('/api/config',{id:sel,g,cfg});$('bSave').textContent='✓ Gespeichert';setTimeout(()=>$('bSave').textContent='Speichern',1200)};
-$('bDef').onclick=()=>act2('/api/default',{id:sel});
+const act2=async(u,b)=>{await api(u,b);poll()};
+const pick=async id=>{await api('/api/strategy',{strat:id});formS='';await poll();toast(`Strategie <b>${esc(D.W.name)}</b> ist jetzt aktiv.`,null,null,3500)};
+document.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p&&p.dataset.pick!==D.W.strat){if(e.target.closest('button')||p.classList.contains('sp'))pick(p.dataset.pick)}
+  const gt=e.target.closest('[data-goto]');if(gt)show(gt.dataset.goto)});
+$('open').onclick=e=>{const b=e.target.closest('[data-sell]');if(b)act2('/api/sell',{mint:b.dataset.sell})};
+$('bSave').onclick=async()=>{const cfg={};for(const k in D.B){const el=$('s_'+k);if(el)cfg[k]=el.value}
+  await act2('/api/config',{cfg});formS='';$('bSave').textContent='✓ Gespeichert';setTimeout(()=>$('bSave').textContent='Speichern',1200)};
+$('bDef').onclick=async()=>{await act2('/api/default',{});formS='';render()};
+$('bSaveG').onclick=async()=>{const g={};for(const k in D.G0){const el=$('g_'+k);if(el)g[k]=el.value}
+  await act2('/api/config',{g});formG=false;$('bSaveG').textContent='✓ Gespeichert';setTimeout(()=>$('bSaveG').textContent='Speichern',1200)};
 function confirmBtn(b,fn){const txt=b.textContent;let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;b.textContent=txt},3000);return}armed=false;b.textContent=txt;fn()}}
-confirmBtn($('bResS'),()=>act2('/api/reset',{id:sel}));
-confirmBtn($('bResA'),()=>act2('/api/reset',{id:'all'}));
-$('acc').onclick=e=>{const b=e.target.closest('[data-acc]');if(b&&D&&D.mode==='off'){first=true;lastId=0;chat.length=0;act2('/api/acc',{acc:b.dataset.acc})}};
+confirmBtn($('bResA'),()=>act2('/api/reset',{}));
+$('acc').onclick=e=>{const b=e.target.closest('[data-acc]');if(!b||!D)return;if(D.mode!=='off'){toast('Erst den Bot stoppen, dann das Konto wechseln.',null,null,3000);return}first=true;lastId=0;chat.length=0;act2('/api/acc',{acc:b.dataset.acc})};
 const wake=async()=>{try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}};
 const go=m=>{if(m==='off')LOCAL.stop();else{LOCAL.start(m);wake()}ls.set('ms_mode',m);poll()};
-$('cLive').onclick=()=>go('live');$('cDemo').onclick=()=>go('demo');$('cStop').onclick=()=>go('off');
+const toggleRun=()=>{if(LOCAL.mode!=='off')go('off');else go(D.acct)};
+$('cRun').onclick=toggleRun;$('bRun').onclick=toggleRun;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)LOCAL.flush();else{poll();if(LOCAL.mode!=='off')wake()}});
 addEventListener('pagehide',()=>LOCAL.flush());addEventListener('beforeunload',()=>LOCAL.flush());
 const h0=location.hash.slice(1);show(TABK.includes(h0)?h0:tab);addEventListener('hashchange',()=>show(location.hash.slice(1)));
