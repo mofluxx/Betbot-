@@ -19,6 +19,16 @@ Wie ein echter Trading-Bot (Trojan, BonkBot …), nur mit Spielgeld:
 **Schatten-Test:** Die anderen Strategien laufen unsichtbar mit Standard-Einstellungen und eigenem Spielgeld mit.
 Der Coach meldet, wenn ein Wechsel sich lohnen würde. Kein Einfluss auf deine Wallet.
 
+### Profi-Werkzeuge
+
+- **Filter-Statistik** – was wurde aus abgelehnten Coins (×2/×5 danach)? Zeigt zu strenge Filter
+- **Feintuning-Labor** – deine Strategie läuft mit leicht veränderten Werten (Stop Loss, Trailing) mit, Übernehmen per Klick
+- **Dev-Blacklist** – Devs, die gerugt haben, und Serien-Launcher werden gesperrt
+- **Einstieg:** Dip-Kauf, Beschleunigung, Holder-Wachstum, Socials-Check, Markt-Filter, Einsatz nach Qualität
+- **Ausstieg:** Gewinnleiter (2 Stufen), Verkaufsdruck-Ausstieg, Zeit-Trailing
+- **Risiko:** Tageslimit, Verlustserien-Bremse
+- **Kostenzähler** für PumpPortal-Trade-Daten im Live-Modus
+
 ### Strategien
 
 - **Momentum Pro** (Risiko mittel) – kauft bei echtem Geldzufluss, sauberer Holder-Verteilung, ohne Bundle/Bots

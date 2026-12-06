@@ -294,6 +294,8 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
     <div class="head"><div><h1>Analytics</h1><p>Wie gut läuft deine Strategie? <span id="accB" class="badge nt"></span></p></div></div>
     <div class="cols">
       <div class="card" id="sDet"></div>
+      <div class="card"><h2>Feintuning-Labor</h2><div class="mut sm" style="margin:-6px 0 8px">Deine Strategie läuft unsichtbar mit leicht veränderten Werten mit. Ab ca. 20 Trades je Variante aussagekräftig – vorher ist es Zufall.</div><div id="tune"></div></div>
+      <div class="card"><h2>Filter-Statistik</h2><div class="mut sm" style="margin:-6px 0 8px">Was wurde aus Coins, die dein Analyst abgelehnt hat? Viele Verdoppler = Filter ist evtl. zu streng. Wenige = Filter schützt dich.</div><div id="fstat"></div></div>
       <div class="card"><h2>Schatten-Test</h2><div class="mut sm" style="margin:-6px 0 8px">Alle Strategien laufen unsichtbar mit Standard-Einstellungen und eigenem Spielgeld mit – ohne Einfluss auf deine Wallet. So siehst du, ob ein Wechsel sich lohnen würde.</div><div id="cmp"></div></div>
     </div>
   </section>
@@ -305,7 +307,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
       <div class="card">
         <h2>Wallet &amp; Risiko</h2><div class="grid" id="gRisk"></div>
         <h3 class="sub">Ausführung &amp; Kosten</h3><div class="grid" id="gCost"></div>
-        <h3 class="sub">Daten</h3><div class="grid" id="gData"></div>
+        <h3 class="sub">Daten</h3><div class="grid" id="gData"></div><div class="mut sm" id="costInfo" style="margin-top:8px"></div>
         <div class="btns"><button class="b" id="bSaveG">Speichern</button></div>
       </div>
       <div class="card">
@@ -367,8 +369,16 @@ const I={
  acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>'),
  arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>')};
 const TABS=[['dash','Dashboard'],['cfg','Strategie'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
-const GL={start:'Startguthaben der Wallet (◎, gilt ab Zurücksetzen)',maxOpen:'Max. gleichzeitig offene Positionen',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',black:'Blacklist-Wörter (Komma)',apiKey:'PumpPortal API-Key (für Live-Trades nötig, bleibt nur in diesem Browser)'};
-const SL={stake:'Einsatz je Trade (◎)',minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',maxTop:'Max. Anteil größter Holder (%)',maxTop10:'Max. Anteil Top-10-Holder (%)',maxDevPct:'Max. Dev-Anteil (%)',maxBundle:'Max. Bundle-/Sniper-Anteil am Start (%)',minAvgBuy:'Min. Ø Kaufgröße (◎)',maxMicro:'Max. Anteil Mini-Käufe/Bots (%)',minSmart:'Min. Smart-Money-Wallets (0 = egal)',maxDev:'Max. Dev-Erstkauf (◎)',gradExit:'Verkauf bei Bonding-Curve-% (0 = aus)',sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',ptp:'Teilverkauf bei Gewinn (%, 0 = aus)',ptpPct:'Anteil Teilverkauf (%)',trail2:'Trailing-Abstand danach (%)',tp:'Komplett-Verkauf bei (%, 0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
+const GL={start:'Startguthaben der Wallet (◎, gilt ab Zurücksetzen)',maxOpen:'Max. gleichzeitig offene Positionen',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',streakN:'Verlustserien-Bremse: nach X Verlusten (0 = aus)',streakPause:'… so viele Minuten Pause',black:'Blacklist-Wörter (Komma)',apiKey:'PumpPortal API-Key (für Live-Trades nötig, bleibt nur in diesem Browser)'};
+const SL={stake:'Einsatz je Trade (◎)',sizeByScore:'Einsatz nach Qualität (1 = an: 50–150 % je nach Signalstärke)',
+ minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',
+ win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minAvgBuy:'Min. Ø Kaufgröße (◎)',minSmart:'Min. Smart-Money-Wallets (0 = egal)',
+ minAccel:'Beschleunigung: Zufluss letzte 15 s ÷ davor (0 = aus, z. B. 1)',minHolderRate:'Min. neue Holder pro Minute (0 = aus)',dipBuy:'Dip-Kauf: erst nach Rücksetzer vom Hoch (%, 0 = aus)',
+ maxTop:'Max. Anteil größter Holder (%)',maxTop10:'Max. Anteil Top-10-Holder (%)',maxDevPct:'Max. Dev-Anteil (%)',maxBundle:'Max. Bundle-/Sniper-Anteil am Start (%)',maxMicro:'Max. Anteil Mini-Käufe/Bots (%)',maxDev:'Max. Dev-Erstkauf (◎)',
+ devBlock:'Dev-Blacklist: bekannte Rugger sperren (1 = an)',maxDevLaunches:'Max. Launches des Devs pro Stunde (0 = egal)',reqSocials:'Website/X/Telegram nötig (1 = an)',minMarket:'Markt-Filter: min. % heiße Coins (0 = aus)',
+ sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',trailDecay:'Zeit-Trailing: Abstand enger um % pro Minute (0 = aus)',
+ ptp:'Gewinnleiter Stufe 1: bei Gewinn (%, 0 = aus)',ptpPct:'Stufe 1: Anteil verkaufen (%)',ptp2:'Stufe 2: bei Gewinn (%, 0 = aus)',ptp2Pct:'Stufe 2: Anteil vom Rest (%)',trail2:'Trailing-Abstand nach Stufe 1 (%)',
+ sellPressure:'Verkaufsdruck-Ausstieg: Verkäufe ÷ Käufe (0 = aus)',tp:'Komplett-Verkauf bei (%, 0 = aus)',gradExit:'Verkauf bei Bonding-Curve-% (0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -429,11 +439,12 @@ let ep=null;
 async function poll(){D=await api('/api/state');if(ep!==null&&D.epoch!==ep){chat.length=0;Q.length=0;lastId=0;first=true;for(const k in act)delete act[k];renderChat()}ep=D.epoch;ingest();render()}
 
 const RISKC={'Niedrig':'up','Mittel':'wt','Hoch':'dn','Sehr hoch':'dn'};
-const FSEC=[['Kauf',['stake'],'wie viel pro Trade'],['Zeitfenster & Größe',['minAge','maxAge','minMc','maxMc'],'wann ein Coin infrage kommt'],
- ['Momentum',['win','minBuyers','minRatio','minNet','minAvgBuy','minSmart'],'wie stark der Coin laufen muss'],
- ['Sicherheit',['maxTop','maxTop10','maxDevPct','maxBundle','maxMicro','maxDev'],'Schutz vor Rugs, Bundles und Bots'],
- ['Verkauf',['sl','trail','ptp','ptpPct','trail2','tp','gradExit','stall','maxHold'],'Stop Loss, Trailing, Teilverkauf']];
-const GSEC={gRisk:['start','maxOpen','dayLoss'],gCost:['delay','slip','fee','prio'],gData:['apiKey','black']};
+const FSEC=[['Kauf',['stake','sizeByScore'],'wie viel pro Trade'],['Zeitfenster & Größe',['minAge','maxAge','minMc','maxMc'],'wann ein Coin infrage kommt'],
+ ['Momentum',['win','minBuyers','minRatio','minNet','minAvgBuy','minSmart','minAccel','minHolderRate'],'wie stark der Coin laufen muss'],
+ ['Einstieg',['dipBuy','minMarket'],'Timing und Marktlage'],
+ ['Sicherheit',['maxTop','maxTop10','maxDevPct','maxBundle','maxMicro','maxDev','devBlock','maxDevLaunches','reqSocials'],'Schutz vor Rugs, Bundles und Bots'],
+ ['Verkauf',['sl','trail','trailDecay','ptp','ptpPct','ptp2','ptp2Pct','trail2','sellPressure','tp','gradExit','stall','maxHold'],'Stop Loss, Trailing, Gewinnleiter']];
+const GSEC={gRisk:['start','maxOpen','dayLoss','streakN','streakPause'],gCost:['delay','slip','fee','prio'],gData:['apiKey','black']};
 let formS='',formG=false;
 function render(){
   const W=D.W,st=W.stats,run=D.mode!=='off';
@@ -494,6 +505,16 @@ function render(){
   const mx=Math.max(0.001,...D.shadows.map(s=>Math.abs(s.stats.pnl)));
   $('cmp').innerHTML=D.shadows.map(q=>{const t=q.stats,on=q.id===W.strat;return `<div class="row"><div class="n"><b>${esc(q.name)}${on?' <span class="badge up">deine</span>':''}</b><small>${t.n} Trades · ${t.n?Math.round(t.win)+' %':'–'} · PF ${t.n?t.pf.toFixed(2):'–'} · DD ${q.maxDD.toFixed(2)} ◎</small><div class="bar"><i style="width:${Math.abs(t.pnl)/mx*100}%;background:${t.pnl>=0?'var(--g)':'var(--r)'}"></i></div></div>
     <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(t.pnl)}">${sol(t.pnl)}</span>${on?'':`<button class="b sec mini" data-pick="${q.id}">Wechseln</button>`}</div></div>`}).join('');
+  // Feintuning-Labor
+  const tb=D.tunes.find(x=>!x.k);
+  $('tune').innerHTML=D.tunes.length?D.tunes.map(q=>{const t=q.stats,better=tb&&q.k&&t.n>=20&&tb.stats.n>=20&&t.pnl>tb.stats.pnl+0.15;
+    return `<div class="row"><div class="n"><b>${esc(q.name)}${!q.k?' <span class="badge nt">Kontrolle</span>':''}${better?' <span class="badge up">besser</span>':''}</b><small>${t.n} Trades · ${t.n?Math.round(t.win)+' %':'–'} · PF ${t.n?t.pf.toFixed(2):'–'}</small></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(t.pnl)}">${sol(t.pnl)}</span>${q.k?`<button class="b sec mini" data-tune="${esc(q.id)}"${t.n<20?' title="Noch zu wenig Trades"':''}>Übernehmen</button>`:''}</div></div>`}).join(''):'<div class="empty">–</div>';
+  // Filter-Statistik
+  const fe=Object.entries(D.fs||{}).sort((a,b)=>b[1].n-a[1].n);
+  $('fstat').innerHTML=fe.length?fe.map(([k,r])=>{const q=r.n?r.x2/r.n*100:0;return `<div class="row"><div class="n"><b>${esc(k)}</b><small>${r.n} abgelehnt · ${r.x2} danach ×2 · ${r.x5} danach ×5</small><div class="bar"><i style="width:${Math.min(100,q*3)}%;background:${q>15?'var(--y)':'var(--g)'}"></i></div></div><span class="badge ${r.n<15?'nt':q>15?'wt':'up'}">${r.n<15?'sammelt':q>15?q.toFixed(0)+' % verpasst':'schützt'}</span></div>`}).join(''):'<div class="empty">Erscheint, sobald abgelehnte Coins ausgewertet sind (nach ein paar Minuten).</div>';
+  $('costInfo').textContent=`Live-Trade-Nachrichten bisher: ${D.tmsg.toLocaleString('de-DE')} ≈ ${D.cost.toFixed(4)} SOL API-Kosten (0,01 SOL je 10.000)`;
+  if(D.pauseUntil&&run){$('bState').textContent=`Pause (Verlustserie, ${Math.ceil((D.pauseUntil-Date.now())/60000)} Min.)`;$('bState').className='run'}
   if(formS!==W.strat)form();if(!formG)gform();
 }
 const inp=(p,k,lb,v)=>`<div${k==='apiKey'?' style="grid-column:1/-1"':''}><label for="${p}${k}">${esc(lb)}</label><input id="${p}${k}" ${k==='black'?'':k==='apiKey'?'type="password" autocomplete="off" spellcheck="false"':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
@@ -507,6 +528,7 @@ const pick=async id=>{await api('/api/strategy',{strat:id});formS='';await poll(
 document.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p&&p.dataset.pick!==D.W.strat){if(e.target.closest('button')||p.classList.contains('sp'))pick(p.dataset.pick)}
   const gt=e.target.closest('[data-goto]');if(gt)show(gt.dataset.goto)});
 $('open').onclick=e=>{const b=e.target.closest('[data-sell]');if(b)act2('/api/sell',{mint:b.dataset.sell})};
+$('tune').onclick=async e=>{const b=e.target.closest('[data-tune]');if(!b)return;const q=D.tunes.find(x=>x.id===b.dataset.tune);if(q&&q.stats.n<20&&!confirm('Diese Variante hat erst '+q.stats.n+' Trades – das kann Zufall sein. Trotzdem übernehmen?'))return;await act2('/api/tune',{id:b.dataset.tune});formS='';toast('Feintuning übernommen ✓',null,null,3000)};
 $('bSave').onclick=async()=>{const cfg={};for(const k in D.B){const el=$('s_'+k);if(el)cfg[k]=el.value}
   await act2('/api/config',{cfg});formS='';$('bSave').textContent='✓ Gespeichert';setTimeout(()=>$('bSave').textContent='Speichern',1200)};
 $('bDef').onclick=async()=>{await act2('/api/default',{});formS='';render()};
