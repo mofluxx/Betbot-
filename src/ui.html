@@ -11,6 +11,13 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="6 Trading-Bots handeln Pump.fun-Meme-Coins auf Solana – Paper-Trading ohne echtes Geld.">
+<meta name="application-name" content="MemeSniper">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-startup-image" href="splash-1170x2532.png" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)">
+<link rel="apple-touch-startup-image" href="splash-1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)">
+<link rel="apple-touch-startup-image" href="splash-1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)">
+<link rel="apple-touch-startup-image" href="splash-750x1334.png" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)">
 <title>MemeSniper · Trading-Bots</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,6 +26,20 @@
 --scout:#3b9bff;--analyst:#8b5cf6;--risk:#f59e0b;--trader:#22c55e;--guard:#ef4444;--coach:#d946ef;--g:#22c55e;--r:#ef4444;--y:#f59e0b;--pri:#7c3aed}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button,.nav,.bnav,.seg,.st,.det,.ib{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}
+/* Toasts & Dialog */
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
+@media(min-width:981px){.toasts{bottom:24px}}
+.toast{background:#151a36f2;border:1px solid #3b2a6b;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #000a;animation:pop .3s;font-size:14px}
+.toast button{margin-left:auto;flex:none}
+.modal{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.modal .box{background:linear-gradient(160deg,#141a3a,#0a0d1c);border:1px solid #3b2a6b;border-radius:20px;padding:20px;max-width:380px;width:100%}
+.modal ol{padding-left:20px;line-height:1.7}.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.switch:first-of-type{border-top:0}.switch input{width:46px;height:26px;margin:0;accent-color:#7c3aed}
+.offline .live i{background:var(--r)!important}
 body{min-height:100vh;overflow-x:clip;background:
  radial-gradient(700px 420px at -5% 105%,#5b21b655,transparent 70%),radial-gradient(800px 500px at 100% -10%,#1e3a8a33,transparent 70%),var(--bg)}
 button{font:inherit;color:inherit}
@@ -176,7 +197,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
   <div class="brand"><svg viewBox="0 0 58 44" fill="none"><defs><linearGradient id="lg" x1="0" y1="44" x2="58" y2="0"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><rect x="6" y="28" width="7" height="14" rx="2" fill="url(#lg)" opacity=".7"/><rect x="18" y="22" width="7" height="20" rx="2" fill="url(#lg)" opacity=".8"/><rect x="30" y="26" width="7" height="16" rx="2" fill="url(#lg)" opacity=".9"/><path d="M4 26L20 12l10 8L50 4" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 3h11v11" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <b>MemeSniper</b><span>Paper-Trading · Solana</span></div>
   <div class="nav" id="nav"></div>
-  <div class="sidebox"><b>Spielgeld-Modus</b><span class="mut sm">Alle Trades sind simuliert. Kein echtes Geld im Einsatz.</span></div>
+  <div class="sidebox"><b>Spielgeld-Modus</b><span class="mut sm">Alle Trades sind simuliert. Kein echtes Geld im Einsatz.</span><button class="b mini installBtn" style="margin-top:10px;width:100%" hidden>App installieren</button></div>
 </aside>
 
 <main>
@@ -241,6 +262,11 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
       <span class="formula">Händler: Ausführung nach Verzögerung ± Slippage</span>
       <span class="formula">Wächter: Stop = max(Einstieg × (1 − SL), Hoch × (1 − Trail))</span>
       <span class="formula">Coach: Auswertung alle 5 Min.</span>
+      <h3 class="sub">App</h3>
+      <div class="switch"><span>Benachrichtigungen bei Käufen, Verkäufen &amp; Alarmen<br><span class="mut sm">wenn die App im Hintergrund ist</span></span><input type="checkbox" id="optNotif"></div>
+      <div class="switch"><span>Vibration bei Trades<br><span class="mut sm">nur Android</span></span><input type="checkbox" id="optVib"></div>
+      <div class="switch"><span>Als App installieren<br><span class="mut sm" id="instState">–</span></span><button class="b mini installBtn" hidden>Installieren</button></div>
+      <div class="mut sm" style="margin-top:6px" id="appInfo"></div>
       <h3 class="sub">Zurücksetzen</h3>
       <div class="btns" style="margin-top:0"><button class="b sec" id="bResS">Konto dieser Strategie zurücksetzen</button><button class="b red" id="bResA">Aktuelles Konto komplett zurücksetzen</button></div>
     </div>
@@ -249,6 +275,11 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
 </main>
 </div>
 <nav class="bnav" id="bnav"></nav>
+<div class="toasts" id="toasts"></div>
+<div class="modal" id="iosModal" hidden><div class="box"><h2>App auf dem iPhone installieren</h2>
+  <ol><li>Unten in Safari auf <b>Teilen</b> tippen (Quadrat mit Pfeil)</li><li><b>„Zum Home-Bildschirm“</b> wählen</li><li>Oben rechts <b>„Hinzufügen“</b></li></ol>
+  <p class="mut sm">Danach startet MemeSniper im Vollbild wie eine echte App – mit eigenem Icon und Startbildschirm.</p>
+  <button class="b" id="iosOk" style="width:100%">Alles klar</button></div></div>
 
 <script>
 {
@@ -305,7 +336,8 @@ const trim0=a=>{const i=a.findIndex(v=>v>0);return i<0?[0,0]:[0,...a.slice(i)]};
 /* Navigation */
 $('nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${I[k]}<span>${l}</span>${k==='dash'?'<span class="cnt">6</span>':''}</button>`).join('');
 $('bnav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${I[k]}${l.replace('Einstellungen','Setup')}</button>`).join('');
-function show(t){tab=t;ls.set('ms_tab2',t);for(const b of document.querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===t);for(const s of document.querySelectorAll('.tab'))s.classList.toggle('on',s.id==='t-'+t);scrollTo(0,0)}
+const TABK=TABS.map(x=>x[0]);
+function show(t){if(!TABK.includes(t))t='dash';tab=t;ls.set('ms_tab2',t);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);for(const b of document.querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===t);for(const s of document.querySelectorAll('.tab'))s.classList.toggle('on',s.id==='t-'+t);scrollTo(0,0)}
 for(const n of [$('nav'),$('bnav')])n.onclick=e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)};
 
 /* Bot-Karten */
@@ -321,7 +353,7 @@ $('abot').src=IMG.scout||'';
 const avatar=a=>`<img src="${IMG[a]||''}" alt="">`;
 function ingest(){const nw=D.ev.filter(e=>e.id>lastId);if(!nw.length)return;lastId=nw[nw.length-1].id;
   if(first){first=false;chat.push(...nw.slice(-50));renderChat();return}
-  Q.push(...nw);if(Q.length>12)chat.push(...Q.splice(0,Q.length-12))}
+  Q.push(...nw);if(Q.length>12)chat.push(...Q.splice(0,Q.length-12));if(window.__notify)nw.forEach(window.__notify)}
 setInterval(()=>{const e=Q.shift();if(!e)return;chat.push(e);if(chat.length>250)chat.splice(0,chat.length-250);act[e.a]=Date.now();
   if(filt==='all'||filt===e.a){const c=$('chat');if(c.firstElementChild&&c.firstElementChild.classList.contains('empty'))c.innerHTML='';c.insertAdjacentHTML('afterbegin',msgHtml(e));while(c.children.length>150)c.lastChild.remove()}
   pulse();acti()},420);
@@ -341,7 +373,7 @@ async function poll(){D=await api('/api/state');if(ep!==null&&D.epoch!==ep){chat
 
 function render(){
   const lv=$('live');lv.className='pill live '+(D.status==='LIVE'?'on':D.mode==='demo'?'demo on':'off');
-  $('status').textContent=D.mode==='demo'?'Demo':D.status==='LIVE'?'Live':D.mode==='off'?'Gestoppt':D.status;
+  $('status').textContent=!navigator.onLine&&D.mode==='live'?'Offline':D.mode==='demo'?'Demo':D.status==='LIVE'?'Live':D.mode==='off'?'Gestoppt':D.status;
   $('cLive').classList.toggle('on',D.mode==='live');$('cDemo').classList.toggle('on',D.mode==='demo');$('cStop').classList.toggle('on',D.mode==='off');
   for(const b of $('acc').children)b.classList.toggle('on',b.dataset.acc===D.acct);$('acc').classList.toggle('lock',D.mode!=='off');
   $('sub').textContent=`Das Team arbeitet für dich · ${D.acct==='demo'?'Demo-Konto (Zufallsdaten)':'Live-Konto (echte Daten)'} · läuft, solange die Seite offen ist.`;
@@ -404,7 +436,45 @@ const go=m=>{if(m==='off')LOCAL.stop();else{LOCAL.start(m);wake()}ls.set('ms_mod
 $('cLive').onclick=()=>go('live');$('cDemo').onclick=()=>go('demo');$('cStop').onclick=()=>go('off');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)LOCAL.flush();else{poll();if(LOCAL.mode!=='off')wake()}});
 addEventListener('pagehide',()=>LOCAL.flush());addEventListener('beforeunload',()=>LOCAL.flush());
-show(tab);poll();setInterval(()=>{if(!document.hidden)poll()},2000);
+const h0=location.hash.slice(1);show(TABK.includes(h0)?h0:tab);addEventListener('hashchange',()=>show(location.hash.slice(1)));
+poll();setInterval(poll,2000); // läuft auch im Hintergrund weiter (für Benachrichtigungen)
+
+/* ===== App-Funktionen ===== */
+const toast=(html,btn,fn,ms=6000)=>{const t=document.createElement('div');t.className='toast';t.innerHTML=html+(btn?`<button class="b mini">${btn}</button>`:'');
+  if(btn)t.querySelector('button').onclick=()=>{fn();t.remove()};$('toasts').appendChild(t);if(ms)setTimeout(()=>t.remove(),ms)};
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null,reg=null;
+function instUI(){const can=!standalone&&(deferred||isIOS);for(const b of document.querySelectorAll('.installBtn'))b.hidden=!can;
+  $('instState').textContent=standalone?'Läuft bereits als App ✓':deferred?'Bereit zum Installieren':isIOS?'Über Safari → Teilen → Zum Home-Bildschirm':'Im Browser-Menü „App installieren“ wählen'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;instUI()});
+addEventListener('appinstalled',()=>{deferred=null;instUI();toast('MemeSniper wurde installiert ✓')});
+document.addEventListener('click',async e=>{if(!e.target.closest('.installBtn'))return;
+  if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;instUI()}else if(isIOS)$('iosModal').hidden=false});
+$('iosOk').onclick=()=>$('iosModal').hidden=true;
+instUI();
+// Service Worker: offline nutzbar + Update-Hinweis
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').then(r=>{reg=r;
+    const ask=w=>toast('Neue Version verfügbar','Neu laden',()=>w.postMessage('skipWaiting'),0);
+    if(r.waiting&&navigator.serviceWorker.controller)ask(r.waiting);
+    r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
+    setInterval(()=>r.update().catch(()=>{}),30*60000)}).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.hash)show(e.data.hash.slice(1))});
+}
+// Online/Offline
+const net=()=>{document.body.classList.toggle('offline',!navigator.onLine)};
+addEventListener('offline',()=>{net();toast('Offline – Live-Daten pausieren. Demo läuft weiter.')});addEventListener('online',()=>{net();toast('Wieder online ✓',null,null,3000)});net();
+// Benachrichtigungen & Vibration
+const optN=$('optNotif'),optV=$('optVib');optN.checked=ls.get('ms_notif',false)&&('Notification' in window)&&Notification.permission==='granted';optV.checked=ls.get('ms_vib',true);
+optN.onchange=async()=>{if(optN.checked){if(!('Notification' in window)){optN.checked=false;toast(isIOS&&!standalone?'Auf dem iPhone gehen Benachrichtigungen nur in der installierten App.':'Dieser Browser kann keine Benachrichtigungen.');return}
+  const p=await Notification.requestPermission();optN.checked=p==='granted';if(p!=='granted')toast('Benachrichtigungen wurden nicht erlaubt.')}ls.set('ms_notif',optN.checked)};
+optV.onchange=()=>ls.set('ms_vib',optV.checked);
+window.__notify=e=>{const imp=e.a==='trader'||(e.a==='guard'&&/Alarm/.test(e.text))||e.a==='coach';if(!imp)return;
+  if(optV.checked&&e.a==='trader'&&navigator.vibrate&&!document.hidden)navigator.vibrate(e.pnl>0?[30,50,30]:e.pnl<0?[80]:[20]);
+  if(optN.checked&&document.hidden&&reg&&Notification.permission==='granted')reg.showNotification(`${AG[e.a].n}${e.s?' · '+e.s:''}`,{body:e.text,icon:'icon-192.png',badge:'favicon-32.png',tag:'ms-'+e.a,renotify:e.a!=='coach',data:{hash:e.a==='coach'?'#strat':'#trades'}}).catch(()=>{})};
+$('appInfo').textContent=`Version ${document.lastModified?new Date(document.lastModified).toLocaleDateString('de-DE'):''} · ${standalone?'App-Modus':'Browser'} · Daten nur auf diesem Gerät`;
 const m0=ls.get('ms_mode','off');if(m0!=='off')go(m0);
 }
 </script>

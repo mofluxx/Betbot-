@@ -5,6 +5,9 @@ Paper-Trading-Bot für neue Pump.fun-Launches auf Solana – läuft lokal im Bro
 
 App: https://mofluxx.github.io/Betbot-/
 
+Installierbar als App (PWA): Home-Bildschirm-Icon, Vollbild, Startbildschirm, offline nutzbar (Demo),
+Update-Hinweis, Benachrichtigungen bei Trades, Shortcuts (Dashboard, Trades, Team-Chat, Analytics).
+
 ## Das Team
 
 6 Bots arbeiten zusammen und schreiben im Team-Chat:
@@ -45,3 +48,5 @@ Wichtig: Der Bot läuft nur, solange die Seite offen ist.
 - `src/engine.js` – Bot-Logik
 - `src/ui.html` – Oberfläche
 - `node build.js` – baut daraus `index.html` (nicht direkt bearbeiten)
+- `sw.js` – Service Worker (bei Änderungen an Icons/Dateien `VERSION` erhöhen)
+- `manifest.webmanifest` – App-Name, Icons, Shortcuts, Screenshots
