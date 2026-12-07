@@ -1,5 +1,5 @@
 // MemeSniper Service Worker: Offline-Start, schnelle Ladezeit, Updates
-const VERSION = 'ms-v3';
+const VERSION = 'ms-v4';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE))); });
 self.addEventListener('activate', e => {
@@ -11,8 +11,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   // App-Seite: erst Netz (neueste Version), offline aus dem Cache
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(VERSION).then(c => c.put('index.html', cp)); return res; })
-      .catch(() => caches.match('index.html').then(x => x || caches.match('./'))));
+    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(VERSION).then(c => c.put(r, cp)); return res; })
+      .catch(() => caches.match(r).then(x => x || caches.match('./'))));
     return;
   }
   // Schriften & eigene Dateien: Cache zuerst, im Hintergrund aktualisieren

@@ -1,0 +1,21 @@
+{
+  "id": "/Betbot-/aktien/",
+  "name": "AktienBot – Paper-Trading",
+  "short_name": "AktienBot",
+  "description": "6 Trading-Bots handeln US-Aktien und ETFs – Paper-Trading mit Live-Kursen, ohne echtes Geld.",
+  "lang": "de",
+  "start_url": "./#dash",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070914",
+  "theme_color": "#070914",
+  "categories": ["finance"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Dashboard", "url": "./#dash" }, { "name": "Trades", "url": "./#trades" }, { "name": "Team-Chat", "url": "./#chat" }
+  ]
+}

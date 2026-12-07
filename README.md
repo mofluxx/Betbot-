@@ -5,6 +5,11 @@ Paper-Trading-Bot für neue Pump.fun-Launches auf Solana – läuft lokal im Bro
 
 App: https://mofluxx.github.io/Betbot-/
 
+**Neu: AktienBot** (US-Aktien & ETFs, Paper-Trading): https://mofluxx.github.io/Betbot-/aktien/
+Strategien: Opening-Range-Breakout, Trendfolge (EMA), VWAP-Reversion, RSI-Pullback · Positionsgröße nach Risiko ·
+alles verkauft vor Börsenschluss · Live-Kurse über kostenlose Alpaca-API-Keys (IEX), Demo-Börse ohne Keys.
+Quellen: `aktien/src/`, bauen mit `node aktien/build.js`.
+
 Installierbar als App (PWA): Home-Bildschirm-Icon, Vollbild, Startbildschirm, offline nutzbar (Demo),
 Update-Hinweis, Benachrichtigungen bei Trades, Shortcuts (Dashboard, Trades, Team-Chat, Analytics).
 
