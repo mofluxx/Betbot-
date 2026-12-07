@@ -35,10 +35,16 @@ const DEMO0 = { SPY: 600, QQQ: 520, AAPL: 230, MSFT: 450, NVDA: 140, AMZN: 210, 
 let g = { ...G0 }, S, ACC = { live: null, demo: null }, curAcc = 'demo', TEAM0 = null;
 const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, cash: g.start, pos: {}, hist: [], tc: {}, peakEq: g.start, maxDD: 0, shadow: true });
 function bindW(w) { if (!PRE.find(p => p.id === w.strat)) w.strat = 'orb'; w.cfgs = w.cfgs || {}; PRE.forEach(p => { w.cfgs[p.id] = Object.assign({}, p.cfg, w.cfgs[p.id]); }); w.cfg = w.cfgs[w.strat]; w.name = PRE.find(p => p.id === w.strat).name; }
-const freshW = (strat, cfgs) => { const w = { id: 'wallet', shadow: false, strat: strat || 'orb', cfgs: cfgs ? JSON.parse(JSON.stringify(cfgs)) : null, cash: g.start, pos: {}, hist: [], tc: {}, peakEq: g.start, maxDD: 0 }; bindW(w); return w; };
+const freshW = (strat, cfgs) => { const w = { id: 'wallet', shadow: false, days: {}, strat: strat || 'orb', cfgs: cfgs ? JSON.parse(JSON.stringify(cfgs)) : null, cash: g.start, pos: {}, hist: [], tc: {}, peakEq: g.start, maxDD: 0 }; bindW(w); return w; };
+// Tages-Bilanz fürs Kalender (nur Hauptkonto, bleibt auch wenn der Verlauf gekürzt wird)
+function addDay(w, day, pnl) {
+  if (!day) return; const d = w.days[day] || (w.days[day] = { p: 0, n: 0, w: 0 }); d.p += pnl; d.n++; if (pnl > 0) d.w++;
+  const k = Object.keys(w.days); if (k.length > 400) delete w.days[k[0]];
+}
 const norm = a => {
   if (!Array.isArray(a)) a = [];
   let w = a.find(x => x.id === 'wallet'); if (!w) w = freshW(); else { bindW(w); w.pos = w.pos || {}; w.hist = w.hist || []; w.tc = w.tc || {}; w.shadow = false; }
+  if (!w.days) { w.days = {}; for (const h of w.hist.slice().reverse()) addDay(w, h.day, h.pnl); }
   const sh = PRE.map(p => { const x = a.find(y => y.id === p.id) || fresh(p); x.cfg = Object.assign({}, p.cfg, x.cfg); x.name = p.name; x.shadow = true; x.pos = x.pos || {}; x.hist = x.hist || []; x.tc = x.tc || {}; return x; });
   return [w, ...sh];
 };
@@ -207,6 +213,7 @@ function close(a, sm, why) {
   const q0 = p.qty0 || p.qty, tot = (p.got || 0) + px * p.qty, pnl = tot - q0 * p.entry; a.cash += px * p.qty; delete a.pos[sm];
   a.hist.unshift({ sym: sm, qty: q0, entry: p.entry, exit: tot / q0, pnl, pct: (tot / q0 / p.entry - 1) * 100, why: (p.scaled && p.got ? 'Teilverkauf + ' : '') + why, hold: p.day === dayKey() && clock.min >= p.min ? clock.min - p.min : Math.round((Date.now() - p.t) / 60000), t: Date.now(), day: p.day || dayKey() });
   a.hist = a.hist.slice(0, 600);
+  if (!a.shadow) addDay(a, p.day || dayKey(), pnl);
   const eq = eqOf(a); a.peakEq = Math.max(a.peakEq, eq); a.maxDD = Math.max(a.maxDD, a.peakEq - eq);
   a.streak = pnl < 0 ? (a.streak || 0) + 1 : 0;
   if (/Stop/.test(why)) (a.shadow || AG.stops++);
@@ -273,7 +280,7 @@ async function warmup() {
 let demoT = null, demo = null;
 const rnd = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 function demoDay() {
-  demo.day++; demo.min = -1; demo.dayStr = 'Demo-Tag ' + demo.day;
+  demo.day++; demo.min = -1; demo.dayStr = 'Demo-Tag ' + demo.day; ACC.demo[0].demoDay = demo.day;
   for (const sm of watchList()) {
     const d = demo.s[sm] || (demo.s[sm] = { p: DEMO0[sm] || 50 + Math.random() * 300, vol: ['SPY', 'QQQ', 'DIA', 'IWM'].includes(sm) ? 0.0006 : 0.0011 + Math.random() * 0.0008, v0: 2e4 + Math.random() * 8e4 });
     d.p *= Math.exp(rnd() * 0.008); // Eröffnungs-Gap
@@ -286,7 +293,7 @@ function demoDay() {
   clock = { open: true, min: 0, day: demo.dayStr, label: `Demo-Börse · ${demo.dayStr}` };
 }
 function startDemo() {
-  status = 'DEMO'; demo = demo || { day: 0, s: {}, min: -1 }; demoDay(); say('scout', `Demo-Börse geöffnet (${demo.dayStr}). Tempo ${spd()}× – ${spd() === 1 ? '1 Sekunde = 1 Börsenminute' : `1 Sekunde = ${spd()} Börsenminuten`}.`);
+  status = 'DEMO'; demo = demo || { day: Math.max(0, +ACC.demo[0].demoDay || 0, ...Object.keys(S[0].days || {}).map(k => +(k.match(/^Demo-Tag (\d+)$/) || [])[1] || 0), ...S[0].hist.map(h => +(String(h.day).match(/^Demo-Tag (\d+)$/) || [])[1] || 0)), s: {}, min: -1 }; /* Tageszählung fortsetzen (Kalender) */ demoDay(); say('scout', `Demo-Börse geöffnet (${demo.dayStr}). Tempo ${spd()}× – ${spd() === 1 ? '1 Sekunde = 1 Börsenminute' : `1 Sekunde = ${spd()} Börsenminuten`}.`);
   const tick = () => {
     demo.min++;
     if (demo.min >= 390) { if (demo.min === 390) { clock.open = false; clock.label = `Demo-Börse geschlossen · ${demo.dayStr}`; say('scout', `Börsenschluss ${demo.dayStr}. Gleich startet der nächste Tag.`); } if (demo.min >= 395) { demoDay(); say('scout', `${demo.dayStr}: Börse offen.`); } return; }
@@ -362,7 +369,7 @@ function snapshot() {
     PRE: PRE.map(p => ({ id: p.id, name: p.name, desc: p.desc, risk: p.risk, keys: p.keys, cfg: p.cfg })),
     W: { strat: W.strat, name: W.name, cfg: W.cfg, stats: st, maxDD: W.maxDD, paused: g.dayLoss > 0 && st.today <= -g.dayLoss, pauseUntil: W.pauseUntil && W.pauseUntil > now ? W.pauseUntil : 0, cash: W.cash,
       open: Object.entries(W.pos).map(([sm, p]) => { const px = (SY[sm] && SY[sm].last) || p.last; return { sym: sm, name: NAMES[sm] || sm, qty: p.qty, entry: p.entry, last: px, stop: p.stop, target: p.target, toVwap: p.toVwap, val: p.qty * px, pnl: (p.got || 0) + p.qty * px - (p.qty0 || p.qty) * p.entry, gain: (px / p.entry - 1) * 100, scaled: !!p.scaled && !!p.got, age: p.day === dayKey() && clock.min >= p.min ? clock.min - p.min : Math.round((now - p.t) / 60000) }; }),
-      hist: W.hist.slice(0, 100), curve: (() => { let c = 0; const pts = W.hist.slice().reverse().map(x => c += x.pnl), stp = Math.max(1, Math.ceil(pts.length / 150)); return pts.filter((_, i) => i % stp === 0 || i === pts.length - 1); })() },
+      hist: W.hist.slice(0, 100), days: W.days || {}, histDay: W.hist.slice(0, 600).map(h => [h.day, h.sym, h.pnl, h.why]), curve: (() => { let c = 0; const pts = W.hist.slice().reverse().map(x => c += x.pnl), stp = Math.max(1, Math.ceil(pts.length / 150)); return pts.filter((_, i) => i % stp === 0 || i === pts.length - 1); })() },
     shadows: S.slice(1).map(a => ({ id: a.id, name: a.name, stats: stats(a), maxDD: a.maxDD, open: Object.keys(a.pos).length })),
     feed: watchList().map(sm => { const s = SY[sm]; if (!s || !s.last) return { sym: sm, name: NAMES[sm] || sm, last: 0 }; const cl = s.b5.map(x => x.c), ch = (s.last / (s.prev || s.open || s.last) - 1) * 100;
       return { sym: sm, name: NAMES[sm] || sm, last: s.last, ch, vwap: s.vwap, rsi: rsi(s.b1.map(x => x.c), 14), trend: (() => { const e = ema(cl, 50); return e == null ? null : s.last > e; })(), orH: s.orH, orL: isFinite(s.orL) ? s.orL : 0, mine: !!W.pos[sm] }; }),
@@ -380,7 +387,7 @@ function handle(url, d) {
     if (W.strat !== d.strat) { W.strat = d.strat; bindW(W); say('coach', `Strategie gewechselt auf ${W.name}. Offene Positionen behalten ihre Stops.`); }
   } else if (url === '/api/sell') { if (W.pos[d.mint]) close(W, d.mint, 'Manuell'); }
   else if (url === '/api/default') { W.cfgs[W.strat] = { ...PRE.find(p => p.id === W.strat).cfg }; bindW(W); }
-  else if (url === '/api/reset') { S = ACC[curAcc] = norm([freshW(W.strat, W.cfgs)]); resetTeam(); say('coach', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto zurückgesetzt: ${usd(g.start)} Startkapital.`); }
+  else if (url === '/api/reset') { S = ACC[curAcc] = norm([freshW(W.strat, W.cfgs)]); resetTeam(); if (curAcc === 'demo' && demo) { demo.day = 0; if (MODE === 'demo') demoDay(); } say('coach', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto zurückgesetzt: ${usd(g.start)} Startkapital.`); }
   else if (url === '/api/acc' && MODE === 'off' && (d.acc === 'live' || d.acc === 'demo')) useAcc(d.acc);
   else return false;
   save(); return true;

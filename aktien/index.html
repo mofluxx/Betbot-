@@ -127,6 +127,13 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .sname{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.sname b{font-size:22px;font-weight:800}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:12px;background:#0a0d1c;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:#c4cae0;white-space:nowrap}
 .chips b{color:#fff}
+.calnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}.calnav button{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:#0a0d1c;color:#fff;font-size:18px;cursor:pointer}.calnav button:disabled{opacity:.3}
+.calsum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.calsum span{font-size:12px;background:#0a0d1c;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:#c4cae0}
+.cal{display:grid;gap:5px}.cal .wd{font-size:11px;color:var(--mut);text-align:center;padding-bottom:2px}
+.cal .c{min-height:58px;border-radius:10px;border:1px solid var(--line);background:#0a0d1c;padding:5px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;overflow:hidden}
+.cal .c.x{opacity:.25;cursor:default}.cal .c.sel{outline:2px solid #fff}.cal .c.tod{border-color:#6366f1}
+.cal .c i{font-style:normal;font-size:11px;color:var(--mut)}.cal .c b{font-size:12px;letter-spacing:-.3px}.cal .c small{font-size:10px;color:#c4cae0}
+.caldet{margin-top:10px;font-size:13px}.caldet .row{padding:6px 0}
 .spd{margin-top:12px}.spd>div{display:flex;gap:6px;margin:6px 0 4px}.spd button{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:#0a0d1c;color:#c4cae0;font-weight:700;cursor:pointer}.spd button.on{background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;border-color:transparent}
 .b.go{background:linear-gradient(90deg,#16a34a,#22c55e);flex:1}.b.go.stop{background:#3a1420;color:#fecaca;border:1px solid #7f1d1d}
 .posc .row{font-size:13.5px}
@@ -279,6 +286,9 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
       <div class="card"><h2>Offene Positionen <span id="cOpen" class="badge nt">0</span></h2><div id="open"></div></div>
       <div class="card"><h2>Watchlist <span id="cSeen" class="badge nt">0</span></h2><div id="feed" class="scroll"></div></div>
     </div>
+    <div class="card" style="margin-top:18px" id="calC"><h2>Kalender <span class="mut sm" style="font-weight:400">Gewinn/Verlust pro Tag</span></h2>
+      <div class="calnav"><button id="calP">‹</button><b id="calT">–</b><button id="calN">›</button></div>
+      <div class="calsum" id="calS"></div><div class="cal" id="cal"></div><div class="caldet" id="calD"></div></div>
     <div class="card" style="margin-top:18px"><h2>Verlauf</h2><div id="hist" class="scroll"></div></div>
   </section>
 
@@ -376,10 +386,16 @@ const DEMO0 = { SPY: 600, QQQ: 520, AAPL: 230, MSFT: 450, NVDA: 140, AMZN: 210, 
 let g = { ...G0 }, S, ACC = { live: null, demo: null }, curAcc = 'demo', TEAM0 = null;
 const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, cash: g.start, pos: {}, hist: [], tc: {}, peakEq: g.start, maxDD: 0, shadow: true });
 function bindW(w) { if (!PRE.find(p => p.id === w.strat)) w.strat = 'orb'; w.cfgs = w.cfgs || {}; PRE.forEach(p => { w.cfgs[p.id] = Object.assign({}, p.cfg, w.cfgs[p.id]); }); w.cfg = w.cfgs[w.strat]; w.name = PRE.find(p => p.id === w.strat).name; }
-const freshW = (strat, cfgs) => { const w = { id: 'wallet', shadow: false, strat: strat || 'orb', cfgs: cfgs ? JSON.parse(JSON.stringify(cfgs)) : null, cash: g.start, pos: {}, hist: [], tc: {}, peakEq: g.start, maxDD: 0 }; bindW(w); return w; };
+const freshW = (strat, cfgs) => { const w = { id: 'wallet', shadow: false, days: {}, strat: strat || 'orb', cfgs: cfgs ? JSON.parse(JSON.stringify(cfgs)) : null, cash: g.start, pos: {}, hist: [], tc: {}, peakEq: g.start, maxDD: 0 }; bindW(w); return w; };
+// Tages-Bilanz fürs Kalender (nur Hauptkonto, bleibt auch wenn der Verlauf gekürzt wird)
+function addDay(w, day, pnl) {
+  if (!day) return; const d = w.days[day] || (w.days[day] = { p: 0, n: 0, w: 0 }); d.p += pnl; d.n++; if (pnl > 0) d.w++;
+  const k = Object.keys(w.days); if (k.length > 400) delete w.days[k[0]];
+}
 const norm = a => {
   if (!Array.isArray(a)) a = [];
   let w = a.find(x => x.id === 'wallet'); if (!w) w = freshW(); else { bindW(w); w.pos = w.pos || {}; w.hist = w.hist || []; w.tc = w.tc || {}; w.shadow = false; }
+  if (!w.days) { w.days = {}; for (const h of w.hist.slice().reverse()) addDay(w, h.day, h.pnl); }
   const sh = PRE.map(p => { const x = a.find(y => y.id === p.id) || fresh(p); x.cfg = Object.assign({}, p.cfg, x.cfg); x.name = p.name; x.shadow = true; x.pos = x.pos || {}; x.hist = x.hist || []; x.tc = x.tc || {}; return x; });
   return [w, ...sh];
 };
@@ -548,6 +564,7 @@ function close(a, sm, why) {
   const q0 = p.qty0 || p.qty, tot = (p.got || 0) + px * p.qty, pnl = tot - q0 * p.entry; a.cash += px * p.qty; delete a.pos[sm];
   a.hist.unshift({ sym: sm, qty: q0, entry: p.entry, exit: tot / q0, pnl, pct: (tot / q0 / p.entry - 1) * 100, why: (p.scaled && p.got ? 'Teilverkauf + ' : '') + why, hold: p.day === dayKey() && clock.min >= p.min ? clock.min - p.min : Math.round((Date.now() - p.t) / 60000), t: Date.now(), day: p.day || dayKey() });
   a.hist = a.hist.slice(0, 600);
+  if (!a.shadow) addDay(a, p.day || dayKey(), pnl);
   const eq = eqOf(a); a.peakEq = Math.max(a.peakEq, eq); a.maxDD = Math.max(a.maxDD, a.peakEq - eq);
   a.streak = pnl < 0 ? (a.streak || 0) + 1 : 0;
   if (/Stop/.test(why)) (a.shadow || AG.stops++);
@@ -614,7 +631,7 @@ async function warmup() {
 let demoT = null, demo = null;
 const rnd = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 function demoDay() {
-  demo.day++; demo.min = -1; demo.dayStr = 'Demo-Tag ' + demo.day;
+  demo.day++; demo.min = -1; demo.dayStr = 'Demo-Tag ' + demo.day; ACC.demo[0].demoDay = demo.day;
   for (const sm of watchList()) {
     const d = demo.s[sm] || (demo.s[sm] = { p: DEMO0[sm] || 50 + Math.random() * 300, vol: ['SPY', 'QQQ', 'DIA', 'IWM'].includes(sm) ? 0.0006 : 0.0011 + Math.random() * 0.0008, v0: 2e4 + Math.random() * 8e4 });
     d.p *= Math.exp(rnd() * 0.008); // Eröffnungs-Gap
@@ -627,7 +644,7 @@ function demoDay() {
   clock = { open: true, min: 0, day: demo.dayStr, label: `Demo-Börse · ${demo.dayStr}` };
 }
 function startDemo() {
-  status = 'DEMO'; demo = demo || { day: 0, s: {}, min: -1 }; demoDay(); say('scout', `Demo-Börse geöffnet (${demo.dayStr}). Tempo ${spd()}× – ${spd() === 1 ? '1 Sekunde = 1 Börsenminute' : `1 Sekunde = ${spd()} Börsenminuten`}.`);
+  status = 'DEMO'; demo = demo || { day: Math.max(0, +ACC.demo[0].demoDay || 0, ...Object.keys(S[0].days || {}).map(k => +(k.match(/^Demo-Tag (\d+)$/) || [])[1] || 0), ...S[0].hist.map(h => +(String(h.day).match(/^Demo-Tag (\d+)$/) || [])[1] || 0)), s: {}, min: -1 }; /* Tageszählung fortsetzen (Kalender) */ demoDay(); say('scout', `Demo-Börse geöffnet (${demo.dayStr}). Tempo ${spd()}× – ${spd() === 1 ? '1 Sekunde = 1 Börsenminute' : `1 Sekunde = ${spd()} Börsenminuten`}.`);
   const tick = () => {
     demo.min++;
     if (demo.min >= 390) { if (demo.min === 390) { clock.open = false; clock.label = `Demo-Börse geschlossen · ${demo.dayStr}`; say('scout', `Börsenschluss ${demo.dayStr}. Gleich startet der nächste Tag.`); } if (demo.min >= 395) { demoDay(); say('scout', `${demo.dayStr}: Börse offen.`); } return; }
@@ -703,7 +720,7 @@ function snapshot() {
     PRE: PRE.map(p => ({ id: p.id, name: p.name, desc: p.desc, risk: p.risk, keys: p.keys, cfg: p.cfg })),
     W: { strat: W.strat, name: W.name, cfg: W.cfg, stats: st, maxDD: W.maxDD, paused: g.dayLoss > 0 && st.today <= -g.dayLoss, pauseUntil: W.pauseUntil && W.pauseUntil > now ? W.pauseUntil : 0, cash: W.cash,
       open: Object.entries(W.pos).map(([sm, p]) => { const px = (SY[sm] && SY[sm].last) || p.last; return { sym: sm, name: NAMES[sm] || sm, qty: p.qty, entry: p.entry, last: px, stop: p.stop, target: p.target, toVwap: p.toVwap, val: p.qty * px, pnl: (p.got || 0) + p.qty * px - (p.qty0 || p.qty) * p.entry, gain: (px / p.entry - 1) * 100, scaled: !!p.scaled && !!p.got, age: p.day === dayKey() && clock.min >= p.min ? clock.min - p.min : Math.round((now - p.t) / 60000) }; }),
-      hist: W.hist.slice(0, 100), curve: (() => { let c = 0; const pts = W.hist.slice().reverse().map(x => c += x.pnl), stp = Math.max(1, Math.ceil(pts.length / 150)); return pts.filter((_, i) => i % stp === 0 || i === pts.length - 1); })() },
+      hist: W.hist.slice(0, 100), days: W.days || {}, histDay: W.hist.slice(0, 600).map(h => [h.day, h.sym, h.pnl, h.why]), curve: (() => { let c = 0; const pts = W.hist.slice().reverse().map(x => c += x.pnl), stp = Math.max(1, Math.ceil(pts.length / 150)); return pts.filter((_, i) => i % stp === 0 || i === pts.length - 1); })() },
     shadows: S.slice(1).map(a => ({ id: a.id, name: a.name, stats: stats(a), maxDD: a.maxDD, open: Object.keys(a.pos).length })),
     feed: watchList().map(sm => { const s = SY[sm]; if (!s || !s.last) return { sym: sm, name: NAMES[sm] || sm, last: 0 }; const cl = s.b5.map(x => x.c), ch = (s.last / (s.prev || s.open || s.last) - 1) * 100;
       return { sym: sm, name: NAMES[sm] || sm, last: s.last, ch, vwap: s.vwap, rsi: rsi(s.b1.map(x => x.c), 14), trend: (() => { const e = ema(cl, 50); return e == null ? null : s.last > e; })(), orH: s.orH, orL: isFinite(s.orL) ? s.orL : 0, mine: !!W.pos[sm] }; }),
@@ -721,7 +738,7 @@ function handle(url, d) {
     if (W.strat !== d.strat) { W.strat = d.strat; bindW(W); say('coach', `Strategie gewechselt auf ${W.name}. Offene Positionen behalten ihre Stops.`); }
   } else if (url === '/api/sell') { if (W.pos[d.mint]) close(W, d.mint, 'Manuell'); }
   else if (url === '/api/default') { W.cfgs[W.strat] = { ...PRE.find(p => p.id === W.strat).cfg }; bindW(W); }
-  else if (url === '/api/reset') { S = ACC[curAcc] = norm([freshW(W.strat, W.cfgs)]); resetTeam(); say('coach', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto zurückgesetzt: ${usd(g.start)} Startkapital.`); }
+  else if (url === '/api/reset') { S = ACC[curAcc] = norm([freshW(W.strat, W.cfgs)]); resetTeam(); if (curAcc === 'demo' && demo) { demo.day = 0; if (MODE === 'demo') demoDay(); } say('coach', `${curAcc === 'demo' ? 'Demo' : 'Live'}-Konto zurückgesetzt: ${usd(g.start)} Startkapital.`); }
   else if (url === '/api/acc' && MODE === 'off' && (d.acc === 'live' || d.acc === 'demo')) useAcc(d.acc);
   else return false;
   save(); return true;
@@ -856,6 +873,35 @@ const tv=sm=>`<a href="https://www.tradingview.com/symbols/${encodeURIComponent(
 const FSEC_NAMES={orbMaxMin:'Zeitfenster & Signal',belowBars:'Signal',rvolMin:'Profi-Filter',mktFilter:'Profi-Filter',rsMin:'Profi-Filter',noLunch:'Profi-Filter',scaleR:'Verkauf',scalePct:'Verkauf',orbMin:'Zeitfenster & Signal',volMult:'Zeitfenster & Signal',emaFast:'Signal',emaSlow:'Signal',emaTrend:'Signal',rsiLen:'Signal',rsiBuy:'Signal',vwapSd:'Signal',rsiExit:'Verkauf',atrMult:'Verkauf',rr:'Verkauf',trailAtr:'Verkauf',startMin:'Zeitfenster & Signal',endMin:'Zeitfenster & Signal',maxTradesSym:'Grenzen',minPrice:'Grenzen'};
 const GSEC={gRisk:['start','maxOpen','riskPct','maxPosPct','dayLoss','streakN','streakPause'],gCost:['slip','demoSpeed'],gData:['keyId','secret','watch']};
 let formS='',formG=false;
+let calOff=0,calSel=null;
+function renderCal(){
+  const days=D.W.days||{},demo=D.acct==='demo',fmt=v=>(v>=0?'+':'−')+'$'+(Math.abs(v)>=1000?(Math.abs(v)/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+'k':Math.round(Math.abs(v)));
+  const mx=Math.max(1,...Object.values(days).map(d=>Math.abs(d.p)));
+  const cell=(k,lab,today)=>{const d=days[k];if(!d)return`<div class="c ${today?'tod':''} ${calSel===k?'sel':''}" data-k="${esc(k)}"><i>${lab}</i></div>`;const a=.18+.6*Math.min(1,Math.abs(d.p)/mx),bg=d.p>=0?`rgba(34,197,94,${a})`:`rgba(239,68,68,${a})`;
+    return`<div class="c ${today?'tod':''} ${calSel===k?'sel':''}" data-k="${esc(k)}" style="background:${bg};border-color:transparent"><i style="color:#fff">${lab}</i><b>${fmt(d.p)}</b><small>${d.n} Tr.</small></div>`};
+  let keys=[],html='',title='';
+  if(demo){ // Demo: Börsentage, je 5 = eine Woche (Mo–Fr), 4 Wochen pro Seite
+    const nums=Object.keys(days).map(k=>+(k.match(/^Demo-Tag (\d+)$/)||[])[1]).filter(Boolean),cur=+((D.clock.day||'').match(/(\d+)$/)||[])[1]||0,last=Math.max(cur,...nums,1),pages=Math.ceil(last/20);
+    calOff=Math.min(calOff,pages-1);const pg=pages-1-calOff,from=pg*20+1;title=`Demo-Tag ${from}–${from+19}`;
+    html='<div class="wd">Mo</div><div class="wd">Di</div><div class="wd">Mi</div><div class="wd">Do</div><div class="wd">Fr</div>';
+    for(let n=from;n<from+20;n++){const k='Demo-Tag '+n;keys.push(k);html+=n>last?'<div class="c x"></div>':cell(k,'Tag '+n,n===cur)}
+    $('cal').style.gridTemplateColumns='repeat(5,1fr)';$('calN').disabled=calOff<=0;$('calP').disabled=pg<=0;
+  }else{ // Live: echter Monatskalender (New Yorker Börsentage)
+    const now=new Date(),m=new Date(now.getFullYear(),now.getMonth()-calOff,1),y=m.getFullYear(),mo=m.getMonth(),dim=new Date(y,mo+1,0).getDate(),lead=(m.getDay()+6)%7,tk=D.clock.day;
+    title=m.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+    html=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div></div>'.repeat(lead);
+    for(let d=1;d<=dim;d++){const k=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,wd=(lead+d-1)%7;keys.push(k);html+=wd>=5&&!days[k]?`<div class="c x"><i>${d}</i></div>`:cell(k,d,k===tk)}
+    $('cal').style.gridTemplateColumns='repeat(7,1fr)';$('calN').disabled=calOff<=0;$('calP').disabled=false;
+  }
+  $('calT').textContent=title;$('cal').innerHTML=html;
+  const ds=keys.map(k=>days[k]).filter(Boolean),tot=ds.reduce((a,d)=>a+d.p,0),g=ds.filter(d=>d.p>0).length,r=ds.filter(d=>d.p<0).length,best=ds.length?Math.max(...ds.map(d=>d.p)):0,worst=ds.length?Math.min(...ds.map(d=>d.p)):0;
+  $('calS').innerHTML=ds.length?[[demo?'Zeitraum':'Monat',`<b class="${cls(tot)}">${usdS(tot)}</b>`],['Grüne Tage',`<b class="up">${g}</b>`],['Rote Tage',`<b class="dn">${r}</b>`],['Bester',`<b class="up">${usdS(best)}</b>`],['Schlechtester',`<b class="dn">${usdS(worst)}</b>`]].map(([k,v])=>`<span>${k} ${v}</span>`).join(''):'<span>Noch keine Trades in diesem Zeitraum</span>';
+  const d=calSel&&days[calSel];
+  if(!calSel){$('calD').innerHTML='<small class="mut">Tippe auf einen Tag für Details.</small>'}
+  else if(!d){$('calD').innerHTML=`<b>${esc(calSel)}</b> · keine Trades`}
+  else{const tr=(D.W.histDay||[]).filter(h=>h[0]===calSel);
+    $('calD').innerHTML=`<b>${esc(calSel)}</b> · <span class="badge ${cls(d.p)}">${usdS(d.p)}</span>· ${d.n} ${d.n===1?"Trade":"Trades"} · ${Math.round(d.w/d.n*100)} % Treffer`+tr.map(h=>`<div class="row"><div class="n"><b>${esc(h[1])}</b><small>${esc(h[3])}</small></div><span class="badge ${cls(h[2])}">${usdS(h[2])}</span></div>`).join('')}
+}
 function render(){
   const W=D.W,st=W.stats,run=D.mode!=='off';
   const lv=$('live');lv.className='pill live '+(D.status==='LIVE'?'on':D.mode==='demo'?'demo on':'off');
@@ -903,6 +949,7 @@ function render(){
     <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(p.pnl)}">${usdS(p.pnl)}</span><button class="b sec mini" data-sell="${esc(p.sym)}">Verkaufen</button></div></div>`).join(''):'<div class="empty">Keine offenen Positionen</div>';
   $('cSeen').textContent=D.feed.length;
   $('feed').innerHTML=D.feed.length?D.feed.map(t=>t.last?`<div class="row"><div class="n">${tv(t.sym)}<small>${esc(t.name)} · ${usd(t.last)} · VWAP ${usd(t.vwap)}${t.rsi!=null?` · RSI ${t.rsi.toFixed(0)}`:''}${t.trend!=null?` · ${t.trend?'Aufwärtstrend':'Abwärtstrend'}`:''}</small></div><span class="badge ${t.mine?'up':cls(t.ch)}">${t.mine?'im Depot':pc(t.ch)}</span></div>`:`<div class="row"><div class="n"><b>${esc(t.sym)}</b><small>${esc(t.name)} · wartet auf Kurse</small></div><span class="badge nt">–</span></div>`).join(''):'<div class="empty">Watchlist leer.</div>';
+  renderCal();
   $('hist').innerHTML=W.hist.length?W.hist.map(h=>`<div class="row"><div class="n"><b>${esc(h.sym)}</b><small>${h.qty} × ${usd(h.entry)} → ${usd(h.exit)} · ${esc(h.why)} · ${h.hold} Min. · ${new Date(h.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div><span class="badge ${cls(h.pnl)}">${pc(h.pct)} · ${usdS(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine Trades</div>';
   // Analytics
   $('accB').textContent=D.acct==='demo'?'Demo-Konto':'Live-Konto';$('accB').className='badge '+(D.acct==='demo'?'wt':'up');
@@ -939,6 +986,8 @@ const wake=async()=>{try{if('wakeLock' in navigator)await navigator.wakeLock.req
 const go=m=>{if(m==='off')LOCAL.stop();else{LOCAL.start(m);wake()}ls.set('ak_mode',m);poll()};
 const toggleRun=()=>{if(LOCAL.mode!=='off')go('off');else go(D.acct)};
 $('bSpdB').onclick=async e=>{const b=e.target.closest('[data-spd]');if(!b)return;await api('/api/config',{g:{demoSpeed:+b.dataset.spd}});poll()};
+$('calP').onclick=()=>{calOff++;calSel=null;renderCal()};$('calN').onclick=()=>{calOff=Math.max(0,calOff-1);calSel=null;renderCal()};
+$('cal').onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;calSel=calSel===c.dataset.k?null:c.dataset.k;renderCal()};
 $('cRun').onclick=toggleRun;$('bRun').onclick=toggleRun;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)LOCAL.flush();else{poll();if(LOCAL.mode!=='off')wake()}});
 addEventListener('pagehide',()=>LOCAL.flush());addEventListener('beforeunload',()=>LOCAL.flush());
