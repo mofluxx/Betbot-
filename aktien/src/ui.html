@@ -126,6 +126,7 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .sname{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.sname b{font-size:22px;font-weight:800}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:12px;background:#0a0d1c;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:#c4cae0;white-space:nowrap}
 .chips b{color:#fff}
+.spd{margin-top:12px}.spd>div{display:flex;gap:6px;margin:6px 0 4px}.spd button{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:#0a0d1c;color:#c4cae0;font-weight:700;cursor:pointer}.spd button.on{background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;border-color:transparent}
 .b.go{background:linear-gradient(90deg,#16a34a,#22c55e);flex:1}.b.go.stop{background:#3a1420;color:#fecaca;border:1px solid #7f1d1d}
 .posc .row{font-size:13.5px}
 .sec2{margin:26px 0 14px}
@@ -245,6 +246,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
       <div class="card botc"><div class="bh"><span class="lab">Bot</span><span class="run" id="bState">Gestoppt</span></div>
         <div class="sname"><b id="bName">–</b><span id="bRisk" class="badge nt"></span></div>
         <div class="chips" id="bChips"></div>
+        <div class="spd" id="bSpd" hidden><span class="lab">Demo-Tempo</span><div id="bSpdB"></div><small class="mut" id="bSpdT"></small></div>
         <div class="btns" style="margin-top:14px"><button class="b go" id="bRun">▶ Bot starten</button><button class="b sec" data-goto="cfg">Strategie ändern</button></div></div>
       <div class="card posc"><div class="bh"><span class="lab">Depot</span><a href="#trades" class="sm">Alle →</a></div><div id="qOpen"></div></div>
     </div>
@@ -365,7 +367,7 @@ const I={
  acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>'),
  arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>')};
 const TABS=[['dash','Dashboard'],['cfg','Strategie'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
-const GL={start:'Startkapital ($, gilt ab Zurücksetzen)',maxOpen:'Max. gleichzeitig offene Positionen',riskPct:'Risiko pro Trade (% vom Konto)',maxPosPct:'Max. Größe je Position (% vom Konto)',dayLoss:'Tagesverlust-Limit ($, 0 = aus)',streakN:'Verlustserien-Bremse: nach X Verlusten (0 = aus)',streakPause:'… so viele Minuten Pause',slip:'Slippage je Seite (%)',demoSpeed:'Demo-Tempo (1 = 1 Börsenminute pro Sekunde)',keyId:'Alpaca API Key ID',secret:'Alpaca Secret Key',watch:'Watchlist (Symbole, mit Komma getrennt, max. 30)'};
+const GL={start:'Startkapital ($, gilt ab Zurücksetzen)',maxOpen:'Max. gleichzeitig offene Positionen',riskPct:'Risiko pro Trade (% vom Konto)',maxPosPct:'Max. Größe je Position (% vom Konto)',dayLoss:'Tagesverlust-Limit ($, 0 = aus)',streakN:'Verlustserien-Bremse: nach X Verlusten (0 = aus)',streakPause:'… so viele Minuten Pause',slip:'Slippage je Seite (%)',demoSpeed:'Demo-Tempo (1 = 1 Börsenminute pro Sekunde, max. 240)',keyId:'Alpaca API Key ID',secret:'Alpaca Secret Key',watch:'Watchlist (Symbole, mit Komma getrennt, max. 30)'};
 const SL={orbMaxMin:'Ausbruch nur in den ersten X Min.',belowBars:'Vorher so viele Min. unter VWAP',rvolMin:'Stocks in Play: min. relatives Volumen (×, 0 = egal)',mktFilter:'Markt zuerst: nur kaufen, wenn SPY über VWAP (1 = an)',rsMin:'Relative Stärke: min. % besser als SPY (0 = egal)',noLunch:'Keine Käufe 17:30–20:00 dt. Zeit / Mittagsflaute (1 = an)',scaleR:'Teilverkauf bei +X R, dann Stop auf Einstand (0 = aus)',scalePct:'Anteil beim Teilverkauf (%)',orbMin:'Opening Range: erste X Minuten',volMult:'Mindest-Volumen beim Ausbruch (× Durchschnitt)',emaFast:'Schneller EMA (5-Min.-Kerzen)',emaSlow:'Langsamer EMA (5-Min.-Kerzen)',emaTrend:'Trend-EMA (5-Min.-Kerzen)',rsiLen:'RSI-Länge',rsiBuy:'Kaufen, wenn RSI unter',rsiExit:'Verkaufen, wenn RSI über',vwapSd:'Abstand unter VWAP (Standardabweichungen)',atrMult:'Stop-Abstand (× ATR)',rr:'Kursziel (× Risiko, 0 = kein Ziel)',trailAtr:'Trailing Stop (× ATR, 0 = aus)',startMin:'Erste X Min. nach Börsenstart nicht kaufen',endMin:'Letzte X Min. vor Schluss nicht kaufen',maxTradesSym:'Max. Trades pro Aktie und Tag',minPrice:'Mindestkurs ($)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
@@ -453,6 +455,7 @@ function render(){
   const P0=D.PRE.find(p=>p.id===W.strat)||{},c=W.cfg;
   $('bState').textContent=run?(W.pauseUntil?'Pause (Verlustserie)':W.paused?'Pause (Tageslimit)':D.clock&&D.clock.open?'Handelt':'Wartet auf Börse'):'Gestoppt';$('bState').className='run'+(run&&!W.paused&&!W.pauseUntil&&D.clock&&D.clock.open?' on':'');
   $('bName').textContent=W.name;$('bRisk').textContent='Risiko: '+(P0.risk||'–');$('bRisk').className='badge '+(RISKC[P0.risk]||'nt');
+  {const sp=+D.g.demoSpeed||1,show=D.acct==='demo';$('bSpd').hidden=!show;if(show){$('bSpdB').innerHTML=[1,5,15,60,120].map(v=>`<button data-spd="${v}" class="${v===sp?'on':''}">${v}×</button>`).join('');const d=390/sp;$('bSpdT').textContent=`1 Börsentag ≈ ${d>=60?Math.round(d/60)+' Min.':Math.round(d)+' Sek.'}`}}
   $('bChips').innerHTML=[['Risiko/Trade',D.g.riskPct+' %'],['Max. Positionen',D.g.maxOpen],['Max. je Position',D.g.maxPosPct+' %'],['Tageslimit',D.g.dayLoss?usd(D.g.dayLoss):'aus'],['Bargeld',usd(W.cash)],['Flat vor Schluss','ja']].map(([k,v])=>`<span>${k} <b>${esc(v)}</b></span>`).join('');
   $('qOpen').innerHTML=W.open.length?W.open.slice(0,4).map(p=>`<div class="row"><div class="n">${tv(p.sym)}<small>${p.qty} Stück · Stop ${usd(p.stop)}</small></div><span class="badge ${cls(p.gain)}">${pc(p.gain)}</span></div>`).join(''):`<div class="empty">${run?(D.clock&&D.clock.open?'Der Bot wartet auf ein Signal…':'Die Börse ist geschlossen.'):'Starte den Bot, um zu handeln.'}</div>`;
   // Bot-Team
@@ -515,6 +518,7 @@ $('acc').onclick=e=>{const b=e.target.closest('[data-acc]');if(!b||!D)return;if(
 const wake=async()=>{try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}};
 const go=m=>{if(m==='off')LOCAL.stop();else{LOCAL.start(m);wake()}ls.set('ak_mode',m);poll()};
 const toggleRun=()=>{if(LOCAL.mode!=='off')go('off');else go(D.acct)};
+$('bSpdB').onclick=async e=>{const b=e.target.closest('[data-spd]');if(!b)return;await api('/api/config',{g:{demoSpeed:+b.dataset.spd}});poll()};
 $('cRun').onclick=toggleRun;$('bRun').onclick=toggleRun;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)LOCAL.flush();else{poll();if(LOCAL.mode!=='off')wake()}});
 addEventListener('pagehide',()=>LOCAL.flush());addEventListener('beforeunload',()=>LOCAL.flush());

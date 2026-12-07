@@ -213,7 +213,7 @@ function close(a, sm, why) {
   (a.shadow || AG.orders++);
   if (/Stop Loss/.test(why)) say('guard', `${sm} hat den Stop bei ${usd(p.stop)} erreicht – raus`, { sh: a.shadow, s: a.name, m: sm });
   say('trader', `Verkauf ${p.qty}× ${sm} zu ${usd(px)}: gesamt ${usdS(pnl)} (${pctS((tot / q0 / p.entry - 1) * 100)}) · ${why}`, { sh: a.shadow, s: a.name, m: sm, pnl });
-  if (g.streakN > 0 && a.streak >= g.streakN) { a.pauseUntil = Date.now() + g.streakPause * 60000; a.streak = 0; say('risk', `${g.streakN} Verluste in Folge – ${g.streakPause} Min. Pause.`, { sh: a.shadow, s: a.name }); }
+  if (g.streakN > 0 && a.streak >= g.streakN) { a.pauseUntil = Date.now() + g.streakPause * 60000 / (MODE === 'demo' ? spd() : 1); a.streak = 0; say('risk', `${g.streakN} Verluste in Folge – ${g.streakPause} Min. Pause.`, { sh: a.shadow, s: a.name }); }
   save();
 }
 
@@ -286,7 +286,7 @@ function demoDay() {
   clock = { open: true, min: 0, day: demo.dayStr, label: `Demo-Börse · ${demo.dayStr}` };
 }
 function startDemo() {
-  status = 'DEMO'; demo = demo || { day: 0, s: {}, min: -1 }; demoDay(); say('scout', `Demo-Börse geöffnet (${demo.dayStr}). 1 Sekunde = 1 Börsenminute.`);
+  status = 'DEMO'; demo = demo || { day: 0, s: {}, min: -1 }; demoDay(); say('scout', `Demo-Börse geöffnet (${demo.dayStr}). Tempo ${spd()}× – ${spd() === 1 ? '1 Sekunde = 1 Börsenminute' : `1 Sekunde = ${spd()} Börsenminuten`}.`);
   const tick = () => {
     demo.min++;
     if (demo.min >= 390) { if (demo.min === 390) { clock.open = false; clock.label = `Demo-Börse geschlossen · ${demo.dayStr}`; say('scout', `Börsenschluss ${demo.dayStr}. Gleich startet der nächste Tag.`); } if (demo.min >= 395) { demoDay(); say('scout', `${demo.dayStr}: Börse offen.`); } return; }
@@ -301,7 +301,15 @@ function startDemo() {
     }
     if (min === 385) for (const a of S) for (const sm in a.pos) manage(a, sm, min, false);
   };
-  demoT = setInterval(tick, Math.max(50, 1000 / Math.max(0.25, +g.demoSpeed || 1)));
+  demoTick = tick; setDemoTimer();
+}
+// Demo-Tempo: 1× = 1 Börsenminute pro Sekunde … 120× = ein ganzer Börsentag in ~3 Sekunden
+const spd = () => Math.min(240, Math.max(0.25, +g.demoSpeed || 1));
+let demoTick = null;
+function setDemoTimer() {
+  if (demoT) clearInterval(demoT); if (!demoTick) return;
+  const ms = Math.max(50, 1000 / spd()), k = Math.max(1, Math.round(spd() * ms / 1000));
+  demoT = setInterval(() => { for (let i = 0; i < k; i++) demoTick(); }, ms);
 }
 
 /* ---------- Scout & Coach ---------- */
@@ -366,7 +374,7 @@ const num = (v, d) => v !== '' && v != null && isFinite(+v) ? +v : d;
 function handle(url, d) {
   d = d || {}; const W = S[0];
   if (url === '/api/config') {
-    if (d.g) { const oldW = g.watch; for (const k in G0) if (k in d.g) g[k] = typeof G0[k] === 'string' ? String(d.g[k]) : num(d.g[k], G0[k]); if (MODE === 'live' && (g.watch !== oldW || 'keyId' in d.g)) { const m = MODE; stop(true); start(m); } }
+    if (d.g) { const oldW = g.watch; for (const k in G0) if (k in d.g) g[k] = typeof G0[k] === 'string' ? String(d.g[k]) : num(d.g[k], G0[k]); if (MODE === 'live' && (g.watch !== oldW || 'keyId' in d.g)) { const m = MODE; stop(true); start(m); } if ('demoSpeed' in d.g && MODE === 'demo') { setDemoTimer(); say('scout', `Demo-Tempo: ${spd()}×.`); } }
     if (d.cfg) for (const k in B) if (k in d.cfg) W.cfg[k] = num(d.cfg[k], B[k]);
   } else if (url === '/api/strategy' && PRE.find(p => p.id === d.strat)) {
     if (W.strat !== d.strat) { W.strat = d.strat; bindW(W); say('coach', `Strategie gewechselt auf ${W.name}. Offene Positionen behalten ihre Stops.`); }
