@@ -360,23 +360,23 @@ const G0 = { start: 10000, maxOpen: 4, riskPct: 1, maxPosPct: 25, dayLoss: 200, 
 // Profi-Regeln (Recherche): Stocks in Play (rel. Volumen), Markt zuerst (SPY über VWAP), relative Stärke ggü. SPY,
 // keine Mittagspause-Trades, Teilverkauf bei +1R mit Stop auf Einstand, Tageslimit ~2R, Pause nach 3 Verlusten
 const B = { orbMin: 5, orbMaxMin: 60, volMult: 1.5, belowBars: 5, emaFast: 9, emaSlow: 21, emaTrend: 50, rsiLen: 14, rsiBuy: 30, rsiExit: 55, vwapSd: 2,
-  rvolMin: 0, mktFilter: 1, rsMin: 0, noLunch: 1, atrMult: 1.5, rr: 2, trailAtr: 0, scaleR: 1, scalePct: 50, startMin: 5, endMin: 30, maxTradesSym: 2, minPrice: 5 };
+  rvolMin: 0, rvolMax: 0, mktFilter: 1, rsMin: 0, noLunch: 1, atrMult: 1.5, rr: 2, trailAtr: 0, scaleR: 1, scalePct: 50, startMin: 5, endMin: 30, maxTradesSym: 2, minPrice: 5 };
 const PRE = [
   { id: 'orb', name: 'Opening-Range-Breakout', risk: 'Mittel', keys: ['orbMin', 'orbMaxMin', 'rvolMin', 'mktFilter', 'rsMin', 'rr', 'scaleR', 'scalePct', 'trailAtr', 'maxTradesSym', 'minPrice'],
     desc: 'Nach der Studie von Zarattini/Barbon/Aziz: 5-Min.-Opening-Range, nur „Stocks in Play“ (hohes relatives Volumen) mit grüner erster Kerze. Kauf beim Ausbruch, Stop unter der Spanne, Halten bis Stop oder Börsenschluss.',
-    cfg: { ...B, orbMin: 5, rvolMin: 2, volMult: 1, mktFilter: 1, rr: 0, scaleR: 0, trailAtr: 0, noLunch: 0 } },
-  { id: 'trend', name: 'Trendfolge', risk: 'Mittel', keys: ['emaFast', 'emaSlow', 'mktFilter', 'rsMin', 'noLunch', 'atrMult', 'scaleR', 'scalePct', 'trailAtr', 'rr', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
-    desc: 'EMA 9 kreuzt EMA 21 (5-Min.) nach oben, Kurs über VWAP, Markt (SPY) stark und Aktie stärker als SPY. Hälfte bei +1R verkaufen, Rest mit Trailing Stop laufen lassen.',
-    cfg: { ...B, atrMult: 1.5, trailAtr: 2, rr: 0, startMin: 15, rsMin: 0.3 } },
-  { id: 'reclaim', name: 'VWAP-Reclaim', risk: 'Mittel', keys: ['belowBars', 'volMult', 'mktFilter', 'rsMin', 'noLunch', 'scaleR', 'scalePct', 'trailAtr', 'rr', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
-    desc: 'Aktie lag eine Weile unter dem VWAP und erobert ihn mit hohem Volumen zurück – ein Zeichen, dass große Käufer einsteigen. Stop knapp unter dem VWAP, Teilverkauf bei +1R.',
-    cfg: { ...B, belowBars: 5, volMult: 1.5, trailAtr: 1.5, rr: 0, startMin: 15, rsMin: 0.2 } },
-  { id: 'vwap', name: 'VWAP-Reversion', risk: 'Niedrig', keys: ['vwapSd', 'rsiLen', 'rsiBuy', 'atrMult', 'noLunch', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
-    desc: 'Kauft übertriebene Rücksetzer: Kurs weit unter dem VWAP (2 Standardabweichungen) und RSI überverkauft. Verkauf, sobald der Kurs zum VWAP zurückkehrt. Viele kleine Gewinne.',
-    cfg: { ...B, vwapSd: 2, rsiBuy: 30, atrMult: 2, startMin: 20, mktFilter: 0, noLunch: 0, scaleR: 0 } },
-  { id: 'pull', name: 'RSI-Pullback', risk: 'Mittel', keys: ['emaTrend', 'rsiLen', 'rsiBuy', 'rsiExit', 'mktFilter', 'rsMin', 'noLunch', 'atrMult', 'scaleR', 'scalePct', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
-    desc: 'Kauft Rücksetzer im Aufwärtstrend: Kurs über dem EMA 50 (5-Min.), RSI fällt unter 35, Markt stark. Verkauf, wenn der RSI wieder über 60 steigt, Teilverkauf bei +1R.',
-    cfg: { ...B, rsiBuy: 35, rsiExit: 60, atrMult: 1.5, startMin: 30, rsMin: 0.2 } },
+    cfg: { ...B, orbMin: 5, orbMaxMin: 90, rvolMin: 2, volMult: 1, mktFilter: 1, rr: 0, scaleR: 0, trailAtr: 0, noLunch: 0 } },
+  { id: 'trend', name: 'Trendfolge', risk: 'Mittel', keys: ['emaFast', 'emaSlow', 'rvolMin', 'mktFilter', 'rsMin', 'noLunch', 'atrMult', 'scaleR', 'scalePct', 'trailAtr', 'rr', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
+    desc: 'Nur „Stocks in Play“ (rel. Volumen ≥ 2×) und mind. 0,5 % stärker als SPY: EMA 9 kreuzt EMA 21 (5-Min.) nach oben, Kurs über VWAP, Markt (SPY) stark und Aktie stärker als SPY. Hälfte bei +1R verkaufen, Rest mit weitem Trailing Stop (3 ATR) laufen lassen.',
+    cfg: { ...B, atrMult: 2, trailAtr: 3, rr: 0, startMin: 15, rsMin: 0.5, rvolMin: 2 } },
+  { id: 'reclaim', name: 'VWAP-Reclaim', risk: 'Mittel', keys: ['belowBars', 'volMult', 'rvolMin', 'mktFilter', 'rsMin', 'noLunch', 'scaleR', 'scalePct', 'trailAtr', 'rr', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
+    desc: 'Nur „Stocks in Play“: Aktie lag eine Weile unter dem VWAP und erobert ihn mit hohem Volumen zurück – ein Zeichen, dass große Käufer einsteigen. Stop knapp unter dem VWAP, Gewinne laufen lassen mit Trailing Stop (3 ATR).',
+    cfg: { ...B, belowBars: 5, volMult: 1.5, trailAtr: 3, scaleR: 0, rr: 0, startMin: 15, rsMin: 0.2, rvolMin: 1.5 } },
+  { id: 'vwap', name: 'VWAP-Reversion', risk: 'Niedrig', keys: ['vwapSd', 'rsiLen', 'rsiBuy', 'rvolMax', 'atrMult', 'noLunch', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
+    desc: 'Kauft übertriebene Rücksetzer bei ruhigen Aktien: Kurs 3 Standardabweichungen unter dem VWAP und RSI unter 25. Nicht an Trend-/News-Tagen (rel. Volumen über 1,3×), max. 1 Trade pro Aktie und Tag. Verkauf zurück am VWAP.',
+    cfg: { ...B, vwapSd: 3, rsiBuy: 25, rvolMax: 1.3, maxTradesSym: 1, atrMult: 4, startMin: 20, mktFilter: 0, noLunch: 0, scaleR: 0 } },
+  { id: 'pull', name: 'RSI-Pullback', risk: 'Mittel', keys: ['emaTrend', 'rsiLen', 'rsiBuy', 'rsiExit', 'rvolMin', 'mktFilter', 'rsMin', 'noLunch', 'atrMult', 'scaleR', 'scalePct', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
+    desc: 'Kurzer Rücksetzer im Aufwärtstrend (Connors-Stil): „Stock in Play“, Kurs über dem EMA 50 (5-Min.), schneller RSI(3) fällt unter 15, Markt stark. Verkauf, wenn der RSI über 70 steigt, Teilverkauf bei +1R.',
+    cfg: { ...B, rsiLen: 3, rsiBuy: 15, rsiExit: 70, rvolMin: 1.5, atrMult: 1.5, startMin: 30, rsMin: 0.2 } },
 ];
 const VER = 1;
 const NAMES = { SPY: 'S&P 500 ETF', QQQ: 'Nasdaq-100 ETF', AAPL: 'Apple', MSFT: 'Microsoft', NVDA: 'Nvidia', AMZN: 'Amazon', META: 'Meta', TSLA: 'Tesla', AMD: 'AMD', GOOGL: 'Alphabet', NFLX: 'Netflix', IWM: 'Russell 2000 ETF', DIA: 'Dow Jones ETF' };
@@ -385,7 +385,8 @@ const DEMO0 = { SPY: 600, QQQ: 520, AAPL: 230, MSFT: 450, NVDA: 140, AMZN: 210, 
 /* ---------- Konten ---------- */
 let g = { ...G0 }, S, ACC = { live: null, demo: null }, curAcc = 'demo', TEAM0 = null;
 const fresh = p => ({ id: p.id, name: p.name, cfg: { ...p.cfg }, cash: g.start, pos: {}, hist: [], tc: {}, peakEq: g.start, maxDD: 0, shadow: true });
-function bindW(w) { if (!PRE.find(p => p.id === w.strat)) w.strat = 'orb'; w.cfgs = w.cfgs || {}; PRE.forEach(p => { w.cfgs[p.id] = Object.assign({}, p.cfg, w.cfgs[p.id]); }); w.cfg = w.cfgs[w.strat]; w.name = PRE.find(p => p.id === w.strat).name; }
+const CFGV = 2; // Profi-Update: alte Strategie-Einstellungen werden einmalig auf die neuen Standards gesetzt
+function bindW(w) { if (w.cfgv !== CFGV) { w.cfgs = {}; w.cfgv = CFGV; } if (!PRE.find(p => p.id === w.strat)) w.strat = 'orb'; w.cfgs = w.cfgs || {}; PRE.forEach(p => { w.cfgs[p.id] = Object.assign({}, p.cfg, w.cfgs[p.id]); }); w.cfg = w.cfgs[w.strat]; w.name = PRE.find(p => p.id === w.strat).name; }
 const freshW = (strat, cfgs) => { const w = { id: 'wallet', shadow: false, days: {}, strat: strat || 'orb', cfgs: cfgs ? JSON.parse(JSON.stringify(cfgs)) : null, cash: g.start, pos: {}, hist: [], tc: {}, peakEq: g.start, maxDD: 0 }; bindW(w); return w; };
 // Tages-Bilanz fürs Kalender (nur Hauptkonto, bleibt auch wenn der Verlauf gekürzt wird)
 function addDay(w, day, pnl) {
@@ -396,7 +397,7 @@ const norm = a => {
   if (!Array.isArray(a)) a = [];
   let w = a.find(x => x.id === 'wallet'); if (!w) w = freshW(); else { bindW(w); w.pos = w.pos || {}; w.hist = w.hist || []; w.tc = w.tc || {}; w.shadow = false; }
   if (!w.days) { w.days = {}; for (const h of w.hist.slice().reverse()) addDay(w, h.day, h.pnl); }
-  const sh = PRE.map(p => { const x = a.find(y => y.id === p.id) || fresh(p); x.cfg = Object.assign({}, p.cfg, x.cfg); x.name = p.name; x.shadow = true; x.pos = x.pos || {}; x.hist = x.hist || []; x.tc = x.tc || {}; return x; });
+  const sh = PRE.map(p => { const x = a.find(y => y.id === p.id) || fresh(p); x.cfg = Object.assign({}, p.cfg, x.cfgv === CFGV ? x.cfg : {}); x.cfgv = CFGV; x.name = p.name; x.shadow = true; x.pos = x.pos || {}; x.hist = x.hist || []; x.tc = x.tc || {}; return x; });
   return [w, ...sh];
 };
 try { const st = opt.load(); if (st && st.ver === VER) { g = Object.assign({}, G0, st.g); ACC = st.acc || ACC; curAcc = st.cur === 'live' ? 'live' : 'demo'; TEAM0 = st.team || null; } } catch (e) {}
@@ -463,6 +464,8 @@ function onTrade(sm, p) { const s = SY[sm]; if (!s || !p) return; s.last = p; fo
 function rvol(s, n) { const k = Math.min(n, s.fv.length); if (k < 1 || s.fvHist.length < 3) return null; const sum = a => a.slice(0, k).reduce((x, y) => x + (y || 0), 0), avg = s.fvHist.reduce((x, h) => x + sum(h), 0) / s.fvHist.length; return avg > 0 ? sum(s.fv) / avg : null; }
 const chgOf = s => s && s.last ? (s.last / (s.open || s.prev || s.last) - 1) * 100 : 0;
 const eqOf = a => a.cash + Object.entries(a.pos).reduce((x, [sm, p]) => x + p.qty * ((SY[sm] && SY[sm].last) || p.last || p.entry), 0);
+// Börsenzeit in Minuten (Demo: Demo-Minuten, damit Pausen zum Demo-Tempo passen; nur Handelsminuten zählen)
+const mkMin = () => MODE === 'demo' && demo ? demo.day * 390 + Math.min(389, Math.max(0, demo.min)) : Math.floor(Date.now() / 60000);
 const dayKey = () => clock.day || new Date().toDateString();
 const dayPnl = a => a.hist.reduce((x, h) => h.day === dayKey() ? x + h.pnl : x, 0);
 function evalEntry(a, sm, min) {
@@ -514,6 +517,7 @@ function evalEntry(a, sm, min) {
     const spy = SY.SPY;
     if (c.mktFilter && sm !== 'SPY' && spy && spy.vwap && spy.last < spy.vwap) why = `Markt schwach – SPY unter seinem VWAP (Regel: Markt zuerst)`;
     else if (c.rsMin > 0 && sm !== 'SPY' && spy && spy.last && chgOf(s) - chgOf(spy) < c.rsMin) why = `relative Stärke nur ${(chgOf(s) - chgOf(spy)).toFixed(2)} % ggü. SPY (min ${c.rsMin} %)`;
+    else if (c.rvolMax > 0 && (() => { const rv = rvol(s, 30); return rv != null && rv > c.rvolMax; })()) why = `zu viel Bewegung für Mean-Reversion – rel. Volumen ${rvol(s, 30).toFixed(1)}× (max ${c.rvolMax}×, Trendtag)`;
     else if (c.rvolMin > 0) { const rv = rvol(s, c.orbMin); if (rv != null && rv < c.rvolMin) why = `kein „Stock in Play“ – relatives Volumen ${rv.toFixed(1)}× (min ${c.rvolMin}×)`; else if (rv != null) sig.txt += `, rel. Volumen ${rv.toFixed(1)}×`; }
     if (why) sig = null;
   }
@@ -526,7 +530,7 @@ function evalEntry(a, sm, min) {
   if (perSh <= 0) rb = 'Stop liegt über dem Einstieg';
   else if (Object.keys(a.pos).length >= g.maxOpen) rb = `alle ${g.maxOpen} Plätze belegt`;
   else if (g.dayLoss > 0 && dayPnl(a) <= -g.dayLoss) rb = `Tagesverlust-Limit ${usd(g.dayLoss)} erreicht`;
-  else if (a.pauseUntil && Date.now() < a.pauseUntil) rb = `Verlustserien-Bremse aktiv (noch ${Math.ceil((a.pauseUntil - Date.now()) / 60000)} Min.)`;
+  else if (a.pauseMk && mkMin() < a.pauseMk) rb = `Verlustserien-Bremse aktiv (noch ${a.pauseMk - mkMin()} Börsen-Min.)`;
   let qty = rb ? 0 : Math.floor(eq * g.riskPct / 100 / perSh);
   qty = Math.min(qty, Math.floor(eq * g.maxPosPct / 100 / entry), Math.floor(a.cash / entry));
   if (!rb && qty < 1) rb = 'Position wäre kleiner als 1 Aktie';
@@ -571,7 +575,7 @@ function close(a, sm, why) {
   (a.shadow || AG.orders++);
   if (/Stop Loss/.test(why)) say('guard', `${sm} hat den Stop bei ${usd(p.stop)} erreicht – raus`, { sh: a.shadow, s: a.name, m: sm });
   say('trader', `Verkauf ${p.qty}× ${sm} zu ${usd(px)}: gesamt ${usdS(pnl)} (${pctS((tot / q0 / p.entry - 1) * 100)}) · ${why}`, { sh: a.shadow, s: a.name, m: sm, pnl });
-  if (g.streakN > 0 && a.streak >= g.streakN) { a.pauseUntil = Date.now() + g.streakPause * 60000 / (MODE === 'demo' ? spd() : 1); a.streak = 0; say('risk', `${g.streakN} Verluste in Folge – ${g.streakPause} Min. Pause.`, { sh: a.shadow, s: a.name }); }
+  if (g.streakN > 0 && a.streak >= g.streakN) { a.pauseMk = mkMin() + g.streakPause; a.pauseUntil = 0; a.streak = 0; say('risk', `${g.streakN} Verluste in Folge – ${g.streakPause} Min. Pause.`, { sh: a.shadow, s: a.name }); }
   save();
 }
 
@@ -718,7 +722,7 @@ function snapshot() {
   return {
     app: 'aktien', status, mode: MODE, acct: curAcc, epoch, noData: MODE === 'live' ? noData : '', clock, now, g, G0, B, ev: EV.slice(-100), agents,
     PRE: PRE.map(p => ({ id: p.id, name: p.name, desc: p.desc, risk: p.risk, keys: p.keys, cfg: p.cfg })),
-    W: { strat: W.strat, name: W.name, cfg: W.cfg, stats: st, maxDD: W.maxDD, paused: g.dayLoss > 0 && st.today <= -g.dayLoss, pauseUntil: W.pauseUntil && W.pauseUntil > now ? W.pauseUntil : 0, cash: W.cash,
+    W: { strat: W.strat, name: W.name, cfg: W.cfg, stats: st, maxDD: W.maxDD, paused: g.dayLoss > 0 && st.today <= -g.dayLoss, pauseUntil: W.pauseMk && mkMin() < W.pauseMk ? W.pauseMk - mkMin() : 0, cash: W.cash,
       open: Object.entries(W.pos).map(([sm, p]) => { const px = (SY[sm] && SY[sm].last) || p.last; return { sym: sm, name: NAMES[sm] || sm, qty: p.qty, entry: p.entry, last: px, stop: p.stop, target: p.target, toVwap: p.toVwap, val: p.qty * px, pnl: (p.got || 0) + p.qty * px - (p.qty0 || p.qty) * p.entry, gain: (px / p.entry - 1) * 100, scaled: !!p.scaled && !!p.got, age: p.day === dayKey() && clock.min >= p.min ? clock.min - p.min : Math.round((now - p.t) / 60000) }; }),
       hist: W.hist.slice(0, 100), days: W.days || {}, histDay: W.hist.slice(0, 600).map(h => [h.day, h.sym, h.pnl, h.why]), curve: (() => { let c = 0; const pts = W.hist.slice().reverse().map(x => c += x.pnl), stp = Math.max(1, Math.ceil(pts.length / 150)); return pts.filter((_, i) => i % stp === 0 || i === pts.length - 1); })() },
     shadows: S.slice(1).map(a => ({ id: a.id, name: a.name, stats: stats(a), maxDD: a.maxDD, open: Object.keys(a.pos).length })),
@@ -805,7 +809,7 @@ const I={
  arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>')};
 const TABS=[['dash','Dashboard'],['cfg','Strategie'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
 const GL={start:'Startkapital ($, gilt ab Zurücksetzen)',maxOpen:'Max. gleichzeitig offene Positionen',riskPct:'Risiko pro Trade (% vom Konto)',maxPosPct:'Max. Größe je Position (% vom Konto)',dayLoss:'Tagesverlust-Limit ($, 0 = aus)',streakN:'Verlustserien-Bremse: nach X Verlusten (0 = aus)',streakPause:'… so viele Minuten Pause',slip:'Slippage je Seite (%)',demoSpeed:'Demo-Tempo (1 = 1 Börsenminute pro Sekunde, max. 240)',keyId:'Alpaca API Key ID',secret:'Alpaca Secret Key',watch:'Watchlist (Symbole, mit Komma getrennt, max. 30)'};
-const SL={orbMaxMin:'Ausbruch nur in den ersten X Min.',belowBars:'Vorher so viele Min. unter VWAP',rvolMin:'Stocks in Play: min. relatives Volumen (×, 0 = egal)',mktFilter:'Markt zuerst: nur kaufen, wenn SPY über VWAP (1 = an)',rsMin:'Relative Stärke: min. % besser als SPY (0 = egal)',noLunch:'Keine Käufe 17:30–20:00 dt. Zeit / Mittagsflaute (1 = an)',scaleR:'Teilverkauf bei +X R, dann Stop auf Einstand (0 = aus)',scalePct:'Anteil beim Teilverkauf (%)',orbMin:'Opening Range: erste X Minuten',volMult:'Mindest-Volumen beim Ausbruch (× Durchschnitt)',emaFast:'Schneller EMA (5-Min.-Kerzen)',emaSlow:'Langsamer EMA (5-Min.-Kerzen)',emaTrend:'Trend-EMA (5-Min.-Kerzen)',rsiLen:'RSI-Länge',rsiBuy:'Kaufen, wenn RSI unter',rsiExit:'Verkaufen, wenn RSI über',vwapSd:'Abstand unter VWAP (Standardabweichungen)',atrMult:'Stop-Abstand (× ATR)',rr:'Kursziel (× Risiko, 0 = kein Ziel)',trailAtr:'Trailing Stop (× ATR, 0 = aus)',startMin:'Erste X Min. nach Börsenstart nicht kaufen',endMin:'Letzte X Min. vor Schluss nicht kaufen',maxTradesSym:'Max. Trades pro Aktie und Tag',minPrice:'Mindestkurs ($)'};
+const SL={orbMaxMin:'Ausbruch nur in den ersten X Min.',belowBars:'Vorher so viele Min. unter VWAP',rvolMin:'Stocks in Play: min. relatives Volumen (×, 0 = egal)',rvolMax:'Nur ruhige Aktien: max. relatives Volumen (×, 0 = egal)',mktFilter:'Markt zuerst: nur kaufen, wenn SPY über VWAP (1 = an)',rsMin:'Relative Stärke: min. % besser als SPY (0 = egal)',noLunch:'Keine Käufe 17:30–20:00 dt. Zeit / Mittagsflaute (1 = an)',scaleR:'Teilverkauf bei +X R, dann Stop auf Einstand (0 = aus)',scalePct:'Anteil beim Teilverkauf (%)',orbMin:'Opening Range: erste X Minuten',volMult:'Mindest-Volumen beim Ausbruch (× Durchschnitt)',emaFast:'Schneller EMA (5-Min.-Kerzen)',emaSlow:'Langsamer EMA (5-Min.-Kerzen)',emaTrend:'Trend-EMA (5-Min.-Kerzen)',rsiLen:'RSI-Länge',rsiBuy:'Kaufen, wenn RSI unter',rsiExit:'Verkaufen, wenn RSI über',vwapSd:'Abstand unter VWAP (Standardabweichungen)',atrMult:'Stop-Abstand (× ATR)',rr:'Kursziel (× Risiko, 0 = kein Ziel)',trailAtr:'Trailing Stop (× ATR, 0 = aus)',startMin:'Erste X Min. nach Börsenstart nicht kaufen',endMin:'Letzte X Min. vor Schluss nicht kaufen',maxTradesSym:'Max. Trades pro Aktie und Tag',minPrice:'Mindestkurs ($)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -870,7 +874,7 @@ const usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('de-DE',{minimumFract
 const usdS=v=>(v>=0?'+':'−')+'$'+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pc=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+' %';
 const tv=sm=>`<a href="https://www.tradingview.com/symbols/${encodeURIComponent(sm)}/" target="_blank" rel="noopener">${esc(sm)}</a>`;
-const FSEC_NAMES={orbMaxMin:'Zeitfenster & Signal',belowBars:'Signal',rvolMin:'Profi-Filter',mktFilter:'Profi-Filter',rsMin:'Profi-Filter',noLunch:'Profi-Filter',scaleR:'Verkauf',scalePct:'Verkauf',orbMin:'Zeitfenster & Signal',volMult:'Zeitfenster & Signal',emaFast:'Signal',emaSlow:'Signal',emaTrend:'Signal',rsiLen:'Signal',rsiBuy:'Signal',vwapSd:'Signal',rsiExit:'Verkauf',atrMult:'Verkauf',rr:'Verkauf',trailAtr:'Verkauf',startMin:'Zeitfenster & Signal',endMin:'Zeitfenster & Signal',maxTradesSym:'Grenzen',minPrice:'Grenzen'};
+const FSEC_NAMES={rvolMax:'Profi-Filter',orbMaxMin:'Zeitfenster & Signal',belowBars:'Signal',rvolMin:'Profi-Filter',mktFilter:'Profi-Filter',rsMin:'Profi-Filter',noLunch:'Profi-Filter',scaleR:'Verkauf',scalePct:'Verkauf',orbMin:'Zeitfenster & Signal',volMult:'Zeitfenster & Signal',emaFast:'Signal',emaSlow:'Signal',emaTrend:'Signal',rsiLen:'Signal',rsiBuy:'Signal',vwapSd:'Signal',rsiExit:'Verkauf',atrMult:'Verkauf',rr:'Verkauf',trailAtr:'Verkauf',startMin:'Zeitfenster & Signal',endMin:'Zeitfenster & Signal',maxTradesSym:'Grenzen',minPrice:'Grenzen'};
 const GSEC={gRisk:['start','maxOpen','riskPct','maxPosPct','dayLoss','streakN','streakPause'],gCost:['slip','demoSpeed'],gData:['keyId','secret','watch']};
 let formS='',formG=false;
 let calOff=0,calSel=null;
