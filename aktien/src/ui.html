@@ -130,7 +130,7 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .posc .row{font-size:13.5px}
 .sec2{margin:26px 0 14px}
 /* Strategie-Auswahl */
-.spick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.spick{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:18px}
 .sp{position:relative;border-radius:18px;padding:16px;background:linear-gradient(160deg,#0f1430,#0a0d1c);border:1.5px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:.2s}
 .sp:hover{border-color:#4c3a8a}.sp.on{border-color:#8b5cf6;box-shadow:0 0 0 1px #8b5cf6 inset,0 0 26px #7c3aed44;background:radial-gradient(90% 80% at 50% 0%,#7c3aed2e,transparent),linear-gradient(160deg,#141a3a,#0a0d1c)}
 .sp h3{margin:0;font-size:17px;font-weight:800}.sp p{margin:0;font-size:13px;color:#c4cae0;line-height:1.45;flex:1}
@@ -138,7 +138,7 @@ h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .sp .pick{margin-top:4px}
 .fsec{margin-top:16px}.fsec h3{font-size:13px;color:#c4b5fd;margin:0 0 8px;font-weight:700;display:flex;gap:8px;align-items:center}
 .fsec .hint{font-weight:400;color:var(--mut);font-size:12px}
-@media(max-width:1280px){.spick{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid{grid-template-columns:1fr 1fr}.dgrid .posc{grid-column:1/-1}}
+@media(max-width:1280px){.spick{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.dgrid{grid-template-columns:1fr 1fr}.dgrid .posc{grid-column:1/-1}}
 @media(max-width:700px){.spick{grid-template-columns:1fr}.dgrid{grid-template-columns:1fr;gap:14px}.big{font-size:30px}}
 /* Kennzahlen unten */
 .kg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:20px;margin-top:20px}
@@ -315,7 +315,9 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
         <div class="btns" style="margin-top:0"><button class="b red" id="bResA">Depot zurücksetzen</button></div>
         <h3 class="sub">So arbeitet das Team</h3>
         <span class="formula">Scout: beobachtet Watchlist und Börsenzeiten</span>
-        <span class="formula">Analyst: VWAP, EMA, RSI, ATR, Opening Range, Volumen</span>
+        <span class="formula">Analyst: VWAP, EMA, RSI, ATR, Opening Range, relatives Volumen</span>
+        <span class="formula">Profi-Filter: Markt zuerst (SPY > VWAP), relative Stärke, Stocks in Play, keine Mittagsflaute</span>
+        <span class="formula">Teilverkauf bei +1R → Stop auf Einstand</span>
         <span class="formula">Risiko: Stück = Konto × Risiko % ÷ (Einstieg − Stop)</span>
         <span class="formula">Händler: Ausführung ± Slippage, keine Gebühren</span>
         <span class="formula">Wächter: Stop, Ziel, Trailing (ATR), alles verkauft vor Börsenschluss</span>
@@ -364,7 +366,7 @@ const I={
  arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>')};
 const TABS=[['dash','Dashboard'],['cfg','Strategie'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
 const GL={start:'Startkapital ($, gilt ab Zurücksetzen)',maxOpen:'Max. gleichzeitig offene Positionen',riskPct:'Risiko pro Trade (% vom Konto)',maxPosPct:'Max. Größe je Position (% vom Konto)',dayLoss:'Tagesverlust-Limit ($, 0 = aus)',streakN:'Verlustserien-Bremse: nach X Verlusten (0 = aus)',streakPause:'… so viele Minuten Pause',slip:'Slippage je Seite (%)',demoSpeed:'Demo-Tempo (1 = 1 Börsenminute pro Sekunde)',keyId:'Alpaca API Key ID',secret:'Alpaca Secret Key',watch:'Watchlist (Symbole, mit Komma getrennt, max. 30)'};
-const SL={orbMin:'Opening Range: erste X Minuten',volMult:'Mindest-Volumen beim Ausbruch (× Durchschnitt)',emaFast:'Schneller EMA (5-Min.-Kerzen)',emaSlow:'Langsamer EMA (5-Min.-Kerzen)',emaTrend:'Trend-EMA (5-Min.-Kerzen)',rsiLen:'RSI-Länge',rsiBuy:'Kaufen, wenn RSI unter',rsiExit:'Verkaufen, wenn RSI über',vwapSd:'Abstand unter VWAP (Standardabweichungen)',atrMult:'Stop-Abstand (× ATR)',rr:'Kursziel (× Risiko, 0 = kein Ziel)',trailAtr:'Trailing Stop (× ATR, 0 = aus)',startMin:'Erste X Min. nach Börsenstart nicht kaufen',endMin:'Letzte X Min. vor Schluss nicht kaufen',maxTradesSym:'Max. Trades pro Aktie und Tag',minPrice:'Mindestkurs ($)'};
+const SL={orbMaxMin:'Ausbruch nur in den ersten X Min.',belowBars:'Vorher so viele Min. unter VWAP',rvolMin:'Stocks in Play: min. relatives Volumen (×, 0 = egal)',mktFilter:'Markt zuerst: nur kaufen, wenn SPY über VWAP (1 = an)',rsMin:'Relative Stärke: min. % besser als SPY (0 = egal)',noLunch:'Keine Käufe 17:30–20:00 dt. Zeit / Mittagsflaute (1 = an)',scaleR:'Teilverkauf bei +X R, dann Stop auf Einstand (0 = aus)',scalePct:'Anteil beim Teilverkauf (%)',orbMin:'Opening Range: erste X Minuten',volMult:'Mindest-Volumen beim Ausbruch (× Durchschnitt)',emaFast:'Schneller EMA (5-Min.-Kerzen)',emaSlow:'Langsamer EMA (5-Min.-Kerzen)',emaTrend:'Trend-EMA (5-Min.-Kerzen)',rsiLen:'RSI-Länge',rsiBuy:'Kaufen, wenn RSI unter',rsiExit:'Verkaufen, wenn RSI über',vwapSd:'Abstand unter VWAP (Standardabweichungen)',atrMult:'Stop-Abstand (× ATR)',rr:'Kursziel (× Risiko, 0 = kein Ziel)',trailAtr:'Trailing Stop (× ATR, 0 = aus)',startMin:'Erste X Min. nach Börsenstart nicht kaufen',endMin:'Letzte X Min. vor Schluss nicht kaufen',maxTradesSym:'Max. Trades pro Aktie und Tag',minPrice:'Mindestkurs ($)'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -429,7 +431,7 @@ const usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('de-DE',{minimumFract
 const usdS=v=>(v>=0?'+':'−')+'$'+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pc=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+' %';
 const tv=sm=>`<a href="https://www.tradingview.com/symbols/${encodeURIComponent(sm)}/" target="_blank" rel="noopener">${esc(sm)}</a>`;
-const FSEC_NAMES={orbMin:'Zeitfenster & Signal',volMult:'Zeitfenster & Signal',emaFast:'Signal',emaSlow:'Signal',emaTrend:'Signal',rsiLen:'Signal',rsiBuy:'Signal',vwapSd:'Signal',rsiExit:'Verkauf',atrMult:'Verkauf',rr:'Verkauf',trailAtr:'Verkauf',startMin:'Zeitfenster & Signal',endMin:'Zeitfenster & Signal',maxTradesSym:'Grenzen',minPrice:'Grenzen'};
+const FSEC_NAMES={orbMaxMin:'Zeitfenster & Signal',belowBars:'Signal',rvolMin:'Profi-Filter',mktFilter:'Profi-Filter',rsMin:'Profi-Filter',noLunch:'Profi-Filter',scaleR:'Verkauf',scalePct:'Verkauf',orbMin:'Zeitfenster & Signal',volMult:'Zeitfenster & Signal',emaFast:'Signal',emaSlow:'Signal',emaTrend:'Signal',rsiLen:'Signal',rsiBuy:'Signal',vwapSd:'Signal',rsiExit:'Verkauf',atrMult:'Verkauf',rr:'Verkauf',trailAtr:'Verkauf',startMin:'Zeitfenster & Signal',endMin:'Zeitfenster & Signal',maxTradesSym:'Grenzen',minPrice:'Grenzen'};
 const GSEC={gRisk:['start','maxOpen','riskPct','maxPosPct','dayLoss','streakN','streakPause'],gCost:['slip','demoSpeed'],gData:['keyId','secret','watch']};
 let formS='',formG=false;
 function render(){
@@ -474,7 +476,7 @@ function render(){
     ${on?'':`<button class="b sec mini pick">Diese Strategie wählen</button>`}</div>`}).join('');
   // Trades & Watchlist
   $('cOpen').textContent=W.open.length;
-  $('open').innerHTML=W.open.length?W.open.map(p=>`<div class="row"><div class="n">${tv(p.sym)}<small>${esc(p.name)} · ${p.qty} × ${usd(p.entry)} · jetzt ${usd(p.last)} · Wert ${usd(p.val)}<br><span class="badge wt">Stop ${usd(p.stop)}</span>${p.target?` <span class="badge up">Ziel ${usd(p.target)}</span>`:p.toVwap?' <span class="badge up">Ziel VWAP</span>':''}</small></div>
+  $('open').innerHTML=W.open.length?W.open.map(p=>`<div class="row"><div class="n">${tv(p.sym)}<small>${esc(p.name)} · ${p.qty} × ${usd(p.entry)} · jetzt ${usd(p.last)} · Wert ${usd(p.val)}<br><span class="badge ${p.stop>=p.entry?'up':'wt'}">Stop ${usd(p.stop)}</span>${p.scaled?' <span class="badge up">Teil verkauft · risikofrei</span>':''}${p.target?` <span class="badge up">Ziel ${usd(p.target)}</span>`:p.toVwap?' <span class="badge up">Ziel VWAP</span>':''}</small></div>
     <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(p.pnl)}">${usdS(p.pnl)}</span><button class="b sec mini" data-sell="${esc(p.sym)}">Verkaufen</button></div></div>`).join(''):'<div class="empty">Keine offenen Positionen</div>';
   $('cSeen').textContent=D.feed.length;
   $('feed').innerHTML=D.feed.length?D.feed.map(t=>t.last?`<div class="row"><div class="n">${tv(t.sym)}<small>${esc(t.name)} · ${usd(t.last)} · VWAP ${usd(t.vwap)}${t.rsi!=null?` · RSI ${t.rsi.toFixed(0)}`:''}${t.trend!=null?` · ${t.trend?'Aufwärtstrend':'Abwärtstrend'}`:''}</small></div><span class="badge ${t.mine?'up':cls(t.ch)}">${t.mine?'im Depot':pc(t.ch)}</span></div>`:`<div class="row"><div class="n"><b>${esc(t.sym)}</b><small>${esc(t.name)} · wartet auf Kurse</small></div><span class="badge nt">–</span></div>`).join(''):'<div class="empty">Watchlist leer.</div>';

@@ -4,22 +4,28 @@ function createEngine(opt) {
 const log = opt.log || (() => {});
 
 /* ---------- Einstellungen & Strategien ---------- */
-const G0 = { start: 10000, maxOpen: 4, riskPct: 1, maxPosPct: 25, dayLoss: 300, streakN: 4, streakPause: 30, slip: 0.02, demoSpeed: 1,
+const G0 = { start: 10000, maxOpen: 4, riskPct: 1, maxPosPct: 25, dayLoss: 200, streakN: 3, streakPause: 60, slip: 0.02, demoSpeed: 1,
   watch: 'SPY,QQQ,AAPL,MSFT,NVDA,AMZN,META,TSLA,AMD,GOOGL', keyId: '', secret: '' };
-const B = { orbMin: 15, volMult: 1.5, emaFast: 9, emaSlow: 21, emaTrend: 50, rsiLen: 14, rsiBuy: 30, rsiExit: 55, vwapSd: 2, atrMult: 1.5, rr: 2, trailAtr: 0, startMin: 5, endMin: 30, maxTradesSym: 2, minPrice: 5 };
+// Profi-Regeln (Recherche): Stocks in Play (rel. Volumen), Markt zuerst (SPY über VWAP), relative Stärke ggü. SPY,
+// keine Mittagspause-Trades, Teilverkauf bei +1R mit Stop auf Einstand, Tageslimit ~2R, Pause nach 3 Verlusten
+const B = { orbMin: 5, orbMaxMin: 60, volMult: 1.5, belowBars: 5, emaFast: 9, emaSlow: 21, emaTrend: 50, rsiLen: 14, rsiBuy: 30, rsiExit: 55, vwapSd: 2,
+  rvolMin: 0, mktFilter: 1, rsMin: 0, noLunch: 1, atrMult: 1.5, rr: 2, trailAtr: 0, scaleR: 1, scalePct: 50, startMin: 5, endMin: 30, maxTradesSym: 2, minPrice: 5 };
 const PRE = [
-  { id: 'orb', name: 'Opening-Range-Breakout', risk: 'Mittel', keys: ['orbMin', 'volMult', 'rr', 'trailAtr', 'endMin', 'maxTradesSym', 'minPrice'],
-    desc: 'Misst die Spanne der ersten 15 Min. nach Börsenstart. Bricht der Kurs mit hohem Volumen nach oben aus, wird gekauft. Stop unter der Spanne, Ziel 2× das Risiko.',
-    cfg: { ...B, trailAtr: 0, rr: 2 } },
-  { id: 'trend', name: 'Trendfolge', risk: 'Mittel', keys: ['emaFast', 'emaSlow', 'atrMult', 'trailAtr', 'rr', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
-    desc: 'Kauft, wenn der schnelle Durchschnitt (EMA 9) den langsamen (EMA 21) auf 5-Min.-Kerzen nach oben kreuzt und der Kurs über dem VWAP liegt. Gewinne laufen mit einem Trailing Stop.',
-    cfg: { ...B, atrMult: 1.5, trailAtr: 2, rr: 0, startMin: 15 } },
-  { id: 'vwap', name: 'VWAP-Reversion', risk: 'Niedrig', keys: ['vwapSd', 'rsiLen', 'rsiBuy', 'atrMult', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
+  { id: 'orb', name: 'Opening-Range-Breakout', risk: 'Mittel', keys: ['orbMin', 'orbMaxMin', 'rvolMin', 'mktFilter', 'rsMin', 'rr', 'scaleR', 'scalePct', 'trailAtr', 'maxTradesSym', 'minPrice'],
+    desc: 'Nach der Studie von Zarattini/Barbon/Aziz: 5-Min.-Opening-Range, nur „Stocks in Play“ (hohes relatives Volumen) mit grüner erster Kerze. Kauf beim Ausbruch, Stop unter der Spanne, Halten bis Stop oder Börsenschluss.',
+    cfg: { ...B, orbMin: 5, rvolMin: 2, volMult: 1, mktFilter: 1, rr: 0, scaleR: 0, trailAtr: 0, noLunch: 0 } },
+  { id: 'trend', name: 'Trendfolge', risk: 'Mittel', keys: ['emaFast', 'emaSlow', 'mktFilter', 'rsMin', 'noLunch', 'atrMult', 'scaleR', 'scalePct', 'trailAtr', 'rr', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
+    desc: 'EMA 9 kreuzt EMA 21 (5-Min.) nach oben, Kurs über VWAP, Markt (SPY) stark und Aktie stärker als SPY. Hälfte bei +1R verkaufen, Rest mit Trailing Stop laufen lassen.',
+    cfg: { ...B, atrMult: 1.5, trailAtr: 2, rr: 0, startMin: 15, rsMin: 0.3 } },
+  { id: 'reclaim', name: 'VWAP-Reclaim', risk: 'Mittel', keys: ['belowBars', 'volMult', 'mktFilter', 'rsMin', 'noLunch', 'scaleR', 'scalePct', 'trailAtr', 'rr', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
+    desc: 'Aktie lag eine Weile unter dem VWAP und erobert ihn mit hohem Volumen zurück – ein Zeichen, dass große Käufer einsteigen. Stop knapp unter dem VWAP, Teilverkauf bei +1R.',
+    cfg: { ...B, belowBars: 5, volMult: 1.5, trailAtr: 1.5, rr: 0, startMin: 15, rsMin: 0.2 } },
+  { id: 'vwap', name: 'VWAP-Reversion', risk: 'Niedrig', keys: ['vwapSd', 'rsiLen', 'rsiBuy', 'atrMult', 'noLunch', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
     desc: 'Kauft übertriebene Rücksetzer: Kurs weit unter dem VWAP (2 Standardabweichungen) und RSI überverkauft. Verkauf, sobald der Kurs zum VWAP zurückkehrt. Viele kleine Gewinne.',
-    cfg: { ...B, vwapSd: 2, rsiBuy: 30, atrMult: 2, startMin: 20 } },
-  { id: 'pull', name: 'RSI-Pullback', risk: 'Mittel', keys: ['emaTrend', 'rsiLen', 'rsiBuy', 'rsiExit', 'atrMult', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
-    desc: 'Kauft Rücksetzer im Aufwärtstrend: Kurs über dem EMA 50 (5-Min.), RSI fällt unter 35. Verkauf, wenn der RSI wieder über 60 steigt.',
-    cfg: { ...B, rsiBuy: 35, rsiExit: 60, atrMult: 1.5, startMin: 30 } },
+    cfg: { ...B, vwapSd: 2, rsiBuy: 30, atrMult: 2, startMin: 20, mktFilter: 0, noLunch: 0, scaleR: 0 } },
+  { id: 'pull', name: 'RSI-Pullback', risk: 'Mittel', keys: ['emaTrend', 'rsiLen', 'rsiBuy', 'rsiExit', 'mktFilter', 'rsMin', 'noLunch', 'atrMult', 'scaleR', 'scalePct', 'startMin', 'endMin', 'maxTradesSym', 'minPrice'],
+    desc: 'Kauft Rücksetzer im Aufwärtstrend: Kurs über dem EMA 50 (5-Min.), RSI fällt unter 35, Markt stark. Verkauf, wenn der RSI wieder über 60 steigt, Teilverkauf bei +1R.',
+    cfg: { ...B, rsiBuy: 35, rsiExit: 60, atrMult: 1.5, startMin: 30, rsMin: 0.2 } },
 ];
 const VER = 1;
 const NAMES = { SPY: 'S&P 500 ETF', QQQ: 'Nasdaq-100 ETF', AAPL: 'Apple', MSFT: 'Microsoft', NVDA: 'Nvidia', AMZN: 'Amazon', META: 'Meta', TSLA: 'Tesla', AMD: 'AMD', GOOGL: 'Alphabet', NFLX: 'Netflix', IWM: 'Russell 2000 ETF', DIA: 'Dow Jones ETF' };
@@ -67,12 +73,12 @@ function useAcc(a, keep) { if (!keep) resetTeam(); curAcc = a; S = ACC[a]; for (
 const SY = {}; // Symbol -> Intraday-Daten
 let clock = { open: false, min: -1, day: '', label: 'Börse geschlossen' };
 const watchList = () => String(g.watch).toUpperCase().split(/[\s,;]+/).filter(x => /^[A-Z.]{1,6}$/.test(x)).slice(0, 30);
-function sym(sm) { return SY[sm] || (SY[sm] = { sm, b1: [], b5: [], cur5: null, pv: 0, vv: 0, sq: 0, vwap: 0, sd: 0, orH: 0, orL: Infinity, last: 0, prev: 0, open: 0, day: '' }); }
+function sym(sm) { return SY[sm] || (SY[sm] = { sm, b1: [], b5: [], cur5: null, pv: 0, vv: 0, sq: 0, vwap: 0, sd: 0, orH: 0, orL: Infinity, last: 0, prev: 0, open: 0, day: '', fv: [], fvHist: [] }); }
 function ema(a, n) { if (a.length < n) return null; const k = 2 / (n + 1); let e = a.slice(0, n).reduce((x, y) => x + y, 0) / n; for (let i = n; i < a.length; i++) e = a[i] * k + e * (1 - k); return e; }
 function emaPrev(a, n) { return a.length > n ? ema(a.slice(0, -1), n) : null; }
 function rsi(a, n) { if (a.length <= n) return null; let gn = 0, ls = 0; for (let i = 1; i <= n; i++) { const d = a[i] - a[i - 1]; if (d > 0) gn += d; else ls -= d; } gn /= n; ls /= n; for (let i = n + 1; i < a.length; i++) { const d = a[i] - a[i - 1]; gn = (gn * (n - 1) + Math.max(d, 0)) / n; ls = (ls * (n - 1) + Math.max(-d, 0)) / n; } return ls === 0 ? 100 : 100 - 100 / (1 + gn / ls); }
 function atr(bars, n = 14) { if (bars.length < 2) return null; const tr = []; for (let i = 1; i < bars.length; i++) { const b = bars[i], p = bars[i - 1].c; tr.push(Math.max(b.h - b.l, Math.abs(b.h - p), Math.abs(b.l - p))); } const k = tr.slice(-n); return k.reduce((x, y) => x + y, 0) / k.length; }
-function newDay(s, day) { if (s.day === day) return; s.prev = s.b1.length ? s.b1[s.b1.length - 1].c : s.prev; s.day = day; s.b1 = []; s.cur5 = null; s.pv = s.vv = s.sq = 0; s.vwap = 0; s.sd = 0; s.orH = 0; s.orL = Infinity; s.open = 0; s.orDone = false; }
+function newDay(s, day) { if (s.day === day) return; if (s.fv && s.fv.length >= 5) { s.fvHist.push(s.fv); if (s.fvHist.length > 14) s.fvHist.shift(); } s.fv = []; s.orO = 0; s.orC = 0; s.prev = s.b1.length ? s.b1[s.b1.length - 1].c : s.prev; s.day = day; s.b1 = []; s.cur5 = null; s.pv = s.vv = s.sq = 0; s.vwap = 0; s.sd = 0; s.orH = 0; s.orL = Infinity; s.open = 0; s.orDone = false; }
 // Neue fertige 1-Min.-Kerze; min = Minuten seit 9:30 New York
 let lastDay = '';
 function onBar(sm, b, min, day) {
@@ -84,7 +90,8 @@ function onBar(sm, b, min, day) {
   s.vwap = s.vv ? s.pv / s.vv : b.c; s.sd = s.vv ? Math.sqrt(Math.max(0, s.sq / s.vv - s.vwap * s.vwap)) : 0; s.last = b.c;
   // Opening Range (Standard 15 Min.)
   const orb = Math.max(...S.map(a => a.cfg.orbMin || 15));
-  if (min < orb) { s.orH = Math.max(s.orH, b.h); s.orL = Math.min(s.orL, b.l); }
+  if (min < orb) { s.orH = Math.max(s.orH, b.h); s.orL = Math.min(s.orL, b.l); if (!s.orO) s.orO = b.o; s.orC = b.c; }
+  if (min < 30) s.fv[min] = b.v;
   // 5-Min.-Kerzen
   const bk = Math.floor(min / 5);
   if (!s.cur5 || s.cur5.bk !== bk) { if (s.cur5) { s.b5.push(s.cur5); if (s.b5.length > 400) s.b5.shift(); } s.cur5 = { bk, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v }; }
@@ -95,6 +102,9 @@ function onBar(sm, b, min, day) {
 function onTrade(sm, p) { const s = SY[sm]; if (!s || !p) return; s.last = p; for (const a of S) if (a.pos[sm]) manage(a, sm, clock.min, false); }
 
 /* ---------- Strategien ---------- */
+// Relatives Volumen: Volumen der ersten n Minuten heute ÷ Durchschnitt der Vortage (Stocks in Play)
+function rvol(s, n) { const k = Math.min(n, s.fv.length); if (k < 1 || s.fvHist.length < 3) return null; const sum = a => a.slice(0, k).reduce((x, y) => x + (y || 0), 0), avg = s.fvHist.reduce((x, h) => x + sum(h), 0) / s.fvHist.length; return avg > 0 ? sum(s.fv) / avg : null; }
+const chgOf = s => s && s.last ? (s.last / (s.open || s.prev || s.last) - 1) * 100 : 0;
 const eqOf = a => a.cash + Object.entries(a.pos).reduce((x, [sm, p]) => x + p.qty * ((SY[sm] && SY[sm].last) || p.last || p.entry), 0);
 const dayKey = () => clock.day || new Date().toDateString();
 const dayPnl = a => a.hist.reduce((x, h) => h.day === dayKey() ? x + h.pnl : x, 0);
@@ -105,12 +115,21 @@ function evalEntry(a, sm, min) {
   if (a.cfg === undefined) return;
   const strat = a.shadow ? a.id : a.strat;
   const closes5 = s.b5.map(x => x.c), closes1 = s.b1.map(x => x.c);
+  if (c.noLunch && min >= 120 && min < 270) return; // 11:30–14:00 New York: Mittagsflaute
   if (strat === 'orb') {
-    if (min < c.orbMin || !isFinite(s.orL) || s.orH <= 0) return;
+    if (min < c.orbMin || min > c.orbMaxMin || !isFinite(s.orL) || s.orH <= 0 || !(s.orC > s.orO)) return;
     if (b.c > s.orH && s.b1[s.b1.length - 2] && s.b1[s.b1.length - 2].c <= s.orH) {
       const av = s.b1.slice(-21, -1).reduce((x, y) => x + y.v, 0) / Math.max(1, Math.min(20, s.b1.length - 1));
       if (b.v < c.volMult * av) why = `Ausbruch über ${usd(s.orH)}, aber Volumen nur ${(b.v / Math.max(1, av)).toFixed(1)}× (min ${c.volMult}×)`;
       else { const stop = s.orL, risk = b.c - stop; sig = { stop, target: c.rr > 0 ? b.c + c.rr * risk : 0, txt: `Ausbruch über die Opening Range ${usd(s.orL)}–${usd(s.orH)} mit ${(b.v / Math.max(1, av)).toFixed(1)}× Volumen` }; }
+    }
+  } else if (strat === 'reclaim') {
+    if (min < c.startMin || s.b1.length < c.belowBars + 2) return;
+    const pr = s.b1.slice(-1 - c.belowBars, -1);
+    if (pr.every(x => x.c < s.vwap) && b.c > s.vwap) {
+      const av = s.b1.slice(-21, -1).reduce((x, y) => x + y.v, 0) / Math.max(1, Math.min(20, s.b1.length - 1));
+      if (b.v < c.volMult * av) why = `VWAP zurückerobert, aber Volumen nur ${(b.v / Math.max(1, av)).toFixed(1)}× (min ${c.volMult}×)`;
+      else { const stop = Math.min(b.l, s.vwap * 0.9985); sig = { stop, target: c.rr > 0 ? b.c + c.rr * (b.c - stop) : 0, atr: atr(s.b1) || b.c * 0.002, txt: `VWAP ${usd(s.vwap)} nach ${c.belowBars} Min. darunter mit ${(b.v / Math.max(1, av)).toFixed(1)}× Volumen zurückerobert` }; }
     }
   } else if (strat === 'trend') {
     if (min < c.startMin || !s.new5 || closes5.length < c.emaSlow + 2) return;
@@ -133,6 +152,14 @@ function evalEntry(a, sm, min) {
       else { const at = atr(s.b5) || b.c * 0.003, stop = b.c - c.atrMult * at; sig = { stop, target: 0, rsiExit: true, atr: at, txt: `Rücksetzer im Aufwärtstrend: RSI ${r.toFixed(0)}, Kurs über EMA ${c.emaTrend}` }; }
     }
   }
+  // Profi-Filter nur prüfen, wenn ein Signal da ist
+  if (sig && !why) {
+    const spy = SY.SPY;
+    if (c.mktFilter && sm !== 'SPY' && spy && spy.vwap && spy.last < spy.vwap) why = `Markt schwach – SPY unter seinem VWAP (Regel: Markt zuerst)`;
+    else if (c.rsMin > 0 && sm !== 'SPY' && spy && spy.last && chgOf(s) - chgOf(spy) < c.rsMin) why = `relative Stärke nur ${(chgOf(s) - chgOf(spy)).toFixed(2)} % ggü. SPY (min ${c.rsMin} %)`;
+    else if (c.rvolMin > 0) { const rv = rvol(s, c.orbMin); if (rv != null && rv < c.rvolMin) why = `kein „Stock in Play“ – relatives Volumen ${rv.toFixed(1)}× (min ${c.rvolMin}×)`; else if (rv != null) sig.txt += `, rel. Volumen ${rv.toFixed(1)}×`; }
+    if (why) sig = null;
+  }
   if (why) { const rk = a.id + sm; if (!(s.rejT = s.rejT || {})[rk] || min - s.rejT[rk] >= 15 || min < s.rejT[rk]) { s.rejT[rk] = min; (a.shadow || AG.rejected++); say('analyst', `${sm} abgelehnt: ${why}`, { sh: a.shadow, s: a.name, m: sm }); } return; }
   if (!sig) return;
   (a.shadow || AG.signals++);
@@ -152,7 +179,7 @@ function evalEntry(a, sm, min) {
   const riskUsd = qty * perSh;
   say('risk', `Freigabe ${sm}: ${qty} Stück (${usd(qty * entry)}), Risiko ${usd(riskUsd)} = ${(riskUsd / eq * 100).toFixed(2)} % vom Konto`, { sh: a.shadow, s: a.name, m: sm });
   a.cash -= qty * entry; a.tc[sm] = (a.tc[sm] || 0) + 1;
-  a.pos[sm] = { qty, entry, stop: sig.stop, stop0: sig.stop, target: sig.target, toVwap: !!sig.toVwap, rsiExit: !!sig.rsiExit, atr: sig.atr || atr(s.b1) || entry * 0.003, high: b.c, last: b.c, t: Date.now(), min, day: dayKey() };
+  a.pos[sm] = { qty, qty0: qty, got: 0, entry, stop: sig.stop, stop0: sig.stop, target: sig.target, toVwap: !!sig.toVwap, rsiExit: !!sig.rsiExit, atr: sig.atr || atr(s.b1) || entry * 0.003, high: b.c, last: b.c, t: Date.now(), min, day: dayKey() };
   say('trader', `Kauf ${qty}× ${sm} zu ${usd(entry)} (Stop ${usd(sig.stop)}${sig.target ? `, Ziel ${usd(sig.target)}` : sig.toVwap ? ', Ziel VWAP' : ''})`, { sh: a.shadow, s: a.name, m: sm });
   save();
 }
@@ -160,8 +187,14 @@ function manage(a, sm, min, barClose) {
   const p = a.pos[sm], s = SY[sm]; if (!p || !s) return; const c = a.cfg, px = s.last; p.last = px;
   if (px > p.high) p.high = px;
   if (c.trailAtr > 0) { const ns = p.high - c.trailAtr * p.atr; if (ns > p.stop + p.atr * 0.5) { p.stop = ns; (a.shadow || AG.moves++); say('guard', `Trailing Stop ${sm} nachgezogen auf ${usd(ns)}`, { sh: a.shadow, s: a.name, m: sm }); } }
+  if (c.scaleR > 0 && !p.scaled && p.stop0 < p.entry && px >= p.entry + c.scaleR * (p.entry - p.stop0)) {
+    const q = Math.floor(p.qty * c.scalePct / 100);
+    if (q >= 1 && q < p.qty) { const fx = px * (1 - g.slip / 100); a.cash += fx * q; p.got = (p.got || 0) + fx * q; p.qty -= q; p.scaled = true; p.stop = Math.max(p.stop, p.entry); (a.shadow || AG.orders++);
+      say('guard', `${sm} bei +${c.scaleR}R: ${q} Stück verkauft (${usdS((fx - p.entry) * q)}), Stop auf Einstand ${usd(p.entry)} – der Rest läuft risikofrei`, { sh: a.shadow, s: a.name, m: sm }); save(); }
+    else p.scaled = true;
+  }
   let why = '';
-  if (px <= p.stop) why = p.stop > p.entry ? 'Trailing Stop (Gewinn)' : p.stop > p.stop0 ? 'Trailing Stop' : 'Stop Loss';
+  if (px <= p.stop) why = p.stop > p.entry ? 'Trailing Stop (Gewinn)' : p.scaled && p.stop >= p.entry ? 'Einstand-Stop' : p.stop > p.stop0 ? 'Trailing Stop' : 'Stop Loss';
   else if (p.target && px >= p.target) why = 'Kursziel erreicht';
   else if (p.toVwap && px >= s.vwap) why = 'Zurück am VWAP';
   else if (barClose && p.rsiExit && s.new5) { const r = rsi(s.b5.map(x => x.c), c.rsiLen); if (r != null && r > c.rsiExit) why = `RSI ${r.toFixed(0)} über ${c.rsiExit}`; }
@@ -171,15 +204,15 @@ function manage(a, sm, min, barClose) {
 }
 function close(a, sm, why) {
   const p = a.pos[sm]; if (!p) return; const s = SY[sm], px = ((s && s.last) || p.last) * (1 - g.slip / 100);
-  const pnl = (px - p.entry) * p.qty; a.cash += px * p.qty; delete a.pos[sm];
-  a.hist.unshift({ sym: sm, qty: p.qty, entry: p.entry, exit: px, pnl, pct: (px / p.entry - 1) * 100, why, hold: p.day === dayKey() && clock.min >= p.min ? clock.min - p.min : Math.round((Date.now() - p.t) / 60000), t: Date.now(), day: p.day || dayKey() });
+  const q0 = p.qty0 || p.qty, tot = (p.got || 0) + px * p.qty, pnl = tot - q0 * p.entry; a.cash += px * p.qty; delete a.pos[sm];
+  a.hist.unshift({ sym: sm, qty: q0, entry: p.entry, exit: tot / q0, pnl, pct: (tot / q0 / p.entry - 1) * 100, why: (p.scaled && p.got ? 'Teilverkauf + ' : '') + why, hold: p.day === dayKey() && clock.min >= p.min ? clock.min - p.min : Math.round((Date.now() - p.t) / 60000), t: Date.now(), day: p.day || dayKey() });
   a.hist = a.hist.slice(0, 600);
   const eq = eqOf(a); a.peakEq = Math.max(a.peakEq, eq); a.maxDD = Math.max(a.maxDD, a.peakEq - eq);
   a.streak = pnl < 0 ? (a.streak || 0) + 1 : 0;
   if (/Stop/.test(why)) (a.shadow || AG.stops++);
   (a.shadow || AG.orders++);
   if (/Stop Loss/.test(why)) say('guard', `${sm} hat den Stop bei ${usd(p.stop)} erreicht – raus`, { sh: a.shadow, s: a.name, m: sm });
-  say('trader', `Verkauf ${p.qty}× ${sm} zu ${usd(px)}: ${usdS(pnl)} (${pctS((px / p.entry - 1) * 100)}) · ${why}`, { sh: a.shadow, s: a.name, m: sm, pnl });
+  say('trader', `Verkauf ${p.qty}× ${sm} zu ${usd(px)}: gesamt ${usdS(pnl)} (${pctS((tot / q0 / p.entry - 1) * 100)}) · ${why}`, { sh: a.shadow, s: a.name, m: sm, pnl });
   if (g.streakN > 0 && a.streak >= g.streakN) { a.pauseUntil = Date.now() + g.streakPause * 60000; a.streak = 0; say('risk', `${g.streakN} Verluste in Folge – ${g.streakPause} Min. Pause.`, { sh: a.shadow, s: a.name }); }
   save();
 }
@@ -226,7 +259,12 @@ async function warmup() {
     const start = new Date(Date.now() - 6 * 864e5).toISOString();
     const r = await fetch(`https://data.alpaca.markets/v2/stocks/bars?symbols=${syms}&timeframe=5Min&start=${start}&feed=iex&limit=10000`, { headers: H });
     const j = await r.json(); let k = 0;
-    for (const sm in (j.bars || {})) { const s = sym(sm); s.b5 = j.bars[sm].slice(-300).map(b => ({ o: b.o, h: b.h, l: b.l, c: b.c, v: b.v })); s.last = s.b5.length ? s.b5[s.b5.length - 1].c : s.last; k++; }
+    const nyKey = t => { const o = {}; for (const p of new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(t))) o[p.type] = p.value; return { day: `${o.year}-${o.month}-${o.day}`, min: (+o.hour % 24) * 60 + +o.minute - 570 }; };
+    for (const sm in (j.bars || {})) {
+      const s = sym(sm), bars = j.bars[sm]; s.b5 = bars.slice(-300).map(b => ({ o: b.o, h: b.h, l: b.l, c: b.c, v: b.v })); s.last = s.b5.length ? s.b5[s.b5.length - 1].c : s.last; k++;
+      const days = {}; for (const b of bars) { const t = nyKey(Date.parse(b.t)); if (t.day === n.day || t.min < 0 || t.min >= 30) continue; const fv = days[t.day] || (days[t.day] = []); for (let i = 0; i < 5; i++) fv[t.min + i] = b.v / 5; }
+      s.fvHist = Object.values(days).filter(f => f.length >= 25).slice(-14);
+    }
     if (k) say('scout', `Historische Kerzen für ${k} Werte geladen – Indikatoren sind sofort bereit.`);
   } catch (e) { say('scout', 'Historische Kerzen konnten nicht geladen werden – die Indikatoren füllen sich mit den Live-Kerzen (ca. 1–2 Std.).'); }
 }
@@ -239,8 +277,12 @@ function demoDay() {
   for (const sm of watchList()) {
     const d = demo.s[sm] || (demo.s[sm] = { p: DEMO0[sm] || 50 + Math.random() * 300, vol: ['SPY', 'QQQ', 'DIA', 'IWM'].includes(sm) ? 0.0006 : 0.0011 + Math.random() * 0.0008, v0: 2e4 + Math.random() * 8e4 });
     d.p *= Math.exp(rnd() * 0.008); // Eröffnungs-Gap
+    d.vmul = 1;
+    if (d.inPlay) { d.vol /= 1.5; d.inPlay = 0; }
     const tr = Math.random(); d.drift = tr < 0.35 ? rnd() * 0.00004 + (Math.random() < 0.55 ? 0.00008 : -0.00008) : 0; d.mr = tr >= 0.35 ? 0.04 : 0; d.anchor = d.p; // Trendtag ~±3 %, sonst Seitwärts mit Rückkehr zum Mittel
   }
+  // 1–2 „Stocks in Play“ pro Tag: News-Tag mit viel Volumen, Gap und meist Trend
+  const ws = watchList().filter(x => x !== 'SPY' && x !== 'QQQ'); for (let k = 0; k < 1 + (Math.random() < 0.5 ? 1 : 0) && ws.length; k++) { const sm = ws.splice(Math.random() * ws.length | 0, 1)[0], d = demo.s[sm]; d.vmul = 2.5 + Math.random() * 2; const up = Math.random() < 0.6; d.p *= Math.exp((up ? 1 : -1) * (0.015 + Math.random() * 0.03)); d.drift = (up ? 1 : -1) * (0.00006 + Math.random() * 0.00012); d.mr = 0; d.vol *= 1.5; d.inPlay = 1; }
   clock = { open: true, min: 0, day: demo.dayStr, label: `Demo-Börse · ${demo.dayStr}` };
 }
 function startDemo() {
@@ -254,7 +296,7 @@ function startDemo() {
       const d = demo.s[sm]; if (!d) continue; const o = d.p;
       const r = d.drift + d.vol * Math.sqrt(u) * rnd() + d.mr * (Math.log(d.anchor / d.p)) * 0.05;
       d.p = Math.max(1, d.p * Math.exp(r)); const hi = Math.max(o, d.p) * (1 + Math.abs(rnd()) * d.vol * 0.4), lo = Math.min(o, d.p) * (1 - Math.abs(rnd()) * d.vol * 0.4);
-      const v = Math.round(d.v0 * u * (0.6 + Math.random() * 0.8) * (1 + Math.min(4, Math.abs(r) / d.vol) * 0.4));
+      const v = Math.round(d.v0 * (d.vmul || 1) * u * (0.6 + Math.random() * 0.8) * (1 + Math.min(4, Math.abs(r) / d.vol) * 0.4));
       onBar(sm, { t: Date.now(), o, h: hi, l: lo, c: d.p, v }, min, demo.dayStr);
     }
     if (min === 385) for (const a of S) for (const sm in a.pos) manage(a, sm, min, false);
@@ -311,7 +353,7 @@ function snapshot() {
     app: 'aktien', status, mode: MODE, acct: curAcc, epoch, noData: MODE === 'live' ? noData : '', clock, now, g, G0, B, ev: EV.slice(-100), agents,
     PRE: PRE.map(p => ({ id: p.id, name: p.name, desc: p.desc, risk: p.risk, keys: p.keys, cfg: p.cfg })),
     W: { strat: W.strat, name: W.name, cfg: W.cfg, stats: st, maxDD: W.maxDD, paused: g.dayLoss > 0 && st.today <= -g.dayLoss, pauseUntil: W.pauseUntil && W.pauseUntil > now ? W.pauseUntil : 0, cash: W.cash,
-      open: Object.entries(W.pos).map(([sm, p]) => { const px = (SY[sm] && SY[sm].last) || p.last; return { sym: sm, name: NAMES[sm] || sm, qty: p.qty, entry: p.entry, last: px, stop: p.stop, target: p.target, toVwap: p.toVwap, val: p.qty * px, pnl: (px - p.entry) * p.qty, gain: (px / p.entry - 1) * 100, age: p.day === dayKey() && clock.min >= p.min ? clock.min - p.min : Math.round((now - p.t) / 60000) }; }),
+      open: Object.entries(W.pos).map(([sm, p]) => { const px = (SY[sm] && SY[sm].last) || p.last; return { sym: sm, name: NAMES[sm] || sm, qty: p.qty, entry: p.entry, last: px, stop: p.stop, target: p.target, toVwap: p.toVwap, val: p.qty * px, pnl: (p.got || 0) + p.qty * px - (p.qty0 || p.qty) * p.entry, gain: (px / p.entry - 1) * 100, scaled: !!p.scaled && !!p.got, age: p.day === dayKey() && clock.min >= p.min ? clock.min - p.min : Math.round((now - p.t) / 60000) }; }),
       hist: W.hist.slice(0, 100), curve: (() => { let c = 0; const pts = W.hist.slice().reverse().map(x => c += x.pnl), stp = Math.max(1, Math.ceil(pts.length / 150)); return pts.filter((_, i) => i % stp === 0 || i === pts.length - 1); })() },
     shadows: S.slice(1).map(a => ({ id: a.id, name: a.name, stats: stats(a), maxDD: a.maxDD, open: Object.keys(a.pos).length })),
     feed: watchList().map(sm => { const s = SY[sm]; if (!s || !s.last) return { sym: sm, name: NAMES[sm] || sm, last: 0 }; const cl = s.b5.map(x => x.c), ch = (s.last / (s.prev || s.open || s.last) - 1) * 100;
