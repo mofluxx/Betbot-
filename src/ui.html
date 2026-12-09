@@ -446,7 +446,13 @@ setInterval(pulse,500);
 /* Daten */
 async function api(url,body){if(url==='/api/state')return JSON.parse(JSON.stringify(LOCAL.snapshot()));LOCAL.handle(url,body);return{ok:true}}
 let ep=null;
-async function poll(){D=await api('/api/state');if(ep!==null&&D.epoch!==ep){chat.length=0;Q.length=0;lastId=0;first=true;for(const k in act)delete act[k];renderChat()}ep=D.epoch;ingest();render()}
+// Nur ändern, was sich wirklich geändert hat (kein Flackern)
+const setH=(id,html)=>{const el=$(id);if(el&&el._h!==html){el.innerHTML=html;el._h=html}};
+// Scroll-Anker: das Element, das man gerade anschaut, bleibt an seiner Stelle – auch wenn oben etwas dazukommt (wichtig fürs iPhone)
+function anchor(){const t=document.querySelector('.tab.on');if(!t||scrollY<10)return null;const kids=[...t.children].filter(x=>x.offsetParent);
+  let a=kids.find(x=>x.getBoundingClientRect().top>=0)||kids[kids.length-1];return a?{a,top:a.getBoundingClientRect().top}:null}
+function keep(x){if(!x||!x.a.isConnected)return;const d=x.a.getBoundingClientRect().top-x.top;if(Math.abs(d)>1)scrollBy(0,d)}
+async function poll(){D=await api('/api/state');if(ep!==null&&D.epoch!==ep){chat.length=0;Q.length=0;lastId=0;first=true;for(const k in act)delete act[k];renderChat()}ep=D.epoch;ingest();const an=anchor();render();keep(an)}
 const RISKC={'Niedrig':'up','Mittel':'wt','Hoch':'dn'};
 
 /* Wettschein-Karten */
@@ -470,13 +476,13 @@ function renderCal(){
   for(let d=1;d<=dim;d++){const k=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=days[k];keys.push(k);
     html+=x?`<div class="c ${k===tk?'tod':''} ${calSel===k?'sel':''}" data-k="${k}" style="background:${x.p>=0?`rgba(34,197,94,${.18+.6*Math.min(1,Math.abs(x.p)/mx)})`:`rgba(239,68,68,${.18+.6*Math.min(1,Math.abs(x.p)/mx)})`};border-color:transparent"><i style="color:#fff">${d}</i><b>${fmt(x.p)}</b><small>${x.n} W.</small></div>`
       :`<div class="c ${k===tk?'tod':''} ${calSel===k?'sel':''}" data-k="${k}"><i>${d}</i></div>`}
-  $('cal').innerHTML=html;
+  setH('cal',html);
   const ds=keys.map(k=>days[k]).filter(Boolean),tot=ds.reduce((a,d)=>a+d.p,0),g=ds.filter(d=>d.p>0).length,r=ds.filter(d=>d.p<0).length;
-  $('calS').innerHTML=ds.length?[['Monat',`<b class="${tot>=0?'pos':'neg'}">${eurS(tot)}</b>`],['Grüne Tage',`<b class="pos">${g}</b>`],['Rote Tage',`<b class="neg">${r}</b>`],['Bester',`<b class="pos">${eurS(Math.max(...ds.map(d=>d.p)))}</b>`],['Schlechtester',`<b class="neg">${eurS(Math.min(...ds.map(d=>d.p)))}</b>`]].map(([k,v])=>`<span>${k} ${v}</span>`).join(''):'<span>Noch keine abgerechneten Wetten in diesem Monat</span>';
+  setH('calS',ds.length?[['Monat',`<b class="${tot>=0?'pos':'neg'}">${eurS(tot)}</b>`],['Grüne Tage',`<b class="pos">${g}</b>`],['Rote Tage',`<b class="neg">${r}</b>`],['Bester',`<b class="pos">${eurS(Math.max(...ds.map(d=>d.p)))}</b>`],['Schlechtester',`<b class="neg">${eurS(Math.min(...ds.map(d=>d.p)))}</b>`]].map(([k,v])=>`<span>${k} ${v}</span>`).join(''):'<span>Noch keine abgerechneten Wetten in diesem Monat</span>');
   const d=calSel&&days[calSel];
-  if(!calSel)$('calD').innerHTML='<small class="mut">Tippe auf einen Tag für Details.</small>';
-  else if(!d)$('calD').innerHTML=`<b>${new Date(calSel).toLocaleDateString('de-DE')}</b> · keine Wetten abgerechnet`;
-  else{const tr=D.W.hist.filter(h=>h.day===calSel);$('calD').innerHTML=`<b>${new Date(calSel).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</b> · <span class="badge ${cls(d.p)}">${eurS(d.p)}</span> · ${d.n} ${d.n===1?'Wette':'Wetten'} · ${d.n?Math.round(d.w/d.n*100):0} % Treffer`+tr.map(h=>`<div class="row"><div class="n"><b>${EMO[h.sport]||''} ${esc(h.home)} – ${esc(h.away)}</b><small>${esc(h.label)} @ ${od(h.odds)} · ${esc(h.score||'')}</small></div><span class="badge ${cls(h.pnl)}">${eurS(h.pnl)}</span></div>`).join('')}
+  if(!calSel)setH('calD','<small class="mut">Tippe auf einen Tag für Details.</small>');
+  else if(!d)setH('calD',`<b>${new Date(calSel).toLocaleDateString('de-DE')}</b> · keine Wetten abgerechnet`);
+  else{const tr=D.W.hist.filter(h=>h.day===calSel);setH('calD',`<b>${new Date(calSel).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</b> · <span class="badge ${cls(d.p)}">${eurS(d.p)}</span> · ${d.n} ${d.n===1?'Wette':'Wetten'} · ${d.n?Math.round(d.w/d.n*100):0} % Treffer`+tr.map(h=>`<div class="row"><div class="n"><b>${EMO[h.sport]||''} ${esc(h.home)} – ${esc(h.away)}</b><small>${esc(h.label)} @ ${od(h.odds)} · ${esc(h.score||'')}</small></div><span class="badge ${cls(h.pnl)}">${eurS(h.pnl)}</span></div>`).join(''))}
 }
 
 function render(){
@@ -496,17 +502,17 @@ function render(){
   const P0=D.PRE.find(p=>p.id===W.strat)||{},c=W.cfg;
   $('bState').textContent=run?(W.paused?'Pause (Tageslimit)':'Sucht Value'):'Gestoppt';$('bState').className='run'+(run&&!W.paused?' on':'');
   $('bName').textContent=W.name;$('bRisk').textContent='Risiko: '+(P0.risk||'–');$('bRisk').className='badge '+(RISKC[P0.risk]||'nt');
-  {const sp=+D.g.demoSpeed||60,show=D.acct==='demo';$('bSpd').hidden=!show;if(show){$('bSpdB').innerHTML=[[10,'10×'],[60,'1 Std/s'],[360,'6 Std/s'],[1440,'1 Tag/s']].map(([v,l])=>`<button data-spd="${v}" class="${v===sp?'on':''}">${l}</button>`).join('');$('bSpdT').textContent=`1 Sekunde = ${sp>=1440?sp/1440+' Tag':sp>=60?sp/60+' Std.':sp+' Min.'} Spielzeit`}}
-  $('bChips').innerHTML=[['Vorteil ab',c.minEdge+' %'],['Quoten',od(c.minOdds)+'–'+od(c.maxOdds)],['Kelly',c.kelly+' %'],['Max. Einsatz',c.maxStakePct+' %'],['Offen',W.bets.length+'/'+D.g.maxOpen],['Im Spiel',eur(st.openSt)]].map(([k,v])=>`<span>${k} <b>${esc(v)}</b></span>`).join('');
-  $('qOpen').innerHTML=W.bets.length?W.bets.slice(0,4).map(b=>`<div class="row"><div class="n"><b>${EMO[b.sport]||''} ${esc(b.label)}</b><small>${esc(b.home)} – ${esc(b.away)} · ${cdn(b.start,now)}</small></div><div><b class="gold">${od(b.odds)}</b><small>${eur(b.stake)}</small></div></div>`).join(''):`<div class="empty">${run?'Der Bot wartet auf Value…':'Starte den Bot, um zu wetten.'}</div>`;
+  {const sp=+D.g.demoSpeed||60,show=D.acct==='demo';$('bSpd').hidden=!show;if(show){setH('bSpdB',[[10,'10×'],[60,'1 Std/s'],[360,'6 Std/s'],[1440,'1 Tag/s']].map(([v,l])=>`<button data-spd="${v}" class="${v===sp?'on':''}">${l}</button>`).join(''));$('bSpdT').textContent=`1 Sekunde = ${sp>=1440?sp/1440+' Tag':sp>=60?sp/60+' Std.':sp+' Min.'} Spielzeit`}}
+  setH('bChips',[['Vorteil ab',c.minEdge+' %'],['Quoten',od(c.minOdds)+'–'+od(c.maxOdds)],['Kelly',c.kelly+' %'],['Max. Einsatz',c.maxStakePct+' %'],['Offen',W.bets.length+'/'+D.g.maxOpen],['Im Spiel',eur(st.openSt)]].map(([k,v])=>`<span>${k} <b>${esc(v)}</b></span>`).join(''));
+  setH('qOpen',W.bets.length?W.bets.slice(0,4).map(b=>`<div class="row"><div class="n"><b>${EMO[b.sport]||''} ${esc(b.label)}</b><small>${esc(b.home)} – ${esc(b.away)} · ${cdn(b.start,now)}</small></div><div><b class="gold">${od(b.odds)}</b><small>${eur(b.stake)}</small></div></div>`).join(''):`<div class="empty">${run?'Der Bot wartet auf Value…':'Starte den Bot, um zu wetten.'}</div>`);
   // Value
   const vals=D.value,vmin=vals.filter(v=>v.edge>=c.minEdge/100);
   for(const id of ['nV','nV2']){const el=$(id);if(el){el.hidden=!vmin.length;el.textContent=vmin.length}}
-  $('qVal').innerHTML=vals.length?vals.slice(0,3).map(v=>slip(v,now,'value')).join(''):`<div class="card empty" style="margin:0">${run?'Erster Scan läuft gleich…':'Noch kein Scan – starte den Bot.'}</div>`;
+  setH('qVal',vals.length?vals.slice(0,3).map(v=>slip(v,now,'value')).join(''):`<div class="card empty" style="margin:0">${run?'Erster Scan läuft gleich…':'Noch kein Scan – starte den Bot.'}</div>`);
   const sps=[...new Set(vals.map(v=>v.sport))];
-  $('vf').innerHTML=`<button data-vf="all" class="${vfilt==='all'?'on':''}">Alle (${vals.length})</button>`+sps.map(s=>`<button data-vf="${s}" class="${vfilt===s?'on':''}">${EMO[s]} ${esc(D.SPORTS[s])} (${vals.filter(v=>v.sport===s).length})</button>`).join('');
+  setH('vf',`<button data-vf="all" class="${vfilt==='all'?'on':''}">Alle (${vals.length})</button>`+sps.map(s=>`<button data-vf="${s}" class="${vfilt===s?'on':''}">${EMO[s]} ${esc(D.SPORTS[s])} (${vals.filter(v=>v.sport===s).length})</button>`).join(''));
   const vl=vals.filter(v=>vfilt==='all'||v.sport===vfilt);
-  $('vList').innerHTML=vl.length?vl.map(v=>slip(v,now,'value')).join(''):'<div class="card empty" style="margin:0">Gerade keine Quote über der fairen Quote. Value Bets sind selten – Geduld gehört dazu.</div>';
+  setH('vList',vl.length?vl.map(v=>slip(v,now,'value')).join(''):'<div class="card empty" style="margin:0">Gerade keine Quote über der fairen Quote. Value Bets sind selten – Geduld gehört dazu.</div>');
   // Bot-Team
   const tnow=Date.now();
   for(const a of ORDER){const ag=D.agents[a];if(!ag)continue;
@@ -520,27 +526,27 @@ function render(){
   acti();
   // Wetten
   $('cOpen').textContent=W.bets.length;$('cOpenS').textContent=W.bets.length?`· ${eur(st.openSt)} im Spiel`:'';
-  $('open').innerHTML=W.bets.length?W.bets.map(b=>slip(b,now,'open')).join(''):'<div class="card empty" style="margin:0">Keine offenen Wetten.</div>';
+  setH('open',W.bets.length?W.bets.map(b=>slip(b,now,'open')).join(''):'<div class="card empty" style="margin:0">Keine offenen Wetten.</div>');
   renderCal();
-  $('hist').innerHTML=W.hist.length?W.hist.map(h=>`<div class="row"><div class="n"><b>${EMO[h.sport]||''} ${esc(h.home)} – ${esc(h.away)} ${h.score?`<span class="mut">${esc(h.score)}</span>`:''}</b><small>${esc(h.label)} @ ${od(h.odds)} (fair ${od(h.fairOdds)}) · ${esc(h.book)} · Einsatz ${eur(h.stake)}${h.clv!=null?` · CLV ${pc(h.clv)}`:''} · ${when(h.end)}</small></div><span class="badge ${h.res==='void'?'nt':cls(h.pnl)}">${h.res==='void'?'ungültig':eurS(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine abgerechneten Wetten</div>';
+  setH('hist',W.hist.length?W.hist.map(h=>`<div class="row"><div class="n"><b>${EMO[h.sport]||''} ${esc(h.home)} – ${esc(h.away)} ${h.score?`<span class="mut">${esc(h.score)}</span>`:''}</b><small>${esc(h.label)} @ ${od(h.odds)} (fair ${od(h.fairOdds)}) · ${esc(h.book)} · Einsatz ${eur(h.stake)}${h.clv!=null?` · CLV ${pc(h.clv)}`:''} · ${when(h.end)}</small></div><span class="badge ${h.res==='void'?'nt':cls(h.pnl)}">${h.res==='void'?'ungültig':eurS(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine abgerechneten Wetten</div>');
   // Strategie
   $('accB').textContent=D.acct==='demo'?'Demo-Konto':'Live-Konto';$('accB').className='badge '+(D.acct==='demo'?'wt':'up');
-  $('sPick').innerHTML=D.PRE.map(p=>{const sh=D.shadows.find(x=>x.id===p.id),t=sh?sh.stats:{n:0},on=p.id===W.strat;
+  setH('sPick',D.PRE.map(p=>{const sh=D.shadows.find(x=>x.id===p.id),t=sh?sh.stats:{n:0},on=p.id===W.strat;
     return `<div class="sp${on?' on':''}" data-pick="${p.id}"><div class="meta"><span class="badge ${RISKC[p.risk]||'nt'}">Risiko: ${esc(p.risk)}</span>${on?'<span class="badge up">✓ Aktiv</span>':''}</div>
     <h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
     <div class="meta"><span>Schatten-Test: ${t.n?`<b class="${t.pnl>=0?'pos':'neg'}">${eurS(t.pnl)}</b> · ${t.n} Wetten · ROI ${pc(t.roi)}`:'noch keine Wetten'}</span></div>
-    ${on?'':`<button class="b sec mini">Dieses Profil wählen</button>`}</div>`}).join('');
+    ${on?'':`<button class="b sec mini">Dieses Profil wählen</button>`}</div>`}).join(''));
   const cv=W.curve||[];
   const curve=cv.length>1?`<svg class="spark" viewBox="0 0 600 130" preserveAspectRatio="none">${spark([0,...cv],(cv[cv.length-1]>=0?'#22c55e':'#ef4444'),600,130)}</svg><div class="mut sm">Gewinn-Kurve über ${cv.length} Wetten</div>`:'<div class="empty">Die Kurve erscheint nach den ersten Ergebnissen.</div>';
   const verdict=st.n<100?`<span class="badge nt">${st.n}/100 Wetten – noch Zufall</span>`:st.clv>0?'<span class="badge up">schlägt die Schlussquote</span>':'<span class="badge dn">kein Vorteil erkennbar</span>';
-  $('sDet').innerHTML=`<h2>${esc(W.name)} ${verdict}</h2><div class="hero"><div class="kpi"><span>Bankroll</span><b style="font-size:17px">${eur(st.eq)}</b></div><div class="kpi"><span>ROI</span><b class="${st.roi>=0?'pos':'neg'}">${st.n?pc(st.roi):'–'}</b></div><div class="kpi"><span>CLV</span><b class="${(st.clv||0)>=0?'pos':'neg'}">${st.clv!=null?pc(st.clv):'–'}</b></div></div>
+  setH('sDet',`<h2>${esc(W.name)} ${verdict}</h2><div class="hero"><div class="kpi"><span>Bankroll</span><b style="font-size:17px">${eur(st.eq)}</b></div><div class="kpi"><span>ROI</span><b class="${st.roi>=0?'pos':'neg'}">${st.n?pc(st.roi):'–'}</b></div><div class="kpi"><span>CLV</span><b class="${(st.clv||0)>=0?'pos':'neg'}">${st.clv!=null?pc(st.clv):'–'}</b></div></div>
   <div class="hero" style="margin-top:12px"><div class="kpi"><span>Erwartet / echt</span><b style="font-size:14px">${eurS(st.expProfit)} / <span class="${st.pnl>=0?'pos':'neg'}">${eurS(st.pnl)}</span></b></div><div class="kpi"><span>Ø Vorteil · Ø Quote</span><b style="font-size:15px">${st.n?pc(st.avgEdge):'–'} · ${st.n?od(st.avgOdds):'–'}</b></div><div class="kpi"><span>Max. Rückgang</span><b style="font-size:15px">${eur(W.maxDD)}</b></div></div>${curve}
-  <p class="mut sm" style="margin:12px 0 0"><b style="color:#fff">Warum CLV wichtiger ist als Gewinn:</b> Bei ein paar Hundert Wetten entscheidet oft Glück. Schlägt deine Quote aber regelmäßig die Schlussquote kurz vor Anpfiff, hattest du echten Wert – das gleicht sich langfristig in Gewinn aus.</p>`;
+  <p class="mut sm" style="margin:12px 0 0"><b style="color:#fff">Warum CLV wichtiger ist als Gewinn:</b> Bei ein paar Hundert Wetten entscheidet oft Glück. Schlägt deine Quote aber regelmäßig die Schlussquote kurz vor Anpfiff, hattest du echten Wert – das gleicht sich langfristig in Gewinn aus.</p>`);
   const mx=Math.max(0.01,...D.shadows.map(s=>Math.abs(s.stats.pnl)));
-  $('cmp').innerHTML=D.shadows.map(q=>{const t=q.stats,on=q.id===W.strat;return `<div class="row"><div class="n"><b>${esc(q.name)}${on?' <span class="badge up">deins</span>':''}</b><small>${t.n} Wetten · ${t.n?Math.round(t.win)+' %':'–'} Treffer · ROI ${t.n?pc(t.roi):'–'} · CLV ${t.clv!=null?pc(t.clv):'–'}</small><div class="bar"><i style="width:${Math.abs(t.pnl)/mx*100}%;background:${t.pnl>=0?'var(--g)':'var(--r)'}"></i></div></div>
-    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(t.pnl)}">${eurS(t.pnl)}</span>${on?'':`<button class="b sec mini" data-pick="${q.id}">Wechseln</button>`}</div></div>`}).join('');
+  setH('cmp',D.shadows.map(q=>{const t=q.stats,on=q.id===W.strat;return `<div class="row"><div class="n"><b>${esc(q.name)}${on?' <span class="badge up">deins</span>':''}</b><small>${t.n} Wetten · ${t.n?Math.round(t.win)+' %':'–'} Treffer · ROI ${t.n?pc(t.roi):'–'} · CLV ${t.clv!=null?pc(t.clv):'–'}</small><div class="bar"><i style="width:${Math.abs(t.pnl)/mx*100}%;background:${t.pnl>=0?'var(--g)':'var(--r)'}"></i></div></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(t.pnl)}">${eurS(t.pnl)}</span>${on?'':`<button class="b sec mini" data-pick="${q.id}">Wechseln</button>`}</div></div>`}).join(''));
   if(formS!==W.strat)form();if(!formG)gform();
-  $('credInfo').innerHTML=`Kostenloser Key: <a href="https://the-odds-api.com" target="_blank" rel="noopener">the-odds-api.com</a> → „Get API Key“ → Free-Plan (500 Credits/Monat). Ein Scan kostet 1 Credit pro Liga/Turnier${D.credits.keys?` (gerade ${D.credits.keys})`:''}. Mit deinen Einstellungen ≈ <b style="color:${D.credits.perMonth>500?'var(--y)':'var(--g)'}">${D.credits.perMonth} Credits/Monat</b>${D.credits.perMonth>500?' – mehr als der Free-Plan, Scan seltener stellen':''}. ${D.credits.rem!=null?`Übrig: <b>${D.credits.rem}</b>. `:''}Der Key bleibt nur in diesem Browser.`;
+  setH('credInfo',`Kostenloser Key: <a href="https://the-odds-api.com" target="_blank" rel="noopener">the-odds-api.com</a> → „Get API Key“ → Free-Plan (500 Credits/Monat). Ein Scan kostet 1 Credit pro Liga/Turnier${D.credits.keys?` (gerade ${D.credits.keys})`:''}. Mit deinen Einstellungen ≈ <b style="color:${D.credits.perMonth>500?'var(--y)':'var(--g)'}">${D.credits.perMonth} Credits/Monat</b>${D.credits.perMonth>500?' – mehr als der Free-Plan, Scan seltener stellen':''}. ${D.credits.rem!=null?`Übrig: <b>${D.credits.rem}</b>. `:''}Der Key bleibt nur in diesem Browser.`);
 }
 const inp=(p,k,lb,v,txt)=>`<div${txt?' style="grid-column:1/-1"':''}><label for="${p}${k}">${esc(lb)}</label><input id="${p}${k}" ${k==='apiKey'?'type="password" autocomplete="off" spellcheck="false"':txt?'autocomplete="off" spellcheck="false"':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
 function form(){const W=D.W;formS=W.strat;$('fName').textContent=W.name;
