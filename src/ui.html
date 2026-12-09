@@ -284,6 +284,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:700}
     <div class="card" style="margin-top:18px"><h2>So findet der Bot Value</h2>
       <span class="formula">Faire Quote = Pinnacle-Quote ohne Buchmacher-Marge</span>
       <span class="formula">Vorteil = Wahrscheinlichkeit × Quote − 1</span>
+      <span class="formula">Quote nach Steuer = Quote × (1 − 5,3 %)</span>
       <span class="formula">Einsatz = Kelly × Bruchteil, gedeckelt</span>
       <p class="mut sm" style="margin:10px 0 0">Pinnacle gilt als „schärfster“ Buchmacher der Welt: kleine Marge, Profis als Kunden, Quoten sehr nah an der Wahrheit. Bietet ein anderer Buchmacher mehr, ist das ein Fehler, den der Bot ausnutzt. Ohne Pinnacle-Quote nimmt er den Durchschnitt aller Buchmacher.</p></div>
   </section>
@@ -325,6 +326,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:700}
         <h2>Konto &amp; Grenzen</h2><div class="grid" id="gRisk"></div>
         <h3 class="sub">Sportarten</h3><div class="sports" id="gSport"></div>
         <div class="grid" id="gSport2" style="margin-top:10px"></div>
+        <h3 class="sub">Wettsteuer</h3><div class="grid" id="gTax"></div><div class="mut sm" style="margin-top:8px">In Deutschland fallen 5,3 % Steuer auf jeden Einsatz an. Die meisten Buchmacher geben sie an dich weiter, z. B. bwin und Winamax übernehmen sie selbst. Der Bot rechnet mit der Quote <b style="color:#fff">nach Steuer</b> und bevorzugt automatisch steuerfreie Anbieter.</div>
         <h3 class="sub">Quoten-Daten (The Odds API)</h3><div class="grid" id="gData"></div>
         <div class="mut sm" style="margin-top:8px" id="credInfo"></div>
         <div class="btns"><button class="b" id="bSaveG">Speichern</button></div>
@@ -386,7 +388,7 @@ const I={
  brain:P('<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-2zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>'),
  acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>')};
 const TABS=[['dash','Dashboard','Start'],['value','Value Bets','Value'],['bets','Wetten','Wetten'],['chat','Team-Chat','Chat'],['strat','Strategie','Strategie'],['set','Einstellungen','Setup']];
-const GL={start:'Startkapital (€, gilt ab Zurücksetzen)',maxOpen:'Max. offene Wetten gleichzeitig',dayLoss:'Tagesverlust-Limit (€, 0 = aus)',leagues:'Fußball-Ligen (Odds-API-Keys, mit Komma)',hoursAhead:'Spiele bis X Stunden im Voraus',apiKey:'API-Key von the-odds-api.com',refreshMin:'Quoten-Scan alle X Minuten (Live)',ref:'Faire Quote aus',books:'Nur bei diesen Buchmachern wetten (leer = alle)',demoSpeed:'Demo-Tempo (Spielminuten pro Sekunde)'};
+const GL={start:'Startkapital (€, gilt ab Zurücksetzen)',maxOpen:'Max. offene Wetten gleichzeitig',dayLoss:'Tagesverlust-Limit (€, 0 = aus)',leagues:'Fußball-Ligen (Odds-API-Keys, mit Komma)',hoursAhead:'Spiele bis X Stunden im Voraus',apiKey:'API-Key von the-odds-api.com',refreshMin:'Quoten-Scan alle X Minuten (Live)',ref:'Faire Quote aus',books:'Nur bei diesen Buchmachern wetten (leer = alle)',demoSpeed:'Demo-Tempo (Spielminuten pro Sekunde)',taxPct:'Wettsteuer (% vom Einsatz, 0 = ignorieren)',taxFree:'Buchmacher, die die Steuer übernehmen'};
 const SL={minEdge:'Mindest-Vorteil (%)',maxEdge:'Max. Vorteil (%) – mehr = vermutlich Datenfehler',minOdds:'Mindest-Quote',maxOdds:'Höchst-Quote',kelly:'Kelly-Bruchteil (%) – 25 = ¼-Kelly',maxStakePct:'Max. Einsatz pro Wette (% der Bankroll)',minStake:'Mindest-Einsatz (€)',maxPerDay:'Max. Wetten pro Tag',draws:'Auch auf Unentschieden wetten (1 = ja)'};
 const LG=[['soccer_germany_bundesliga','Bundesliga'],['soccer_germany_bundesliga2','2. Bundesliga'],['soccer_epl','Premier League'],['soccer_spain_la_liga','La Liga'],['soccer_italy_serie_a','Serie A'],['soccer_france_ligue_one','Ligue 1'],['soccer_uefa_champs_league','Champions League'],['soccer_uefa_europa_league','Europa League']];
 const FSEC=[['Wann ist es Value?',['minEdge','maxEdge','minOdds','maxOdds','draws']],['Einsatz (Kelly)',['kelly','maxStakePct','minStake']],['Grenzen',['maxPerDay']]];
@@ -459,12 +461,12 @@ const RISKC={'Niedrig':'up','Mittel':'wt','Hoch':'dn'};
 function slip(v,now,kind){
   const sp=v.sport,edge=v.edge,hot=kind==='value'&&edge>=D.W.cfg.minEdge/100;
   const res=v.res,stamp=kind==='hist'?(res==='won'?'<span class="stamp won">GEWONNEN</span>':res==='lost'?'<span class="stamp lost">VERLOREN</span>':'<span class="stamp void">UNGÜLTIG</span>'):v.taken?'<span class="stamp taken">GESETZT</span>':'';
-  const foot=kind==='open'?`<span class="badge wt">Einsatz ${eur(v.stake)}</span><span>Gewinn möglich <b class="pos">${eur(v.stake*(v.odds-1))}</b></span>`
+  const foot=kind==='open'?`<span class="badge wt">Einsatz ${eur(v.stake)}</span><span>Gewinn möglich <b class="pos">${eur(v.stake*((v.eff||v.odds)-1))}</b></span>`
     :kind==='hist'?`<span class="badge ${cls(v.pnl)}">${eurS(v.pnl)}</span>${v.score?`<span>Ergebnis <b>${esc(v.score)}</b></span>`:''}${v.clv!=null?`<span>CLV <b class="${v.clv>=0?'pos':'neg'}">${pc(v.clv)}</b></span>`:''}`
     :`<span>Vorteil <b class="${edge>=0?'pos':'neg'}">${pc(edge)}</b></span><div class="edgebar"><i style="width:${Math.min(100,Math.max(4,edge*100/12*100))}%"></i></div>`;
   return `<div class="slip${hot?' hot':''}" style="--sc:${SC[sp]||'#10b981'}"><div class="lg">${EMO[sp]||'🏟'} ${esc(v.league)}<time class="cd">${kind==='hist'?when(v.end):when(v.start)+(kind!=='hist'?' · '+cdn(v.start,now):'')}</time></div>
     <div class="tm">${esc(v.home)} <span>vs</span> ${esc(v.away)}</div>
-    <div class="pk"><div><b>${esc(v.label)}</b><small>${esc(v.book)} · fair ${od(v.fairOdds)}</small></div><div class="odds">${od(v.odds)}<small>${kind==='value'?'beste Quote':'Quote'}</small></div></div>
+    <div class="pk"><div><b>${esc(v.label)}</b><small>${esc(v.book)} · fair ${od(v.fairOdds)}${v.tax?` · nach Steuer ${od(v.eff)}`:v.eff?' · steuerfrei':''}</small></div><div class="odds">${od(v.odds)}<small>${kind==='value'?'beste Quote':'Quote'}</small></div></div>
     <div class="ft">${foot}${stamp}</div></div>`}
 
 function renderCal(){
@@ -528,7 +530,7 @@ function render(){
   $('cOpen').textContent=W.bets.length;$('cOpenS').textContent=W.bets.length?`· ${eur(st.openSt)} im Spiel`:'';
   setH('open',W.bets.length?W.bets.map(b=>slip(b,now,'open')).join(''):'<div class="card empty" style="margin:0">Keine offenen Wetten.</div>');
   renderCal();
-  setH('hist',W.hist.length?W.hist.map(h=>`<div class="row"><div class="n"><b>${EMO[h.sport]||''} ${esc(h.home)} – ${esc(h.away)} ${h.score?`<span class="mut">${esc(h.score)}</span>`:''}</b><small>${esc(h.label)} @ ${od(h.odds)} (fair ${od(h.fairOdds)}) · ${esc(h.book)} · Einsatz ${eur(h.stake)}${h.clv!=null?` · CLV ${pc(h.clv)}`:''} · ${when(h.end)}</small></div><span class="badge ${h.res==='void'?'nt':cls(h.pnl)}">${h.res==='void'?'ungültig':eurS(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine abgerechneten Wetten</div>');
+  setH('hist',W.hist.length?W.hist.map(h=>`<div class="row"><div class="n"><b>${EMO[h.sport]||''} ${esc(h.home)} – ${esc(h.away)} ${h.score?`<span class="mut">${esc(h.score)}</span>`:''}</b><small>${esc(h.label)} @ ${od(h.odds)}${h.tax?` (n. St. ${od(h.eff)})`:''} (fair ${od(h.fairOdds)}) · ${esc(h.book)} · Einsatz ${eur(h.stake)}${h.clv!=null?` · CLV ${pc(h.clv)}`:''} · ${when(h.end)}</small></div><span class="badge ${h.res==='void'?'nt':cls(h.pnl)}">${h.res==='void'?'ungültig':eurS(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine abgerechneten Wetten</div>');
   // Strategie
   $('accB').textContent=D.acct==='demo'?'Demo-Konto':'Live-Konto';$('accB').className='badge '+(D.acct==='demo'?'wt':'up');
   setH('sPick',D.PRE.map(p=>{const sh=D.shadows.find(x=>x.id===p.id),t=sh?sh.stats:{n:0},on=p.id===W.strat;
@@ -556,6 +558,7 @@ function gform(){formG=true;const g=D.g;
   $('gSport').innerHTML=[['spSoccer','⚽ Fußball'],['spNba','🏀 NBA'],['spNfl','🏈 NFL'],['spNhl','🏒 NHL'],['spTennis','🎾 Tennis']].map(([k,l])=>`<label><input type="checkbox" id="g_${k}" ${g[k]>0?'checked':''}>${l}</label>`).join('');
   const lg=String(g.leagues).split(',').map(x=>x.trim());
   $('gSport2').innerHTML=`<div style="grid-column:1/-1"><label>Fußball-Ligen</label><div class="sports" style="margin-top:6px">${LG.map(([k,l])=>`<label><input type="checkbox" data-lg="${k}" ${lg.includes(k)?'checked':''}>${l}</label>`).join('')}</div></div>`;
+  $('gTax').innerHTML=inp('g_','taxPct',GL.taxPct,g.taxPct)+inp('g_','taxFree',GL.taxFree+' (mit Komma)',g.taxFree,1);
   $('gData').innerHTML=inp('g_','apiKey',GL.apiKey,g.apiKey,1)+inp('g_','refreshMin',GL.refreshMin,g.refreshMin)+`<div><label for="g_ref">${GL.ref}</label><select id="g_ref"><option value="pinnacle" ${g.ref==='pinnacle'?'selected':''}>Pinnacle (Profi-Standard)</option><option value="consensus" ${g.ref!=='pinnacle'?'selected':''}>Durchschnitt aller Buchmacher</option></select></div>`+inp('g_','books',GL.books+' z. B. tipico, bet365',g.books,1)}
 
 /* Aktionen */

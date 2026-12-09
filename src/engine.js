@@ -12,6 +12,7 @@ const G0 = {
   leagues: 'soccer_germany_bundesliga,soccer_epl,soccer_uefa_champs_league,soccer_spain_la_liga,soccer_italy_serie_a',
   hoursAhead: 48, ref: 'pinnacle', books: '',
   apiKey: '', refreshMin: 720, demoSpeed: 60,
+  taxPct: 5.3, taxFree: 'bwin,winamax', // deutsche Wettsteuer; diese Buchmacher übernehmen sie selbst
 };
 // Strategie-Parameter (pro Profil)
 const B = { minEdge: 3, maxEdge: 20, minOdds: 1.5, maxOdds: 5, kelly: 25, maxStakePct: 3, minStake: 1, maxPerDay: 10, draws: 1 };
@@ -115,9 +116,13 @@ function analyze(ev) {
   }
   const allow = String(g.books || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   const bettable = keys.filter(k => !EXCH.test(k) && (!allow.length || allow.some(x => k.includes(x) || ev.books[k].title.toLowerCase().includes(x))));
-  const best = names.map(n => { let b = null; for (const k of bettable) { const p = ev.books[k].o[n]; if (p > 1 && (!b || p > b.odds)) b = { odds: p, book: ev.books[k].title }; } return b; });
+  // Wettsteuer: effektive Quote = Quote × (1 − Steuer), außer der Buchmacher übernimmt sie → beste Quote NACH Steuer gewinnt
+  const free = String(g.taxFree || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+  const best = names.map(n => { let b = null; for (const k of bettable) { const p = ev.books[k].o[n]; if (!(p > 1)) continue;
+    const tax = g.taxPct > 0 && !free.some(x => k.includes(x) || ev.books[k].title.toLowerCase().includes(x)), eff = tax ? p * (1 - g.taxPct / 100) : p;
+    if (!b || eff > b.eff) b = { odds: p, eff, tax, book: ev.books[k].title }; } return b; });
   ev.fair = fair; ev.ref = ref; ev.best = best; ev.nBooks = keys.length;
-  ev.edges = fair ? best.map((b, i) => b ? fair[i] * b.odds - 1 : null) : null;
+  ev.edges = fair ? best.map((b, i) => b ? fair[i] * b.eff - 1 : null) : null;
   return ev;
 }
 const outLabel = (ev, n) => n === ev.home ? `Sieg ${ev.home}` : n === ev.away ? `Sieg ${ev.away}` : /draw|unentschieden/i.test(n) ? 'Unentschieden' : n;
@@ -135,7 +140,7 @@ function consider(a, ev, t) {
   if (a.bets.length >= g.maxOpen) return { skip: `max. ${g.maxOpen} offene Wetten erreicht` };
   if ((a.dayN[dk] || 0) >= c.maxPerDay) return { skip: `Tageslimit von ${c.maxPerDay} Wetten erreicht` };
   if (g.dayLoss > 0 && st.today <= -g.dayLoss) return { skip: 'Tagesverlust-Limit erreicht' };
-  const kel = cand.e / (cand.b.odds - 1) * c.kelly / 100;
+  const kel = cand.e / (cand.b.eff - 1) * c.kelly / 100;
   let stake = Math.min(kel, c.maxStakePct / 100) * st.eq;
   stake = Math.floor(Math.min(stake, a.cash) * 10) / 10;
   if (stake < c.minStake) return { skip: `Einsatz unter ${eur(c.minStake)} (Bankroll zu klein)` };
@@ -144,13 +149,13 @@ function consider(a, ev, t) {
 function place(a, ev, x, t) {
   const p = ev.fair[x.i];
   const bet = { id: ev.id + ':' + x.n, ev: ev.id, key: ev.key, sport: ev.sport, league: ev.league, home: ev.home, away: ev.away, pick: x.n, label: outLabel(ev, x.n),
-    odds: x.b.odds, book: x.b.book, p, tp: ev.tru ? ev.tru[x.i] : undefined, fairOdds: 1 / p, edge: x.e, stake: x.stake, t, start: ev.t, closeP: p, ref: ev.ref };
+    odds: x.b.odds, eff: x.b.eff, tax: x.b.tax, book: x.b.book, p, tp: ev.tru ? ev.tru[x.i] : undefined, fairOdds: 1 / p, edge: x.e, stake: x.stake, t, start: ev.t, closeP: p, ref: ev.ref };
   a.bets.push(bet); a.cash -= x.stake; a.dayN[dayKey(t)] = (a.dayN[dayKey(t)] || 0) + 1;
   for (const k in a.dayN) if (k < dayKey(t - 10 * 86400000)) delete a.dayN[k];
   if (!a.shadow) {
     say('analyst', `Value gefunden: ${ev.home} – ${ev.away} (${ev.league}). ${bet.label} @ ${of(x.b.odds)} bei ${x.b.book}, faire Quote ${of(bet.fairOdds)} (${ev.ref}) → Vorteil ${pc(x.e)}.`, { s: SPORTS[ev.sport] });
-    say('risk', `Kelly sagt ${(x.e / (x.b.odds - 1) * 100).toFixed(1)} % der Bankroll, wir nehmen ${a.cfg.kelly} % davon (max. ${a.cfg.maxStakePct} %) → Einsatz ${eur(x.stake)}.`, { s: a.name });
-    say('trader', `Wette platziert: ${bet.label} @ ${of(x.b.odds)} · ${eur(x.stake)} · Anstoß ${fmtT(ev.t)}.`, { s: bet.book });
+    say('risk', `Kelly sagt ${(x.e / (x.b.eff - 1) * 100).toFixed(1).replace('.', ',')} % der Bankroll, wir nehmen ${a.cfg.kelly} % davon (max. ${a.cfg.maxStakePct} %) → Einsatz ${eur(x.stake)}.`, { s: a.name });
+    say('trader', `Wette platziert: ${bet.label} @ ${of(x.b.odds)}${x.b.tax ? ` (nach ${String(g.taxPct).replace('.', ',')} % Wettsteuer ${of(x.b.eff)})` : ' · steuerfrei'} · ${eur(x.stake)} · Anstoß ${fmtT(ev.t)}.`, { s: bet.book });
   }
   dirty = true;
 }
@@ -180,7 +185,7 @@ function settle(evId, winner, score, t) {
     for (const b of a.bets) {
       if (b.ev !== evId) { left.push(b); continue; }
       const res = winner == null ? 'void' : winner === b.pick ? 'won' : 'lost';
-      const pnl = res === 'won' ? b.stake * (b.odds - 1) : res === 'lost' ? -b.stake : 0;
+      const pnl = res === 'won' ? b.stake * ((b.eff || b.odds) - 1) : res === 'lost' ? -b.stake : 0;
       a.cash += b.stake + pnl;
       const clv = b.closeP ? b.odds * b.closeP - 1 : null;
       a.hist.unshift({ ...b, res, pnl, score, clv, end: t, day: dayKey(t) });
@@ -319,7 +324,7 @@ function scanDone(evs, t, demo) {
   trackClose(evs, t);
   evaluate([...evs].sort((a, b) => Math.max(...(b.edges || [-1]).map(x => x ?? -1)) - Math.max(...(a.edges || [-1]).map(x => x ?? -1))), t);
   const v = [];
-  for (const e of evs) if (e.edges) e.edges.forEach((x, i) => { if (x != null && x > 0 && e.best[i]) v.push({ ev: e.id, sport: e.sport, league: e.league, home: e.home, away: e.away, start: e.t, label: outLabel(e, e.names[i]), pick: e.names[i], odds: e.best[i].odds, book: e.best[i].book, fairOdds: 1 / e.fair[i], edge: x, ref: e.ref, nBooks: e.nBooks }); });
+  for (const e of evs) if (e.edges) e.edges.forEach((x, i) => { if (x != null && x > 0 && e.best[i]) v.push({ ev: e.id, sport: e.sport, league: e.league, home: e.home, away: e.away, start: e.t, label: outLabel(e, e.names[i]), pick: e.names[i], odds: e.best[i].odds, eff: e.best[i].eff, tax: e.best[i].tax, book: e.best[i].book, fairOdds: 1 / e.fair[i], edge: x, ref: e.ref, nBooks: e.nBooks }); });
   v.sort((a, b) => b.edge - a.edge); VAL = v.slice(0, 60);
   const nV = v.filter(x => x.edge >= S[0].cfg.minEdge / 100).length;
   LV.events = evs.length; LV.lastScanT = t;
