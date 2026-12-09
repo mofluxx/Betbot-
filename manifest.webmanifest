@@ -1,31 +1,100 @@
 {
   "id": "/Betbot-/",
-  "name": "MemeSniper – Trading-Bots",
-  "short_name": "MemeSniper",
-  "description": "6 Trading-Bots handeln Pump.fun-Meme-Coins auf Solana – Paper-Trading mit Live-Daten, ganz ohne echtes Geld.",
+  "name": "WettBot – Value Bets",
+  "short_name": "WettBot",
+  "description": "6 Bots suchen Value Bets in Fußball, NBA, NFL, NHL und Tennis – Paper-Betting mit Spielgeld, ganz ohne echtes Geld.",
   "lang": "de",
   "dir": "ltr",
   "start_url": "./#dash",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
-  "background_color": "#070914",
-  "theme_color": "#070914",
-  "categories": ["finance", "utilities"],
+  "background_color": "#05090f",
+  "theme_color": "#05090f",
+  "categories": [
+    "sports",
+    "utilities"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Dashboard", "url": "./#dash", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Trades", "url": "./#trades", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Team-Chat", "url": "./#chat", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Analytics", "url": "./#strat", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Dashboard",
+      "url": "./#dash",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Value Bets",
+      "url": "./#value",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Wetten",
+      "url": "./#bets",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Team-Chat",
+      "url": "./#chat",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ],
   "screenshots": [
-    { "src": "screenshot-mobile.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Die 6 Trading-Bots am Handy" },
-    { "src": "screenshot-desktop.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Dashboard am PC" }
+    {
+      "src": "screenshot-mobile.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "WettBot am Handy"
+    },
+    {
+      "src": "screenshot-desktop.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Dashboard am PC"
+    }
   ]
 }

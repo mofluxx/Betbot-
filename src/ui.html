@@ -3,220 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070914">
+<meta name="theme-color" content="#05090f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MemeSniper">
+<meta name="apple-mobile-web-app-title" content="WettBot">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="6 Trading-Bots handeln Pump.fun-Meme-Coins auf Solana – Paper-Trading ohne echtes Geld.">
-<meta name="application-name" content="MemeSniper">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)" href="splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="splash-750x1334.png">
+<meta name="description" content="6 Bots suchen Value Bets in Fußball, NBA, NFL, NHL und Tennis – Paper-Betting mit Spielgeld.">
+<meta name="application-name" content="WettBot">
 <meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-startup-image" href="splash-1170x2532.png" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)">
-<link rel="apple-touch-startup-image" href="splash-1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)">
-<link rel="apple-touch-startup-image" href="splash-1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)">
-<link rel="apple-touch-startup-image" href="splash-750x1334.png" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)">
-<title>MemeSniper · Trading-Bots</title>
+<title>WettBot · Value Bets mit Spielgeld</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#070914;--panel:#0c1022;--line:#1c2240;--ink:#eef1fa;--mut:#8a93b2;
---scout:#3b9bff;--analyst:#8b5cf6;--risk:#f59e0b;--trader:#22c55e;--guard:#ef4444;--coach:#d946ef;--g:#22c55e;--r:#ef4444;--y:#f59e0b;--pri:#7c3aed}
+:root{--bg:#05090f;--panel:#0a121d;--line:#16263a;--ink:#ecf3fa;--mut:#86a0b8;--soft:#c3d3e2;
+--scout:#38bdf8;--analyst:#a78bfa;--risk:#fbbf24;--trader:#34d399;--guard:#f87171;--coach:#f472b6;
+--g:#22c55e;--r:#ef4444;--y:#fbbf24;--pri:#10b981;--pri2:#059669;--gold:#facc15}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
 html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
-button,.nav,.bnav,.seg,.st,.det,.ib{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-button{touch-action:manipulation}
+button,.nav,.bnav,.seg,.st,.det,.ib,.chipf{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation;font:inherit;color:inherit}
+body{min-height:100vh;overflow-x:clip;background:
+ radial-gradient(900px 500px at 110% -10%,#0e7a5233,transparent 70%),
+ radial-gradient(700px 480px at -10% 110%,#0b4a6f40,transparent 70%),
+ repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 120px),var(--bg)}
+.mut{color:var(--mut)}.sm{font-size:12px}.pos{color:var(--g)}.neg{color:var(--r)}.gold{color:var(--gold)}
+a{color:#5eead4;text-decoration:none}
 /* Toasts & Dialog */
 .toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
 @media(min-width:981px){.toasts{bottom:24px}}
-.toast{background:#151a36f2;border:1px solid #3b2a6b;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #000a;animation:pop .3s;font-size:14px}
+.toast{background:#0f1c2cf2;border:1px solid #1f6f55;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #000a;animation:pop .3s;font-size:14px}
 .toast button{margin-left:auto;flex:none}
-.modal{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}
-.modal[hidden]{display:none}
-.modal .box{background:linear-gradient(160deg,#141a3a,#0a0d1c);border:1px solid #3b2a6b;border-radius:20px;padding:20px;max-width:380px;width:100%}
-.modal ol{padding-left:20px;line-height:1.7}.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.switch:first-of-type{border-top:0}.switch input{width:46px;height:26px;margin:0;accent-color:#7c3aed}
+.modal{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}.modal[hidden]{display:none}
+.modal .box{background:linear-gradient(160deg,#0f1f30,#08111b);border:1px solid #1f6f55;border-radius:20px;padding:20px;max-width:380px;width:100%}
+.modal ol{padding-left:20px;line-height:1.7}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.switch:first-of-type{border-top:0}.switch input{width:46px;height:26px;margin:0;accent-color:var(--pri)}
 .offline .live i{background:var(--r)!important}
-body{min-height:100vh;overflow-x:clip;background:
- radial-gradient(700px 420px at -5% 105%,#5b21b655,transparent 70%),radial-gradient(800px 500px at 100% -10%,#1e3a8a33,transparent 70%),var(--bg)}
-button{font:inherit;color:inherit}
-.mut{color:var(--mut)}.sm{font-size:12px}.pos{color:var(--g)}.neg{color:var(--r)}
-a{color:#7cc4ff;text-decoration:none}
 
 /* Layout */
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;padding:26px 16px;border-right:1px solid var(--line);background:linear-gradient(180deg,#0a0d1d,#080a16);display:flex;flex-direction:column;gap:6px;overflow:hidden}
-.side::after{content:"";position:absolute;left:-40px;right:-40px;bottom:-30px;height:220px;background:radial-gradient(60% 70% at 30% 100%,#7c3aed66,transparent 70%);pointer-events:none}
+.side{position:sticky;top:0;height:100vh;padding:26px 16px;border-right:1px solid var(--line);background:linear-gradient(180deg,#07101a,#050a11);display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.side::after{content:"";position:absolute;left:-40px;right:-40px;bottom:-30px;height:240px;background:radial-gradient(60% 70% at 30% 100%,#10b98155,transparent 70%);pointer-events:none}
 .brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:26px}
-.brand svg{width:58px;height:44px}.brand b{font-size:23px;font-weight:800;letter-spacing:-.3px}.brand span{font-size:12px;color:var(--mut)}
+.brand svg{width:60px;height:60px}.brand b{font-size:24px;font-weight:900;letter-spacing:-.5px;margin-top:6px}.brand span{font-size:12px;color:var(--mut)}
 .nav{display:flex;flex-direction:column;gap:4px}
-.nav button{display:flex;align-items:center;gap:13px;background:none;border:1px solid transparent;border-radius:12px;padding:11px 14px;min-height:46px;cursor:pointer;color:#c4cae0;font-weight:500;text-align:left}
+.nav button{display:flex;align-items:center;gap:13px;background:none;border:1px solid transparent;border-radius:12px;padding:11px 14px;min-height:46px;cursor:pointer;color:var(--soft);font-weight:500;text-align:left}
 .nav button svg{width:22px;height:22px;flex:none}.nav button:hover{background:#ffffff08}
-.nav button.on{background:linear-gradient(90deg,#6d28d955,#6d28d922);border-color:#7c3aed;color:#fff}
-.nav .cnt{margin-left:auto;font-size:11px;font-weight:700;background:#7c3aed;border-radius:99px;padding:1px 8px}
-.sidebox{margin-top:auto;position:relative;z-index:1;background:#0f1430cc;border:1px solid var(--line);border-radius:14px;padding:14px}
+.nav button.on{background:linear-gradient(90deg,#10b98140,#10b98112);border-color:#10b981;color:#fff}
+.nav .cnt{margin-left:auto;font-size:11px;font-weight:800;background:var(--gold);color:#1a1300;border-radius:99px;padding:1px 8px}
+.sidebox{margin-top:auto;position:relative;z-index:1;background:#0b1622cc;border:1px solid var(--line);border-radius:14px;padding:14px}
 .sidebox b{display:block;font-size:14px;margin-bottom:2px}
 main{padding:20px 26px 40px;max-width:1500px;width:100%}
 
 /* Topbar */
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-.pill{display:inline-flex;align-items:center;gap:10px;background:#0d1124;border:1px solid var(--line);border-radius:99px;padding:8px 16px;min-height:46px}
-.live{font-weight:600}.live i{width:10px;height:10px;border-radius:50%;background:#64748b}.live svg{width:52px;height:18px}
-.live.on i{background:var(--g);box-shadow:0 0 10px var(--g);animation:blink 1.4s infinite}.live.on svg{color:#8b5cf6}
-.live.demo i{background:var(--y);box-shadow:0 0 10px var(--y)}.live.off svg{color:#3a4262}
+.pill{display:inline-flex;align-items:center;gap:10px;background:#09131e;border:1px solid var(--line);border-radius:99px;padding:8px 16px;min-height:46px}
+.live{font-weight:600}.live i{width:10px;height:10px;border-radius:50%;background:#64748b}
+.live.on i{background:var(--g);box-shadow:0 0 10px var(--g);animation:blink 1.4s infinite}
+.live.demo i{background:var(--y);box-shadow:0 0 10px var(--y)}
 @keyframes blink{50%{opacity:.3}}
-.ctl{display:flex;gap:6px}
-.cb{white-space:nowrap;border:1px solid var(--line);background:#0d1124;border-radius:99px;padding:8px 16px;min-height:46px;cursor:pointer;font-weight:600;color:#c4cae0}
-.cb.on{background:linear-gradient(90deg,#7c3aed,#6366f1);border-color:transparent;color:#fff;box-shadow:0 0 18px #7c3aed66}
-.cb.stop.on{background:#1d2240;box-shadow:none}
-.seg{display:inline-flex;background:#0d1124;border:1px solid var(--line);border-radius:99px;padding:4px}
+.cb{white-space:nowrap;border:1px solid var(--line);background:#09131e;border-radius:99px;padding:8px 18px;min-height:46px;cursor:pointer;font-weight:700;color:var(--soft)}
+.cb.on{background:linear-gradient(90deg,#059669,#10b981);border-color:transparent;color:#fff;box-shadow:0 0 20px #10b98166}
+.seg{display:inline-flex;background:#09131e;border:1px solid var(--line);border-radius:99px;padding:4px}
 .seg button{border:0;background:none;color:var(--mut);font-weight:600;font-size:13px;padding:8px 14px;border-radius:99px;min-height:38px;cursor:pointer}
-.seg button.on{background:#232a4d;color:#fff}.seg.lock button:not(.on){opacity:.35;cursor:not-allowed}
+.seg button.on{background:#14283c;color:#fff}.seg.lock button:not(.on){opacity:.35;cursor:not-allowed}
 .bal{margin-left:auto;flex-direction:column;align-items:flex-end;gap:0;padding:6px 18px;border-radius:16px}
-.bal b{font-size:18px;font-weight:700;white-space:nowrap}.bal small{font-size:12px;font-weight:600}
+.bal b{font-size:18px;font-weight:800;white-space:nowrap}.bal small{font-size:12px;font-weight:600}
 
-/* Kopf */
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-h1{font-size:30px;font-weight:800;margin:0;letter-spacing:-.5px;line-height:1.15}h1+p{margin:6px 0 0;color:#c4cae0}
-h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h1{font-size:30px;font-weight:900;margin:0;letter-spacing:-.6px;line-height:1.15}h1+p{margin:6px 0 0;color:var(--soft)}
+h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card{background:linear-gradient(160deg,#0c1724,#08111a);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.cols>.card{margin:0}
+.warn{border:1.5px solid var(--y);background:#2e1f0566;border-radius:16px;padding:14px 16px;margin-bottom:18px;font-size:14px;line-height:1.5}.warn b{color:var(--y)}
+
+/* Dashboard oben */
+.dgrid{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;gap:20px;margin-bottom:8px}.dgrid>.card{margin:0}
+.lab{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:8px}
+.big{display:block;font-size:36px;font-weight:900;letter-spacing:-.8px;margin-top:4px;white-space:nowrap}
+.wrow{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:4px}.wrow b{font-weight:700}
+.wsp{width:100%;height:70px;margin-top:10px;display:block}
+.wal{border-color:#145b45;background:radial-gradient(80% 90% at 0% 0%,#10b98126,transparent),linear-gradient(160deg,#0b1a1f,#08111a)}
+.botc{border-color:#1e4a6e;background:radial-gradient(80% 90% at 100% 0%,#38bdf826,transparent),linear-gradient(160deg,#0b1726,#08111a)}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.run{font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;background:#122030;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.run::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}.run.on{background:#062a17;color:var(--g)}.run.on::before{animation:blink 1.2s infinite}
+.sname{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.sname b{font-size:22px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:12px;background:#07101a;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--soft);white-space:nowrap}.chips b{color:#fff}
+.spd{margin-top:12px}.spd>div{display:flex;gap:6px;margin:6px 0 4px}.spd button{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:#07101a;color:var(--soft);font-weight:700;cursor:pointer;font-size:13px}.spd button.on{background:linear-gradient(90deg,#059669,#10b981);color:#fff;border-color:transparent}
+.b{font-weight:700;border:0;border-radius:12px;padding:12px 16px;min-height:46px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#059669,#10b981)}
+.b.sec{background:#14263a}.b.red{background:var(--r)}.mini{min-height:34px;padding:5px 11px;font-size:13px;border-radius:9px}
+.b.go{flex:1}.b.go.stop{background:#3a1420;color:#fecaca;border:1px solid #7f1d1d}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* Wettschein */
+.slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.slip{position:relative;border-radius:16px;padding:14px 14px 12px;background:linear-gradient(160deg,#0e1b2a,#09121c);border:1px solid var(--line);overflow:hidden}
+.slip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc,#10b981)}
+.slip.hot{border-color:#a16207;box-shadow:0 0 22px #facc1522}
+.slip .lg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.slip .lg time{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.slip .tm{font-weight:800;font-size:15px;margin:6px 0 8px;line-height:1.3}.slip .tm span{color:var(--mut);font-weight:500}
+.slip .pk{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#07101a;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.slip .pk b{font-size:14px}.slip .pk small{display:block;color:var(--mut);font-size:11.5px}
+.odds{font-size:22px;font-weight:900;color:var(--gold);letter-spacing:-.5px;text-align:right;line-height:1}.odds small{display:block;font-size:11px;font-weight:600;color:var(--mut);letter-spacing:0;margin-top:3px}
+.slip .ft{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:var(--soft);flex-wrap:wrap}
+.edgebar{flex:1;min-width:60px;height:6px;border-radius:3px;background:#14263a;overflow:hidden}.edgebar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#facc15)}
+.stamp{margin-left:auto;transform:rotate(-4deg);font-size:10.5px;font-weight:900;letter-spacing:1px;padding:1px 7px;border-radius:6px;border:2px solid;opacity:.95}
+.stamp.won{color:var(--g)}.stamp.lost{color:var(--r)}.stamp.void{color:var(--mut)}.stamp.taken{color:var(--gold)}
+.cd{font-variant-numeric:tabular-nums}
+.chipf{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.chipf button{flex:none;font-weight:600;font-size:13px;border:1px solid var(--line);background:#07101a;color:var(--mut);border-radius:99px;padding:7px 13px;min-height:38px;cursor:pointer}
+.chipf button.on{color:#fff;background:#10b98133;border-color:#10b981}
 
 /* Bot-Karten */
 .bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .bc{position:relative;border-radius:22px;padding:16px;display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:12px;row-gap:10px;overflow:hidden;
- background:radial-gradient(70% 90% at 22% 45%,color-mix(in srgb,var(--c) 34%,transparent),transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#0b0f1f),#0a0d1c 65%);
- border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 0 1px #0004 inset,0 0 26px color-mix(in srgb,var(--c) 22%,transparent);transition:.3s}
-.bc.act{box-shadow:0 0 0 1px #0004 inset,0 0 38px color-mix(in srgb,var(--c) 50%,transparent);border-color:var(--c)}
-.art{grid-row:1;position:relative;display:flex;align-items:flex-end;justify-content:center}
-.art img{width:100%;max-width:220px;aspect-ratio:196/210;object-fit:cover;display:block;
- -webkit-mask:radial-gradient(closest-side,#000 62%,transparent 100%);mask:radial-gradient(closest-side,#000 62%,transparent 100%);transition:transform .4s}
-.bc.act .art img{animation:bob .55s ease-in-out infinite alternate}
-@keyframes bob{to{transform:translateY(-4px) scale(1.02)}}
+ background:radial-gradient(70% 90% at 22% 45%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,#08121c),#07101a 65%);
+ border:1.5px solid color-mix(in srgb,var(--c) 65%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--c) 18%,transparent);transition:.3s}
+.bc.act{box-shadow:0 0 40px color-mix(in srgb,var(--c) 45%,transparent);border-color:var(--c)}
+.art{grid-row:1;display:flex;align-items:flex-end;justify-content:center}
+.art img{width:100%;max-width:220px;aspect-ratio:196/210;object-fit:cover;display:block;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent 100%);mask:radial-gradient(closest-side,#000 62%,transparent 100%)}
+.bc.act .art img{animation:bob .55s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-4px) scale(1.02)}}
 .info{grid-row:1;display:flex;flex-direction:column;padding-top:4px}
 .st{align-self:flex-end;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;background:#0a2a18;color:#4ade80;border:1px solid #166534}
 .st::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.st.idle{background:#14213a;color:#93c5fd;border-color:#1e3a8a}.st.off{background:#1a1d2e;color:#8a93b2;border-color:#2a3050}
+.st.idle{background:#0c2135;color:#7dd3fc;border-color:#0c4a6e}.st.off{background:#111b27;color:var(--mut);border-color:#1f3047}
 .bc.act .st::after{animation:blink .8s infinite}
-.info h3{margin:8px 0 0;font-size:21px;font-weight:800;letter-spacing:-.3px}
-.role{margin:2px 0 0;color:#c4cae0;font-size:14px}
+.info h3{margin:8px 0 0;font-size:20px;font-weight:900;letter-spacing:-.3px}.role{margin:2px 0 0;color:var(--soft);font-size:13.5px}
 .info hr{width:30px;border:0;border-top:2px solid color-mix(in srgb,var(--c) 70%,transparent);margin:12px 0 10px}
 .stats{display:flex;align-items:flex-end;gap:6px}
 .stats ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1}
-.stats li{display:flex;align-items:center;gap:8px;font-size:12.8px;color:#dfe3f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats li{display:flex;align-items:center;gap:8px;font-size:12.8px;color:#dbe7f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stats li svg{width:16px;height:16px;flex:none;color:var(--c)}
 .spk{width:54px;height:50px;flex:none;overflow:visible}
 .acts{grid-column:1/-1;display:flex;align-items:center;gap:10px}
-.det{flex:0 1 45%;border-radius:99px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600;color:#fff;
- background:color-mix(in srgb,var(--c) 22%,#0b0f1f);border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent)}
-.det:hover{background:color-mix(in srgb,var(--c) 35%,#0b0f1f)}
-.ib{margin-left:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:#0b0f1f;border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent)}
-.ib svg{width:19px;height:19px}
-.ib+.ib{margin-left:0}
+.det{flex:0 1 45%;border-radius:99px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:700;color:#fff;background:color-mix(in srgb,var(--c) 20%,#08121c);border:1.5px solid color-mix(in srgb,var(--c) 65%,transparent)}
+.ib{margin-left:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:#08121c;border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent)}.ib svg{width:19px;height:19px}
 
-.warn{border:1.5px solid var(--y);background:#2e1f0566;border-radius:16px;padding:14px 16px;margin-bottom:18px;font-size:14px;line-height:1.5}.warn b{color:var(--y)}
-/* Dashboard: Wallet, Bot, Positionen */
-.dgrid{display:grid;grid-template-columns:1.1fr 1.2fr 1fr;gap:20px;margin-bottom:8px}.dgrid>.card{margin:0}
-.lab{font-size:13px;color:#c4cae0;display:flex;align-items:center;gap:8px}
-.big{display:block;font-size:34px;font-weight:800;letter-spacing:-.5px;margin-top:4px;white-space:nowrap}
-.wrow{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-top:4px}.wrow b{font-weight:700}
-.wsp{width:100%;height:70px;margin-top:10px;display:block}
-.wal{border-color:#2b3a7a;background:radial-gradient(80% 90% at 0% 0%,#3b82f622,transparent),linear-gradient(160deg,#0f1430,#0a0d1c)}
-.botc{border-color:#4c2a8a;background:radial-gradient(80% 90% at 100% 0%,#7c3aed2e,transparent),linear-gradient(160deg,#120f30,#0a0d1c)}
-.bh{display:flex;justify-content:space-between;align-items:center}
-.run{font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;background:#1a1d2e;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
-.run::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}.run.on{background:#062a17;color:var(--g)}.run.on::before{animation:blink 1.2s infinite}
-.sname{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.sname b{font-size:22px;font-weight:800}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:12px;background:#0a0d1c;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:#c4cae0;white-space:nowrap}
-.chips b{color:#fff}
-.b.go{background:linear-gradient(90deg,#16a34a,#22c55e);flex:1}.b.go.stop{background:#3a1420;color:#fecaca;border:1px solid #7f1d1d}
-.posc .row{font-size:13.5px}
-.sec2{margin:26px 0 14px}
-/* Strategie-Auswahl */
-.spick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
-.sp{position:relative;border-radius:18px;padding:16px;background:linear-gradient(160deg,#0f1430,#0a0d1c);border:1.5px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:.2s}
-.sp:hover{border-color:#4c3a8a}.sp.on{border-color:#8b5cf6;box-shadow:0 0 0 1px #8b5cf6 inset,0 0 26px #7c3aed44;background:radial-gradient(90% 80% at 50% 0%,#7c3aed2e,transparent),linear-gradient(160deg,#141a3a,#0a0d1c)}
-.sp h3{margin:0;font-size:17px;font-weight:800}.sp p{margin:0;font-size:13px;color:#c4cae0;line-height:1.45;flex:1}
-.sp .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
-.sp .pick{margin-top:4px}
-.fsec{margin-top:16px}.fsec h3{font-size:13px;color:#c4b5fd;margin:0 0 8px;font-weight:700;display:flex;gap:8px;align-items:center}
-.fsec .hint{font-weight:400;color:var(--mut);font-size:12px}
-@media(max-width:1280px){.spick{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid{grid-template-columns:1fr 1fr}.dgrid .posc{grid-column:1/-1}}
-@media(max-width:700px){.spick{grid-template-columns:1fr}.dgrid{grid-template-columns:1fr;gap:14px}.big{font-size:30px}}
-/* Kennzahlen unten */
+/* Kennzahlen */
 .kg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:20px;margin-top:20px}
-.kc{background:linear-gradient(160deg,#0f1430,#0a0d1c);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden;min-height:130px}
-.kc>span{font-size:13px;color:#c4cae0}.kc>b{display:block;font-size:24px;font-weight:800;margin-top:6px;white-space:nowrap}
-.kc .spk2{position:absolute;right:10px;bottom:10px;width:56%;height:56px}
-.kc.green{border-color:#14532d}.kc.purple{border-color:#3b2a6b}.kc.blue{border-color:#1e3a8a}
+.kc{background:linear-gradient(160deg,#0c1724,#08111a);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden;min-height:130px}
+.kc>span{font-size:13px;color:var(--soft)}.kc>b{display:block;font-size:26px;font-weight:900;margin-top:6px;white-space:nowrap}
+.kc.green{border-color:#14532d}.kc.gold{border-color:#713f12}.kc.blue{border-color:#0c4a6e}
 .acti{display:flex;flex-direction:column;gap:9px;margin-top:10px}
 .acti div{display:flex;align-items:center;gap:9px;font-size:12.5px;overflow:hidden}
 .acti img{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 22%;flex:none;border:1.5px solid var(--c)}
 .acti p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acti p b{margin-right:5px}.acti time{color:var(--mut);margin-left:auto;flex:none;font-size:11.5px}
 .dotg{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);margin-right:7px}
-.abot{position:absolute;right:6px;bottom:0;width:86px;-webkit-mask:radial-gradient(closest-side,#000 60%,transparent);mask:radial-gradient(closest-side,#000 60%,transparent)}
+.sec2{margin:26px 0 14px}
 
-/* Panels (andere Tabs) */
-.card{background:linear-gradient(160deg,#0f1430,#0a0d1c);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.cols>.card{margin:0}
+/* Listen */
 .badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;white-space:nowrap;display:inline-block}
-.up{background:#062a17;color:var(--g)}.dn{background:#2a0b0b;color:var(--r)}.nt{background:#1d2240;color:var(--mut)}.wt{background:#2e1f05;color:var(--y)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
-.row:first-child{border-top:0}.row .n{flex:1;overflow:hidden}.row .n>a,.row .n>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.row>:last-child{flex:none}.row small{color:var(--mut);display:block;font-size:11.5px}.row small .badge{margin-top:4px}
-.stg{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:#1d2240;color:#c5cce0}
+.up{background:#062a17;color:var(--g)}.dn{background:#2a0b0b;color:var(--r)}.nt{background:#13233a;color:var(--mut)}.wt{background:#2e1f05;color:var(--y)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-child{border-top:0}.row .n{flex:1;overflow:hidden}.row .n>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.row>:last-child{flex:none;text-align:right}.row small{color:var(--mut);display:block;font-size:11.5px}
 .empty{color:var(--mut);font-size:13px;padding:8px 0}
-.scroll{max-height:460px;overflow-y:auto}
-.strat{cursor:pointer;border-radius:10px;padding-inline:8px}.strat.sel{background:#1a1f3a;outline:1px solid var(--pri)}
-.bar{height:6px;border-radius:3px;background:#1d2240;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:3px}
+.scroll{max-height:520px;overflow-y:auto}
+.bar{height:6px;border-radius:3px;background:#14263a;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:3px}
 .hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
-.kpi>span{display:block;font-size:11.5px;color:var(--mut)}.kpi b{font-size:20px;font-weight:800;white-space:nowrap}
+.kpi>span{display:block;font-size:11.5px;color:var(--mut)}.kpi b{font-size:20px;font-weight:900;white-space:nowrap}
 .spark{width:100%;height:130px;display:block;margin-top:14px}
-.b{font-weight:600;border:0;border-radius:12px;padding:12px 16px;min-height:46px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#7c3aed,#6366f1)}
-.b.sec{background:#1d2240}.b.red{background:var(--r)}.mini{min-height:34px;padding:5px 11px;font-size:13px;border-radius:9px}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label{font-size:12px;color:var(--mut);display:block}
-input{width:100%;font:16px Inter,system-ui;background:#0a0d1c;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:4px}
-input:focus,button:focus-visible{outline:2px solid #8b5cf6;outline-offset:1px}
-h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
-.formula{font-family:ui-monospace,monospace;font-size:12px;background:#0a0d1c;border:1px solid var(--line);border-radius:8px;padding:6px 9px;display:inline-block;margin:4px 4px 0 0;color:var(--y)}
-
+input,select{width:100%;font:16px Inter,system-ui;background:#07101a;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:4px}
+input:focus,select:focus,button:focus-visible{outline:2px solid #10b981;outline-offset:1px}
+h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:700}
+.formula{font-family:ui-monospace,monospace;font-size:12px;background:#07101a;border:1px solid var(--line);border-radius:8px;padding:6px 9px;display:inline-block;margin:4px 4px 0 0;color:var(--gold)}
+.sports{display:flex;flex-wrap:wrap;gap:8px}.sports label{display:flex;align-items:center;gap:8px;background:#07101a;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink);cursor:pointer}
+.sports input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
+/* Strategie */
+.spick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.sp{position:relative;border-radius:18px;padding:16px;background:linear-gradient(160deg,#0c1724,#08111a);border:1.5px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:.2s}
+.sp:hover{border-color:#1f6f55}.sp.on{border-color:#10b981;box-shadow:0 0 0 1px #10b981 inset,0 0 26px #10b98144;background:radial-gradient(90% 80% at 50% 0%,#10b9812a,transparent),linear-gradient(160deg,#0e1e26,#08111a)}
+.sp h3{margin:0;font-size:18px;font-weight:900}.sp p{margin:0;font-size:13px;color:var(--soft);line-height:1.45;flex:1}
+.sp .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+/* Kalender */
+.calnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}.calnav button{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:#07101a;color:#fff;font-size:18px;cursor:pointer}.calnav button:disabled{opacity:.3}
+.calsum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.calsum span{font-size:12px;background:#07101a;border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal .wd{font-size:11px;color:var(--mut);text-align:center}
+.cal .c{min-height:58px;border-radius:10px;border:1px solid var(--line);background:#07101a;padding:5px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;overflow:hidden}
+.cal .c.sel{outline:2px solid #fff}.cal .c.tod{border-color:#10b981}
+.cal .c i{font-style:normal;font-size:11px;color:var(--mut)}.cal .c b{font-size:12px;letter-spacing:-.3px}.cal .c small{font-size:10px;color:var(--soft)}
+.caldet{margin-top:10px;font-size:13px}
 /* Chat */
 .filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
-.filters button{flex:none;font-weight:600;font-size:12.5px;border:1px solid var(--line);background:#0a0d1c;color:var(--mut);border-radius:99px;padding:7px 13px;min-height:36px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.filters button{flex:none;font-weight:600;font-size:12.5px;border:1px solid var(--line);background:#07101a;color:var(--mut);border-radius:99px;padding:7px 13px;min-height:36px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .filters button img{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 22%}
-.filters button.on{color:#fff;background:color-mix(in srgb,var(--c,#7c3aed) 30%,#0a0d1c);border-color:var(--c,#7c3aed)}
+.filters button.on{color:#fff;background:color-mix(in srgb,var(--c,#10b981) 28%,#07101a);border-color:var(--c,#10b981)}
 .chat{display:flex;flex-direction:column;gap:10px;max-height:68vh;overflow-y:auto}
-.msg{display:flex;gap:10px;align-items:flex-start;animation:pop .35s ease-out}
-@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+.msg{display:flex;gap:10px;align-items:flex-start;animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
 .msg img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 22%;flex:none;border:2px solid var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent)}
-.bub{background:#0a0d1c;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:4px 14px 14px 14px;padding:8px 12px;flex:1}
+.bub{background:#07101a;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:4px 14px 14px 14px;padding:8px 12px;flex:1}
 .bub .who{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px;margin-bottom:2px}.bub .who b{color:var(--c)}.bub .who time{color:var(--mut);margin-left:auto}
+.stg{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:#14263a;color:var(--soft)}
 .bub .tx{font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
 
-/* Tabs & Mobile */
 .tab{display:none}.tab.on{display:block;animation:pop .25s}
 .bnav{display:none}
-@media(min-width:1100px){.fsec .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1560px){.bots{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:1280px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1280px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid{grid-template-columns:1fr 1fr}.dgrid .posc{grid-column:1/-1}.spick{grid-template-columns:1fr}}
 @media(max-width:980px){
  .app{grid-template-columns:1fr}.side{display:none}
  main{padding:max(14px,env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom))}
- .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#0a0d1ccc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
- .bnav button{flex:1;background:none;border:0;color:var(--mut);font-weight:600;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:50px;border-radius:12px;cursor:pointer}
- .bnav button svg{width:22px;height:22px}.bnav button.on{color:#fff;background:#1d1a3f}
+ .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#07101acc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+ .bnav button{flex:1;background:none;border:0;color:var(--mut);font-weight:600;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:50px;border-radius:12px;cursor:pointer;position:relative}
+ .bnav button svg{width:22px;height:22px}.bnav button.on{color:#fff;background:#0f2a24}
+ .bnav .cnt{position:absolute;top:2px;right:calc(50% - 22px);font-size:9.5px;font-weight:800;background:var(--gold);color:#1a1300;border-radius:99px;padding:0 5px}
  .cols{grid-template-columns:1fr}
 }
 @media(max-width:700px){
+ .dgrid{grid-template-columns:1fr;gap:14px}.big{font-size:32px}
  .bots{grid-template-columns:1fr;gap:14px}.kg{gap:12px}.kg .kc:first-child{grid-column:1/-1}
- h1{font-size:24px}.top{gap:8px}.bal{margin-left:0;order:-1;width:100%;flex-direction:row;justify-content:space-between;align-items:center;border-radius:14px}
- #cRun{flex:1}.seg{flex:1}.seg button{flex:1}
- .bc{grid-template-columns:minmax(0,40%) minmax(0,1fr)}.spk{display:none}.stats li{white-space:normal;align-items:flex-start;line-height:1.3}.info h3{font-size:19px}
- .live{display:none}.kg .kc:last-child{grid-column:1/-1}
- .kc>b{font-size:20px}
+ h1{font-size:25px}.top{gap:8px}.bal{margin-left:0;order:-1;width:100%;flex-direction:row;justify-content:space-between;align-items:center;border-radius:14px}
+ #cRun{flex:1}.seg{flex:1}.seg button{flex:1}.live{display:none}
+ .bc{grid-template-columns:minmax(0,40%) minmax(0,1fr)}.spk{display:none}.stats li{white-space:normal;align-items:flex-start;line-height:1.3}.info h3{font-size:18px}
+ .kc>b{font-size:21px}.slips{grid-template-columns:1fr}.grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -224,63 +235,68 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
 <body>
 <div class="app">
 <aside class="side">
-  <div class="brand"><svg viewBox="0 0 58 44" fill="none"><defs><linearGradient id="lg" x1="0" y1="44" x2="58" y2="0"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><rect x="6" y="28" width="7" height="14" rx="2" fill="url(#lg)" opacity=".7"/><rect x="18" y="22" width="7" height="20" rx="2" fill="url(#lg)" opacity=".8"/><rect x="30" y="26" width="7" height="16" rx="2" fill="url(#lg)" opacity=".9"/><path d="M4 26L20 12l10 8L50 4" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 3h11v11" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <b>MemeSniper</b><span>Paper-Trading · Solana</span></div>
+  <div class="brand"><svg viewBox="0 0 64 64" fill="none"><defs><linearGradient id="lg" x1="0" y1="64" x2="64" y2="0"><stop stop-color="#059669"/><stop offset="1" stop-color="#facc15"/></linearGradient></defs><circle cx="32" cy="32" r="27" stroke="url(#lg)" stroke-width="4"/><path d="M32 18l9 6.5-3.4 10.6H26.4L23 24.5z" fill="url(#lg)"/><path d="M32 18V7M41 24.5l10-3.5M37.6 35.1l6.6 8.9M26.4 35.1l-6.6 8.9M23 24.5L13 21" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/></svg>
+    <b>WettBot</b><span>Value Bets · Spielgeld</span></div>
   <div class="nav" id="nav"></div>
-  <div class="sidebox"><b>Spielgeld-Modus</b><span class="mut sm">Alle Trades sind simuliert. Kein echtes Geld im Einsatz.</span><a href="aktien/" class="sm" style="display:block;margin-top:8px">→ AktienBot (US-Aktien)</a><button class="b mini installBtn" style="margin-top:10px;width:100%" hidden>App installieren</button></div>
+  <div class="sidebox"><b>Nur Spielgeld</b><span class="mut sm">Der Bot platziert keine echten Wetten. Alles ist simuliert – kein echtes Geld im Einsatz.</span><button class="b mini installBtn" style="margin-top:10px;width:100%" hidden>App installieren</button></div>
 </aside>
 
 <main>
   <div class="top">
-    <div class="pill live" id="live"><i></i><span id="status">Gestoppt</span><svg viewBox="0 0 52 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9h7l3-6 4 12 4-10 3 6 3-3 4 6 4-9 3 6h11"/></svg></div>
+    <div class="pill live" id="live"><i></i><span id="status">Gestoppt</span></div>
     <div class="seg" id="acc"><button data-acc="demo">Demo</button><button data-acc="live">Live</button></div>
     <button class="cb" id="cRun">▶ Bot starten</button>
-    <div class="pill bal"><span class="mut sm">Wallet</span><b id="kBal">–</b><small id="kBalP">–</small></div>
+    <div class="pill bal"><span class="mut sm">Bankroll</span><b id="kBal">–</b><small id="kBalP">–</small></div>
   </div>
 
   <!-- DASHBOARD -->
   <section class="tab on" id="t-dash">
-    <div class="head"><div><h1>Dein Trading-Bot</h1><p id="sub">Das Team arbeitet für dich.</p></div></div>
+    <div class="head"><div><h1>Dein Wett-Bot</h1><p id="sub">Das Team sucht Value Bets für dich.</p></div></div>
     <div class="warn" id="warn" hidden></div>
     <div class="dgrid">
-      <div class="card wal"><span class="lab">Wallet <span id="wAcc" class="badge wt">Demo</span></span><b class="big" id="wBal">–</b>
-        <div class="wrow"><span>Gesamt <b id="wTot">–</b></span><span>Heute <b id="wDay">–</b></span></div>
+      <div class="card wal"><span class="lab">Bankroll <span id="wAcc" class="badge wt">Demo</span></span><b class="big" id="wBal">–</b>
+        <div class="wrow"><span>Gewinn <b id="wTot">–</b></span><span>Heute <b id="wDay">–</b></span><span>ROI <b id="wRoi">–</b></span></div>
         <svg class="wsp" id="wSp" viewBox="0 0 300 70" preserveAspectRatio="none"></svg></div>
       <div class="card botc"><div class="bh"><span class="lab">Bot</span><span class="run" id="bState">Gestoppt</span></div>
         <div class="sname"><b id="bName">–</b><span id="bRisk" class="badge nt"></span></div>
         <div class="chips" id="bChips"></div>
-        <div class="btns" style="margin-top:14px"><button class="b go" id="bRun">▶ Bot starten</button><button class="b sec" data-goto="cfg">Strategie ändern</button></div></div>
-      <div class="card posc"><div class="bh"><span class="lab">Offene Positionen</span><a href="#trades" class="sm">Alle →</a></div><div id="qOpen"></div></div>
+        <div class="spd" id="bSpd" hidden><span class="lab">Demo-Tempo</span><div id="bSpdB"></div><small class="mut" id="bSpdT"></small></div>
+        <div class="btns" style="margin-top:14px"><button class="b go" id="bRun">▶ Bot starten</button><button class="b sec" data-goto="strat">Strategie</button></div></div>
+      <div class="card posc"><div class="bh"><span class="lab">Nächste Wetten</span><a href="#bets" class="sm">Alle →</a></div><div id="qOpen"></div></div>
     </div>
-    <h2 class="sec2">Dein Bot-Team <span class="mut sm" style="font-weight:400">6 Bots arbeiten für deine Strategie</span></h2>
+    <h2 class="sec2">🔥 Top Value gerade <a href="#value" class="sm" style="font-weight:500">Alle →</a></h2>
+    <div class="slips" id="qVal"></div>
+    <h2 class="sec2">Dein Bot-Team <span class="mut sm" style="font-weight:400">6 Bots arbeiten zusammen</span></h2>
     <div class="bots" id="bots"></div>
     <div class="kg">
       <div class="kc"><span><span class="dotg"></span><b style="color:#fff">Aktuelle Aktivitäten</b></span><div class="acti" id="acti"></div></div>
       <div class="kc green"><span>Trefferquote</span><b id="kWin">–</b><small class="mut" id="kN"></small></div>
-      <div class="kc purple"><span>Profit-Faktor</span><b id="kPf">–</b><small class="mut">über 1 = profitabel</small></div>
-      <div class="kc blue"><span>Schatten-Test</span><b id="kSh" style="font-size:17px">–</b><small class="mut" id="kSh2"></small><img class="abot" id="abot" alt=""></div>
+      <div class="kc gold"><span>ROI (Rendite pro Einsatz)</span><b id="kRoi">–</b><small class="mut">Profis: +2 bis +5 %</small></div>
+      <div class="kc blue"><span>Closing Line Value</span><b id="kClv">–</b><small class="mut" id="kClv2">über 0 = echte Value Bets</small></div>
     </div>
   </section>
 
-  <!-- STRATEGIE -->
-  <section class="tab" id="t-cfg">
-    <div class="head"><div><h1>Strategie</h1><p>Wähle, wie dein Bot handelt. Es ist immer genau eine Strategie aktiv.</p></div></div>
-    <div class="spick" id="sPick"></div>
-    <div class="card">
-      <h2>Einstellungen: <span id="fName"></span></h2>
-      <div id="sForm"></div>
-      <div class="btns"><button class="b" id="bSave">Speichern</button><button class="b sec" id="bDef">Auf Standard zurücksetzen</button></div>
-    </div>
+  <!-- VALUE -->
+  <section class="tab" id="t-value">
+    <div class="head"><div><h1>Value Bets</h1><p>Quoten, die höher sind als die faire Quote – nur diese Wetten lohnen sich auf lange Sicht.</p></div><button class="b sec mini" id="bScan">↻ Jetzt scannen</button></div>
+    <div class="chipf" id="vf"></div>
+    <div class="slips" id="vList"></div>
+    <div class="card" style="margin-top:18px"><h2>So findet der Bot Value</h2>
+      <span class="formula">Faire Quote = Pinnacle-Quote ohne Buchmacher-Marge</span>
+      <span class="formula">Vorteil = Wahrscheinlichkeit × Quote − 1</span>
+      <span class="formula">Einsatz = Kelly × Bruchteil, gedeckelt</span>
+      <p class="mut sm" style="margin:10px 0 0">Pinnacle gilt als „schärfster“ Buchmacher der Welt: kleine Marge, Profis als Kunden, Quoten sehr nah an der Wahrheit. Bietet ein anderer Buchmacher mehr, ist das ein Fehler, den der Bot ausnutzt. Ohne Pinnacle-Quote nimmt er den Durchschnitt aller Buchmacher.</p></div>
   </section>
 
-  <!-- TRADES -->
-  <section class="tab" id="t-trades">
-    <div class="head"><div><h1>Trades</h1><p>Deine Positionen, beobachtete Coins und dein Verlauf.</p></div></div>
-    <div class="cols">
-      <div class="card"><h2>Offene Positionen <span id="cOpen" class="badge nt">0</span></h2><div id="open"></div></div>
-      <div class="card"><h2>Beobachtete Coins <span id="cSeen" class="badge nt">0</span></h2><div id="feed" class="scroll"></div></div>
-    </div>
-    <div class="card" style="margin-top:18px"><h2>Verlauf</h2><div id="hist" class="scroll"></div></div>
+  <!-- WETTEN -->
+  <section class="tab" id="t-bets">
+    <div class="head"><div><h1>Wetten</h1><p>Offene Wettscheine, Kalender und Verlauf.</p></div></div>
+    <h2>Offene Wetten <span id="cOpen" class="badge nt">0</span> <span class="mut sm" style="font-weight:400" id="cOpenS"></span></h2>
+    <div class="slips" id="open"></div>
+    <div class="card" style="margin-top:18px"><h2>Kalender <span class="mut sm" style="font-weight:400">Gewinn/Verlust pro Tag</span></h2>
+      <div class="calnav"><button id="calP">‹</button><b id="calT">–</b><button id="calN">›</button></div>
+      <div class="calsum" id="calS"></div><div class="cal" id="cal"></div><div class="caldet" id="calD"></div></div>
+    <div class="card"><h2>Verlauf</h2><div id="hist" class="scroll"></div></div>
   </section>
 
   <!-- CHAT -->
@@ -289,46 +305,49 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
     <div class="card"><div class="filters" id="filters"></div><div class="chat" id="chat"></div></div>
   </section>
 
-  <!-- ANALYTICS -->
+  <!-- STRATEGIE & ANALYSE -->
   <section class="tab" id="t-strat">
-    <div class="head"><div><h1>Analytics</h1><p>Wie gut läuft deine Strategie? <span id="accB" class="badge nt"></span></p></div></div>
+    <div class="head"><div><h1>Strategie &amp; Analyse</h1><p>Wähle ein Profil. Die anderen laufen unsichtbar im Schatten-Test mit. <span id="accB" class="badge nt"></span></p></div></div>
+    <div class="spick" id="sPick"></div>
     <div class="cols">
       <div class="card" id="sDet"></div>
-      <div class="card"><h2>Feintuning-Labor</h2><div class="mut sm" style="margin:-6px 0 8px">Deine Strategie läuft unsichtbar mit leicht veränderten Werten mit. Ab ca. 20 Trades je Variante aussagekräftig – vorher ist es Zufall.</div><div id="tune"></div></div>
-      <div class="card"><h2>Filter-Statistik</h2><div class="mut sm" style="margin:-6px 0 8px">Was wurde aus Coins, die dein Analyst abgelehnt hat? Viele Verdoppler = Filter ist evtl. zu streng. Wenige = Filter schützt dich.</div><div id="fstat"></div></div>
-      <div class="card"><h2>Schatten-Test</h2><div class="mut sm" style="margin:-6px 0 8px">Alle Strategien laufen unsichtbar mit Standard-Einstellungen und eigenem Spielgeld mit – ohne Einfluss auf deine Wallet. So siehst du, ob ein Wechsel sich lohnen würde.</div><div id="cmp"></div></div>
+      <div class="card"><h2>Schatten-Test</h2><div class="mut sm" style="margin:-6px 0 8px">Alle Profile wetten mit Standard-Einstellungen und eigenem Spielgeld mit – ohne Einfluss auf deine Bankroll.</div><div id="cmp"></div></div>
     </div>
+    <div class="card" style="margin-top:18px"><h2>Einstellungen: <span id="fName"></span></h2><div id="sForm"></div>
+      <div class="btns"><button class="b" id="bSave">Speichern</button><button class="b sec" id="bDef">Auf Standard zurücksetzen</button></div></div>
   </section>
 
   <!-- EINSTELLUNGEN -->
   <section class="tab" id="t-set">
-    <div class="head"><div><h1>Einstellungen</h1><p>Wallet, Risiko, Kosten und App.</p></div></div>
+    <div class="head"><div><h1>Einstellungen</h1><p>Konto, Sportarten, Quoten-Daten und App.</p></div></div>
     <div class="cols">
       <div class="card">
-        <h2>Wallet &amp; Risiko</h2><div class="grid" id="gRisk"></div>
-        <h3 class="sub">Ausführung &amp; Kosten</h3><div class="grid" id="gCost"></div>
-        <h3 class="sub">Daten</h3><div class="grid" id="gData"></div><div class="mut sm" id="costInfo" style="margin-top:8px"></div>
+        <h2>Konto &amp; Grenzen</h2><div class="grid" id="gRisk"></div>
+        <h3 class="sub">Sportarten</h3><div class="sports" id="gSport"></div>
+        <div class="grid" id="gSport2" style="margin-top:10px"></div>
+        <h3 class="sub">Quoten-Daten (The Odds API)</h3><div class="grid" id="gData"></div>
+        <div class="mut sm" style="margin-top:8px" id="credInfo"></div>
         <div class="btns"><button class="b" id="bSaveG">Speichern</button></div>
       </div>
       <div class="card">
         <h2>App</h2>
-        <div class="switch"><span>Benachrichtigungen bei Käufen, Verkäufen &amp; Alarmen<br><span class="mut sm">wenn die App im Hintergrund ist</span></span><input type="checkbox" id="optNotif"></div>
-        <div class="switch"><span>Vibration bei Trades<br><span class="mut sm">nur Android</span></span><input type="checkbox" id="optVib"></div>
+        <div class="switch"><span>Benachrichtigungen bei Wetten &amp; Ergebnissen<br><span class="mut sm">wenn die App im Hintergrund ist</span></span><input type="checkbox" id="optNotif"></div>
+        <div class="switch"><span>Vibration bei Ergebnissen<br><span class="mut sm">nur Android</span></span><input type="checkbox" id="optVib"></div>
         <div class="switch"><span>Als App installieren<br><span class="mut sm" id="instState">–</span></span><button class="b mini installBtn" hidden>Installieren</button></div>
         <div class="mut sm" style="margin-top:6px" id="appInfo"></div>
-        <h3 class="sub">Wallet zurücksetzen</h3>
-        <p class="mut sm" style="margin-top:0">Setzt die Wallet des aktuellen Kontos auf das Startguthaben zurück und löscht Trades, Chat und Zähler. Deine Strategie und Einstellungen bleiben.</p>
-        <div class="btns" style="margin-top:0"><button class="b red" id="bResA">Wallet zurücksetzen</button></div>
+        <h3 class="sub">Konto zurücksetzen</h3>
+        <p class="mut sm" style="margin-top:0">Setzt die Bankroll des aktuellen Kontos auf das Startkapital zurück und löscht alle Wetten, Statistiken und den Chat. Profil und Einstellungen bleiben.</p>
+        <div class="btns" style="margin-top:0"><button class="b red" id="bResA">Konto zurücksetzen</button></div>
         <h3 class="sub">So arbeitet das Team</h3>
-        <span class="formula">Scout: findet Launches, lernt Smart-Money-Wallets</span>
-        <span class="formula">Analyst: prüft Momentum, Holder, Dev, Bundle, Bots</span>
-        <span class="formula">Risiko: Plätze, Guthaben, Tageslimit</span>
-        <span class="formula">Händler: Ausführung mit Verzögerung, Gebühr, Preiswirkung</span>
-        <span class="formula">Wächter: Stop = max(Einstieg × (1 − SL), Hoch × (1 − Trail))</span>
-        <span class="formula">Coach: Auswertung + Schatten-Test alle 5 Min.</span>
+        <span class="formula">Quoten-Scout: Quoten von 10+ Buchmachern laden</span>
+        <span class="formula">Analyst: Marge rausrechnen → faire Quote</span>
+        <span class="formula">Kelly-Rechner: Einsatz = Vorteil ÷ (Quote − 1) × Bruchteil</span>
+        <span class="formula">Wett-Platzierer: beste Quote, max. 1 Wette pro Spiel</span>
+        <span class="formula">Schiedsrichter: Ergebnisse holen, abrechnen</span>
+        <span class="formula">Coach: CLV, ROI, Schatten-Test</span>
       </div>
     </div>
-    <div class="mut sm" style="margin-top:14px">Paper-Trading mit Live-Daten von PumpPortal. Kein echtes Geld, keine Gewinngarantie.</div>
+    <div class="mut sm" style="margin-top:14px">Paper-Betting mit Spielgeld. Keine echten Wetten, keine Wettempfehlung, keine Gewinngarantie. Glücksspiel kann süchtig machen – Hilfe: check-dein-spiel.de · BZgA 0800 1 37 27 00.</div>
   </section>
 </main>
 </div>
@@ -336,29 +355,28 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
 <div class="toasts" id="toasts"></div>
 <div class="modal" id="iosModal" hidden><div class="box"><h2>App auf dem iPhone installieren</h2>
   <ol><li>Unten in Safari auf <b>Teilen</b> tippen (Quadrat mit Pfeil)</li><li><b>„Zum Home-Bildschirm“</b> wählen</li><li>Oben rechts <b>„Hinzufügen“</b></li></ol>
-  <p class="mut sm">Danach startet MemeSniper im Vollbild wie eine echte App – mit eigenem Icon und Startbildschirm.</p>
+  <p class="mut sm">Danach startet WettBot im Vollbild wie eine echte App – mit eigenem Icon und Startbildschirm.</p>
   <button class="b" id="iosOk" style="width:100%">Alles klar</button></div></div>
 
 <script>
 {
 const IMG=/*BOTIMG*/{};
-const AG={scout:{n:'Scout',r:'Sucht neue Coins'},analyst:{n:'Analyst',r:'Prüft Momentum & Holder'},risk:{n:'Risiko-Manager',r:'Gibt Einsätze frei'},trader:{n:'Händler',r:'Führt Orders aus'},guard:{n:'Wächter',r:'Bewacht Stops & Rugs'},coach:{n:'Coach',r:'Wertet aus, gibt Tipps'}};
+const AG={scout:{n:'Quoten-Scout',r:'Sammelt Quoten der Buchmacher'},analyst:{n:'Analyst',r:'Berechnet faire Quoten'},risk:{n:'Kelly-Rechner',r:'Bestimmt den Einsatz'},trader:{n:'Wett-Platzierer',r:'Setzt die Wetten'},guard:{n:'Schiedsrichter',r:'Rechnet Ergebnisse ab'},coach:{n:'Coach',r:'CLV, ROI & Tipps'}};
 const ORDER=['scout','analyst','risk','trader','guard','coach'];
+const EMO={soccer:'⚽',basketball:'🏀',americanfootball:'🏈',icehockey:'🏒',tennis:'🎾'};
+const SC={soccer:'#10b981',basketball:'#f97316',americanfootball:'#a16207',icehockey:'#38bdf8',tennis:'#facc15'};
 const P=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const I={
  dash:P('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
- trades:P('<path d="M4 7h13l-3-3M20 17H7l3 3"/>'),
+ value:P('<path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/>'),
+ bets:P('<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
  chat:P('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>'),
  strat:P('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
- cfg:P('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),
  set:P('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
  coins:P('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'),
- rocket:P('<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A13 13 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>'),
- fire:P('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3a2.5 2.5 0 0 0 2.5 2.8z"/>'),
  list:P('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'),
  check:P('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),
  x:P('<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'),
- block:P('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'),
  slot:P('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'),
  clock:P('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
  trend:P('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'),
@@ -366,45 +384,38 @@ const I={
  alert:P('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/>'),
  up:P('<path d="M12 19V5M5 12l7-7 7 7"/>'),
  brain:P('<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-2zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>'),
- acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>'),
- arrow:P('<path d="M5 12h14M13 6l6 6-6 6"/>')};
-const TABS=[['dash','Dashboard'],['cfg','Strategie'],['trades','Trades'],['chat','Team-Chat'],['strat','Analytics'],['set','Einstellungen']];
-const GL={start:'Startguthaben der Wallet (◎, gilt ab Zurücksetzen)',maxOpen:'Max. gleichzeitig offene Positionen',delay:'Ausführungs-Verzögerung (ms)',slip:'Zusätzliche Slippage je Seite (%)',fee:'Pump-Gebühr je Seite (%)',prio:'Netzwerk-/Priority-Fee je Tx (◎)',dayLoss:'Tagesverlust-Limit (◎, 0 = aus)',streakN:'Verlustserien-Bremse: nach X Verlusten (0 = aus)',streakPause:'… so viele Minuten Pause',black:'Blacklist-Wörter (Komma)',apiKey:'PumpPortal API-Key (für Live-Trades nötig, bleibt nur in diesem Browser)'};
-const SL={stake:'Einsatz je Trade (◎)',sizeByScore:'Einsatz nach Qualität (1 = an: 50–150 % je nach Signalstärke)',
- minAge:'Min. Alter des Coins (s)',maxAge:'Max. Alter des Coins (s)',minMc:'Min. Market Cap (◎)',maxMc:'Max. Market Cap (◎)',
- win:'Momentum-Fenster (s)',minBuyers:'Min. versch. Käufer gesamt',minRatio:'Min. Käufe ÷ Verkäufe im Fenster',minNet:'Min. Netto-Zufluss im Fenster (◎)',minAvgBuy:'Min. Ø Kaufgröße (◎)',minSmart:'Min. Smart-Money-Wallets (0 = egal)',
- minAccel:'Beschleunigung: Zufluss letzte 15 s ÷ davor (0 = aus, z. B. 1)',minHolderRate:'Min. neue Holder pro Minute (0 = aus)',dipBuy:'Dip-Kauf: erst nach Rücksetzer vom Hoch (%, 0 = aus)',
- maxTop:'Max. Anteil größter Holder (%)',maxTop10:'Max. Anteil Top-10-Holder (%)',maxDevPct:'Max. Dev-Anteil (%)',maxBundle:'Max. Bundle-/Sniper-Anteil am Start (%)',maxMicro:'Max. Anteil Mini-Käufe/Bots (%)',maxDev:'Max. Dev-Erstkauf (◎)',
- devBlock:'Dev-Blacklist: bekannte Rugger sperren (1 = an)',maxDevLaunches:'Max. Launches des Devs pro Stunde (0 = egal)',reqSocials:'Website/X/Telegram nötig (1 = an)',minMarket:'Markt-Filter: min. % heiße Coins (0 = aus)',
- sl:'Start-Stop-Loss (%)',trail:'Trailing-Abstand vor Teilverkauf (%)',trailDecay:'Zeit-Trailing: Abstand enger um % pro Minute (0 = aus)',
- ptp:'Gewinnleiter Stufe 1: bei Gewinn (%, 0 = aus)',ptpPct:'Stufe 1: Anteil verkaufen (%)',ptp2:'Stufe 2: bei Gewinn (%, 0 = aus)',ptp2Pct:'Stufe 2: Anteil vom Rest (%)',trail2:'Trailing-Abstand nach Stufe 1 (%)',
- sellPressure:'Verkaufsdruck-Ausstieg: Verkäufe ÷ Käufe (0 = aus)',tp:'Komplett-Verkauf bei (%, 0 = aus)',gradExit:'Verkauf bei Bonding-Curve-% (0 = aus)',stall:'Raus, wenn so lange kein Kauf (s, 0 = aus)',maxHold:'Max. Haltezeit (s, 0 = aus)'};
+ acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>')};
+const TABS=[['dash','Dashboard','Start'],['value','Value Bets','Value'],['bets','Wetten','Wetten'],['chat','Team-Chat','Chat'],['strat','Strategie','Strategie'],['set','Einstellungen','Setup']];
+const GL={start:'Startkapital (€, gilt ab Zurücksetzen)',maxOpen:'Max. offene Wetten gleichzeitig',dayLoss:'Tagesverlust-Limit (€, 0 = aus)',leagues:'Fußball-Ligen (Odds-API-Keys, mit Komma)',hoursAhead:'Spiele bis X Stunden im Voraus',apiKey:'API-Key von the-odds-api.com',refreshMin:'Quoten-Scan alle X Minuten (Live)',ref:'Faire Quote aus',books:'Nur bei diesen Buchmachern wetten (leer = alle)',demoSpeed:'Demo-Tempo (Spielminuten pro Sekunde)'};
+const SL={minEdge:'Mindest-Vorteil (%)',maxEdge:'Max. Vorteil (%) – mehr = vermutlich Datenfehler',minOdds:'Mindest-Quote',maxOdds:'Höchst-Quote',kelly:'Kelly-Bruchteil (%) – 25 = ¼-Kelly',maxStakePct:'Max. Einsatz pro Wette (% der Bankroll)',minStake:'Mindest-Einsatz (€)',maxPerDay:'Max. Wetten pro Tag',draws:'Auch auf Unentschieden wetten (1 = ja)'};
+const LG=[['soccer_germany_bundesliga','Bundesliga'],['soccer_germany_bundesliga2','2. Bundesliga'],['soccer_epl','Premier League'],['soccer_spain_la_liga','La Liga'],['soccer_italy_serie_a','Serie A'],['soccer_france_ligue_one','Ligue 1'],['soccer_uefa_champs_league','Champions League'],['soccer_uefa_europa_league','Europa League']];
+const FSEC=[['Wann ist es Value?',['minEdge','maxEdge','minOdds','maxOdds','draws']],['Einsatz (Kelly)',['kelly','maxStakePct','minStake']],['Grenzen',['maxPerDay']]];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sol=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(3)+' ◎';
-const pct=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
+const eur=v=>(v<0?'−':'')+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const eurS=v=>(v>=0?'+':'−')+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const pc=v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(1).replace('.',',')+' %';
+const od=v=>(+v).toFixed(2).replace('.',',');
 const cls=v=>v>0?'up':v<0?'dn':'nt';
-const link=m=>/^DEMO/.test(m)?null:'https://pump.fun/coin/'+encodeURIComponent(m);
-const nm=(sym,m)=>{const l=link(m);return l?`<a href="${l}" target="_blank" rel="noopener">${esc(sym)}</a>`:`<b>${esc(sym)}</b>`};
 const hms=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000|0);return s<60?`vor ${s} s`:`vor ${s/60|0} Min.`};
+const when=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const cdn=(t,now)=>{const m=Math.round((t-now)/60000);if(m<=0)return'läuft';if(m<60)return`in ${m} Min.`;const h=Math.floor(m/60);return h<24?`in ${h} Std. ${m%60} Min.`:`in ${Math.floor(h/24)} T. ${h%24} Std.`};
 const LOCAL=window.MS_ENGINE;
-let sel='wallet',tab=ls.get('ms_tab2','dash'),filt='all',D=null,formFor='',lastId=0,first=true;
+let tab=ls.get('wb_tab','dash'),filt='all',vfilt='all',D=null,lastId=0,first=true,formS='',formG=false,calOff=0,calSel=null;
 const chat=[],Q=[],act={};
 
-/* Sparkline als SVG-Pfad */
 function spark(vals,col,W=64,H=54,fill=true){if(!vals.length)return '';const mn=Math.min(...vals),mx=Math.max(...vals),r=(mx-mn)||1;
   const pts=vals.map((v,i)=>[i/(Math.max(1,vals.length-1))*W,H-4-(v-mn)/r*(H-10)]);const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   return (fill?`<path d="${d} L${W} ${H} L0 ${H}Z" fill="${col}" opacity=".14"/>`:'')+`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
 const cum=a=>{let c=0;return a.map(v=>c+=v)};
-const trim0=a=>{const i=a.findIndex(v=>v>0);return i<0?[0,0]:[0,...a.slice(i)]};
 
 /* Navigation */
-$('nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${I[k]}<span>${l}</span></button>`).join('');
-$('bnav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${I[k]}${({dash:'Start',chat:'Chat',set:'Setup'})[k]||l}</button>`).join('');
+$('nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${I[k]}<span>${l}</span>${k==='value'?'<span class="cnt" id="nV" hidden></span>':''}</button>`).join('');
+$('bnav').innerHTML=TABS.map(([k,l,s])=>`<button data-t="${k}">${I[k]}${s}${k==='value'?'<span class="cnt" id="nV2" hidden></span>':''}</button>`).join('');
 const TABK=TABS.map(x=>x[0]);
-function show(t){if(!TABK.includes(t))t='dash';tab=t;ls.set('ms_tab2',t);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);for(const b of document.querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===t);for(const s of document.querySelectorAll('.tab'))s.classList.toggle('on',s.id==='t-'+t);scrollTo(0,0)}
+function show(t){if(!TABK.includes(t))t='dash';tab=t;ls.set('wb_tab',t);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);for(const b of document.querySelectorAll('[data-t]'))b.classList.toggle('on',b.dataset.t===t);for(const s of document.querySelectorAll('.tab'))s.classList.toggle('on',s.id==='t-'+t);scrollTo(0,0)}
 for(const n of [$('nav'),$('bnav')])n.onclick=e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)};
 
 /* Bot-Karten */
@@ -412,9 +423,8 @@ $('bots').innerHTML=ORDER.map(a=>`<div class="bc" id="bc-${a}" style="--c:var(--
   <div class="art"><img src="${IMG[a]||''}" alt="${AG[a].n}"></div>
   <div class="info"><span class="st off" id="st-${a}">Pausiert</span><h3>${AG[a].n}</h3><p class="role">${AG[a].r}</p><hr>
     <div class="stats"><ul id="ln-${a}"></ul><svg class="spk" id="sp-${a}" viewBox="0 0 64 54" preserveAspectRatio="none"></svg></div></div>
-  <div class="acts"><button class="det" data-det="${a}">Details →</button><button class="ib" data-set="1" aria-label="Einstellungen" style="color:var(--${a})">${I.set}</button></div></div>`).join('');
-$('bots').onclick=e=>{const d=e.target.closest('[data-det]');if(d){setFilt(d.dataset.det);show('chat');return}if(e.target.closest('[data-set]'))show('cfg')};
-$('abot').src=IMG.scout||'';
+  <div class="acts"><button class="det" data-det="${a}">Details →</button><button class="ib" data-goto="strat" aria-label="Strategie" style="color:var(--${a})">${I.set}</button></div></div>`).join('');
+$('bots').onclick=e=>{const d=e.target.closest('[data-det]');if(d){setFilt(d.dataset.det);show('chat')}};
 
 /* Team-Chat */
 const avatar=a=>`<img src="${IMG[a]||''}" alt="">`;
@@ -425,11 +435,11 @@ setInterval(()=>{const e=Q.shift();if(!e)return;chat.push(e);if(chat.length>250)
   if(filt==='all'||filt===e.a){const c=$('chat');if(c.firstElementChild&&c.firstElementChild.classList.contains('empty'))c.innerHTML='';c.insertAdjacentHTML('afterbegin',msgHtml(e));while(c.children.length>150)c.lastChild.remove()}
   pulse();acti()},420);
 function msgHtml(e){return `<div class="msg" style="--c:var(--${e.a})">${avatar(e.a)}<div class="bub"><div class="who"><b>${esc(AG[e.a].n)}</b>${e.s?`<span class="stg">${esc(e.s)}</span>`:''}<time>${hms(e.t)}</time></div><div class="tx">${esc(e.text)}</div></div></div>`}
-function renderChat(){const l=chat.filter(e=>filt==='all'||e.a===filt).slice(-150).reverse();$('chat').innerHTML=l.length?l.map(msgHtml).join(''):'<div class="empty">Noch keine Nachrichten.</div>'}
+function renderChat(){const l=chat.filter(e=>filt==='all'||e.a===filt).slice(-150).reverse();$('chat').innerHTML=l.length?l.map(msgHtml).join(''):'<div class="empty">Noch keine Nachrichten. Starte den Bot.</div>'}
 $('filters').innerHTML=`<button data-f="all" class="on">Alle</button>`+ORDER.map(a=>`<button data-f="${a}" style="--c:var(--${a})">${avatar(a)}${AG[a].n}</button>`).join('');
 function setFilt(f){filt=f;for(const x of $('filters').children)x.classList.toggle('on',x.dataset.f===f);renderChat()}
 $('filters').onclick=e=>{const b=e.target.closest('[data-f]');if(b)setFilt(b.dataset.f)};
-function acti(){const l=chat.slice(-3).reverse();$('acti').innerHTML=l.length?l.map(e=>`<div style="--c:var(--${e.a})">${avatar(e.a)}<p><b>${esc(AG[e.a].n)}</b>${esc(e.text)}</p><time>${ago(e.t)}</time></div>`).join(''):'<div class="mut sm">Starte Live oder Demo – dann legt das Team los.</div>'}
+function acti(){const l=chat.slice(-3).reverse();$('acti').innerHTML=l.length?l.map(e=>`<div style="--c:var(--${e.a})">${avatar(e.a)}<p><b>${esc(AG[e.a].n)}</b>${esc(e.text)}</p><time>${ago(e.t)}</time></div>`).join(''):'<div class="mut sm">Starte Demo oder Live – dann legt das Team los.</div>'}
 function pulse(){const now=Date.now();for(const a of ORDER){const el=$('bc-'+a);if(el)el.classList.toggle('act',now-(act[a]||0)<2600)}}
 setInterval(pulse,500);
 
@@ -437,114 +447,138 @@ setInterval(pulse,500);
 async function api(url,body){if(url==='/api/state')return JSON.parse(JSON.stringify(LOCAL.snapshot()));LOCAL.handle(url,body);return{ok:true}}
 let ep=null;
 async function poll(){D=await api('/api/state');if(ep!==null&&D.epoch!==ep){chat.length=0;Q.length=0;lastId=0;first=true;for(const k in act)delete act[k];renderChat()}ep=D.epoch;ingest();render()}
+const RISKC={'Niedrig':'up','Mittel':'wt','Hoch':'dn'};
 
-const RISKC={'Niedrig':'up','Mittel':'wt','Hoch':'dn','Sehr hoch':'dn'};
-const FSEC=[['Kauf',['stake','sizeByScore'],'wie viel pro Trade'],['Zeitfenster & Größe',['minAge','maxAge','minMc','maxMc'],'wann ein Coin infrage kommt'],
- ['Momentum',['win','minBuyers','minRatio','minNet','minAvgBuy','minSmart','minAccel','minHolderRate'],'wie stark der Coin laufen muss'],
- ['Einstieg',['dipBuy','minMarket'],'Timing und Marktlage'],
- ['Sicherheit',['maxTop','maxTop10','maxDevPct','maxBundle','maxMicro','maxDev','devBlock','maxDevLaunches','reqSocials'],'Schutz vor Rugs, Bundles und Bots'],
- ['Verkauf',['sl','trail','trailDecay','ptp','ptpPct','ptp2','ptp2Pct','trail2','sellPressure','tp','gradExit','stall','maxHold'],'Stop Loss, Trailing, Gewinnleiter']];
-const GSEC={gRisk:['start','maxOpen','dayLoss','streakN','streakPause'],gCost:['delay','slip','fee','prio'],gData:['apiKey','black']};
-let formS='',formG=false;
+/* Wettschein-Karten */
+function slip(v,now,kind){
+  const sp=v.sport,edge=v.edge,hot=kind==='value'&&edge>=D.W.cfg.minEdge/100;
+  const res=v.res,stamp=kind==='hist'?(res==='won'?'<span class="stamp won">GEWONNEN</span>':res==='lost'?'<span class="stamp lost">VERLOREN</span>':'<span class="stamp void">UNGÜLTIG</span>'):v.taken?'<span class="stamp taken">GESETZT</span>':'';
+  const foot=kind==='open'?`<span class="badge wt">Einsatz ${eur(v.stake)}</span><span>Gewinn möglich <b class="pos">${eur(v.stake*(v.odds-1))}</b></span>`
+    :kind==='hist'?`<span class="badge ${cls(v.pnl)}">${eurS(v.pnl)}</span>${v.score?`<span>Ergebnis <b>${esc(v.score)}</b></span>`:''}${v.clv!=null?`<span>CLV <b class="${v.clv>=0?'pos':'neg'}">${pc(v.clv)}</b></span>`:''}`
+    :`<span>Vorteil <b class="${edge>=0?'pos':'neg'}">${pc(edge)}</b></span><div class="edgebar"><i style="width:${Math.min(100,Math.max(4,edge*100/12*100))}%"></i></div>`;
+  return `<div class="slip${hot?' hot':''}" style="--sc:${SC[sp]||'#10b981'}"><div class="lg">${EMO[sp]||'🏟'} ${esc(v.league)}<time class="cd">${kind==='hist'?when(v.end):when(v.start)+(kind!=='hist'?' · '+cdn(v.start,now):'')}</time></div>
+    <div class="tm">${esc(v.home)} <span>vs</span> ${esc(v.away)}</div>
+    <div class="pk"><div><b>${esc(v.label)}</b><small>${esc(v.book)} · fair ${od(v.fairOdds)}</small></div><div class="odds">${od(v.odds)}<small>${kind==='value'?'beste Quote':'Quote'}</small></div></div>
+    <div class="ft">${foot}${stamp}</div></div>`}
+
+function renderCal(){
+  const days=D.W.days||{},fmt=v=>(v>=0?'+':'−')+(Math.abs(v)>=1000?(Math.abs(v)/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+'k':Math.round(Math.abs(v)))+'€';
+  const mx=Math.max(1,...Object.values(days).map(d=>Math.abs(d.p)));
+  const base=new Date(D.t),m=new Date(base.getFullYear(),base.getMonth()-calOff,1),y=m.getFullYear(),mo=m.getMonth(),dim=new Date(y,mo+1,0).getDate(),lead=(m.getDay()+6)%7,tk=D.clock.day;
+  $('calT').textContent=m.toLocaleDateString('de-DE',{month:'long',year:'numeric'});$('calN').disabled=calOff<=0;
+  let html=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div></div>'.repeat(lead);const keys=[];
+  for(let d=1;d<=dim;d++){const k=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=days[k];keys.push(k);
+    html+=x?`<div class="c ${k===tk?'tod':''} ${calSel===k?'sel':''}" data-k="${k}" style="background:${x.p>=0?`rgba(34,197,94,${.18+.6*Math.min(1,Math.abs(x.p)/mx)})`:`rgba(239,68,68,${.18+.6*Math.min(1,Math.abs(x.p)/mx)})`};border-color:transparent"><i style="color:#fff">${d}</i><b>${fmt(x.p)}</b><small>${x.n} W.</small></div>`
+      :`<div class="c ${k===tk?'tod':''} ${calSel===k?'sel':''}" data-k="${k}"><i>${d}</i></div>`}
+  $('cal').innerHTML=html;
+  const ds=keys.map(k=>days[k]).filter(Boolean),tot=ds.reduce((a,d)=>a+d.p,0),g=ds.filter(d=>d.p>0).length,r=ds.filter(d=>d.p<0).length;
+  $('calS').innerHTML=ds.length?[['Monat',`<b class="${tot>=0?'pos':'neg'}">${eurS(tot)}</b>`],['Grüne Tage',`<b class="pos">${g}</b>`],['Rote Tage',`<b class="neg">${r}</b>`],['Bester',`<b class="pos">${eurS(Math.max(...ds.map(d=>d.p)))}</b>`],['Schlechtester',`<b class="neg">${eurS(Math.min(...ds.map(d=>d.p)))}</b>`]].map(([k,v])=>`<span>${k} ${v}</span>`).join(''):'<span>Noch keine abgerechneten Wetten in diesem Monat</span>';
+  const d=calSel&&days[calSel];
+  if(!calSel)$('calD').innerHTML='<small class="mut">Tippe auf einen Tag für Details.</small>';
+  else if(!d)$('calD').innerHTML=`<b>${new Date(calSel).toLocaleDateString('de-DE')}</b> · keine Wetten abgerechnet`;
+  else{const tr=D.W.hist.filter(h=>h.day===calSel);$('calD').innerHTML=`<b>${new Date(calSel).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'})}</b> · <span class="badge ${cls(d.p)}">${eurS(d.p)}</span> · ${d.n} ${d.n===1?'Wette':'Wetten'} · ${d.n?Math.round(d.w/d.n*100):0} % Treffer`+tr.map(h=>`<div class="row"><div class="n"><b>${EMO[h.sport]||''} ${esc(h.home)} – ${esc(h.away)}</b><small>${esc(h.label)} @ ${od(h.odds)} · ${esc(h.score||'')}</small></div><span class="badge ${cls(h.pnl)}">${eurS(h.pnl)}</span></div>`).join('')}
+}
+
 function render(){
-  const W=D.W,st=W.stats,run=D.mode!=='off';
-  const lv=$('live');lv.className='pill live '+(D.status==='LIVE'?'on':D.mode==='demo'?'demo on':'off');
-  $('status').textContent=!navigator.onLine&&D.mode==='live'?'Offline':D.mode==='demo'?'Demo läuft':D.status==='LIVE'?'Live':run?D.status:'Gestoppt';
+  const W=D.W,st=W.stats,run=D.mode!=='off',now=D.t;
+  $('live').className='pill live '+(run?(D.mode==='demo'?'demo on':'on'):'');
+  $('status').textContent=!run?'Gestoppt':D.mode==='demo'?'Demo läuft':'Live';
   for(const b of $('acc').children)b.classList.toggle('on',b.dataset.acc===D.acct);$('acc').classList.toggle('lock',run);
-  for(const b of [$('cRun'),$('bRun')]){b.textContent=run?'■ Bot stoppen':`▶ Bot starten (${D.acct==='demo'?'Demo':'Live'})`}
+  for(const b of [$('cRun'),$('bRun')])b.textContent=run?'■ Bot stoppen':`▶ Bot starten (${D.acct==='demo'?'Demo':'Live'})`;
   $('cRun').classList.toggle('on',!run);$('bRun').classList.toggle('stop',run);
-  $('sub').textContent=`Strategie ${W.name} · ${D.acct==='demo'?'Demo-Konto (Zufallsdaten)':'Live-Konto (echte Daten)'} · läuft, solange die App offen ist.`;
-  $('warn').hidden=!D.noTrades;if(D.noTrades)$('warn').innerHTML='<b>Live-Modus bekommt keine Trade-Daten.</b> PumpPortal liefert Käufe/Verkäufe nur noch mit API-Key (Wallet mit mind. 0,02 SOL, Kosten 0,01 SOL je 10.000 Nachrichten). Ohne diese Daten kann der Bot nichts kaufen. Key unter <b>Einstellungen → Daten</b> eintragen.';
-  // Wallet
+  $('sub').textContent=`Profil „${W.name}“ · ${run&&D.clock.label?D.clock.label:(D.acct==='demo'?'Demo-Welt mit simulierten Spielen':'Live-Quoten von the-odds-api.com')+(run?'':' · Bot gestoppt')}`;
+  const nd=D.noData;$('warn').hidden=!nd;if(nd)$('warn').innerHTML=nd==='key'?'<b>Für Live-Quoten fehlt der API-Key.</b> Kostenlos auf <a href="https://the-odds-api.com" target="_blank" rel="noopener">the-odds-api.com</a> registrieren (Free-Plan, 500 Credits/Monat) → Key per E-Mail → unter <b>Einstellungen → Quoten-Daten</b> eintragen.':nd==='auth'?'<b>Der API-Key wurde abgelehnt.</b> Bitte unter Einstellungen prüfen.':'<b>Die Monats-Credits sind aufgebraucht.</b> Ab dem nächsten Monat geht es weiter – oder den Scan seltener stellen.';
   const start=D.g.start,tot=st.pnl;
-  $('kBal').textContent=st.eq.toFixed(3)+' ◎';$('kBalP').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${tot>=0?'▲':'▼'} ${pct(tot/start*100)}</span>`;
-  $('wBal').textContent=st.eq.toFixed(3)+' ◎';$('wAcc').textContent=D.acct==='demo'?'Demo':'Live';$('wAcc').className='badge '+(D.acct==='demo'?'wt':'up');
-  $('wTot').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${sol(tot)} (${pct(tot/start*100)})</span>`;$('wDay').innerHTML=`<span class="${st.today>=0?'pos':'neg'}">${sol(st.today)}</span>`;
+  $('kBal').textContent=eur(st.eq);$('kBalP').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${tot>=0?'▲':'▼'} ${pc(tot/start)}</span>`;
+  $('wBal').textContent=eur(st.eq);$('wAcc').textContent=D.acct==='demo'?'Demo':'Live';$('wAcc').className='badge '+(D.acct==='demo'?'wt':'up');
+  $('wTot').innerHTML=`<span class="${tot>=0?'pos':'neg'}">${eurS(tot)}</span>`;$('wDay').innerHTML=`<span class="${st.today>=0?'pos':'neg'}">${eurS(st.today)}</span>`;$('wRoi').innerHTML=st.n?`<span class="${st.roi>=0?'pos':'neg'}">${pc(st.roi)}</span>`:'–';
   const wc=W.curve||[];$('wSp').style.display=wc.length?'':'none';$('wSp').innerHTML=wc.length?spark([0,...wc],wc[wc.length-1]>=0?'#22c55e':'#ef4444',300,70):'';
-  // Bot-Karte
   const P0=D.PRE.find(p=>p.id===W.strat)||{},c=W.cfg;
-  $('bState').textContent=run?(W.paused?'Pause (Tageslimit)':'Läuft'):'Gestoppt';$('bState').className='run'+(run&&!W.paused?' on':'');
+  $('bState').textContent=run?(W.paused?'Pause (Tageslimit)':'Sucht Value'):'Gestoppt';$('bState').className='run'+(run&&!W.paused?' on':'');
   $('bName').textContent=W.name;$('bRisk').textContent='Risiko: '+(P0.risk||'–');$('bRisk').className='badge '+(RISKC[P0.risk]||'nt');
-  $('bChips').innerHTML=[['Einsatz',c.stake+' ◎'],['Max. Positionen',D.g.maxOpen],['Stop Loss',c.sl+' %'],['Trailing',c.trail+' %'],['Teilverkauf',c.ptp?`${c.ptpPct} % bei +${c.ptp} %`:'aus'],['Tageslimit',D.g.dayLoss?'−'+D.g.dayLoss+' ◎':'aus']].map(([k,v])=>`<span>${k} <b>${esc(v)}</b></span>`).join('');
-  $('qOpen').innerHTML=W.open.length?W.open.slice(0,4).map(p=>p.pending?`<div class="row"><div class="n"><b>${esc(p.sym)}</b><small>Kauf wird ausgeführt…</small></div><span class="badge wt">Order</span></div>`:
-    `<div class="row"><div class="n">${nm(p.sym,p.m)}<small>${p.age}s · Stop ${pct(p.sp)}</small></div><span class="badge ${cls(p.gain)}">${pct(p.gain)}</span></div>`).join(''):`<div class="empty">${run?'Der Bot sucht nach passenden Coins…':'Starte den Bot, um zu handeln.'}</div>`;
+  {const sp=+D.g.demoSpeed||60,show=D.acct==='demo';$('bSpd').hidden=!show;if(show){$('bSpdB').innerHTML=[[10,'10×'],[60,'1 Std/s'],[360,'6 Std/s'],[1440,'1 Tag/s']].map(([v,l])=>`<button data-spd="${v}" class="${v===sp?'on':''}">${l}</button>`).join('');$('bSpdT').textContent=`1 Sekunde = ${sp>=1440?sp/1440+' Tag':sp>=60?sp/60+' Std.':sp+' Min.'} Spielzeit`}}
+  $('bChips').innerHTML=[['Vorteil ab',c.minEdge+' %'],['Quoten',od(c.minOdds)+'–'+od(c.maxOdds)],['Kelly',c.kelly+' %'],['Max. Einsatz',c.maxStakePct+' %'],['Offen',W.bets.length+'/'+D.g.maxOpen],['Im Spiel',eur(st.openSt)]].map(([k,v])=>`<span>${k} <b>${esc(v)}</b></span>`).join('');
+  $('qOpen').innerHTML=W.bets.length?W.bets.slice(0,4).map(b=>`<div class="row"><div class="n"><b>${EMO[b.sport]||''} ${esc(b.label)}</b><small>${esc(b.home)} – ${esc(b.away)} · ${cdn(b.start,now)}</small></div><div><b class="gold">${od(b.odds)}</b><small>${eur(b.stake)}</small></div></div>`).join(''):`<div class="empty">${run?'Der Bot wartet auf Value…':'Starte den Bot, um zu wetten.'}</div>`;
+  // Value
+  const vals=D.value,vmin=vals.filter(v=>v.edge>=c.minEdge/100);
+  for(const id of ['nV','nV2']){const el=$(id);if(el){el.hidden=!vmin.length;el.textContent=vmin.length}}
+  $('qVal').innerHTML=vals.length?vals.slice(0,3).map(v=>slip(v,now,'value')).join(''):`<div class="card empty" style="margin:0">${run?'Erster Scan läuft gleich…':'Noch kein Scan – starte den Bot.'}</div>`;
+  const sps=[...new Set(vals.map(v=>v.sport))];
+  $('vf').innerHTML=`<button data-vf="all" class="${vfilt==='all'?'on':''}">Alle (${vals.length})</button>`+sps.map(s=>`<button data-vf="${s}" class="${vfilt===s?'on':''}">${EMO[s]} ${esc(D.SPORTS[s])} (${vals.filter(v=>v.sport===s).length})</button>`).join('');
+  const vl=vals.filter(v=>vfilt==='all'||v.sport===vfilt);
+  $('vList').innerHTML=vl.length?vl.map(v=>slip(v,now,'value')).join(''):'<div class="card empty" style="margin:0">Gerade keine Quote über der fairen Quote. Value Bets sind selten – Geduld gehört dazu.</div>';
   // Bot-Team
-  const now=Date.now();
+  const tnow=Date.now();
   for(const a of ORDER){const ag=D.agents[a];if(!ag)continue;
-    const el=$('st-'+a),recent=now-(ag.last||0)<60000;
+    const el=$('st-'+a),recent=tnow-(ag.last||0)<60000;
     if(!run){el.className='st off';el.textContent='Pausiert'}else if(recent){el.className='st';el.textContent='Aktiv'}else{el.className='st idle';el.textContent='Bereit'}
     $('ln-'+a).innerHTML=ag.lines.map(([ic,t,v])=>`<li>${I[ic]||''}<span${v!=null?` class="${v>=0?'pos':'neg'}"`:''}>${esc(t)}</span></li>`).join('');
-    $('sp-'+a).innerHTML=spark(cum(trim0(ag.spark)),getComputedStyle(document.documentElement).getPropertyValue('--'+a).trim())}
-  // Kennzahlen
-  $('kWin').textContent=st.n?Math.round(st.win)+' %':'–';$('kN').textContent=`${st.n} abgeschlossene Trades`;
-  $('kPf').innerHTML=st.n?`<span class="${st.pf>=1?'pos':'neg'}">${st.pf.toFixed(2)}</span>`:'–';
-  const shs=[...D.shadows].filter(x=>x.stats.n>0).sort((a,b)=>b.stats.pnl-a.stats.pnl);
-  $('kSh').textContent=shs.length?shs[0].name:'sammelt Daten';$('kSh2').textContent=shs.length?`führt mit ${sol(shs[0].stats.pnl)}`:'alle Strategien testen unsichtbar mit';
+    $('sp-'+a).innerHTML=ag.spark.length?spark(cum([0,...ag.spark]),getComputedStyle(document.documentElement).getPropertyValue('--'+a).trim()):''}
+  $('kWin').textContent=st.n?Math.round(st.win)+' %':'–';$('kN').textContent=`${st.n} Wetten · Ø Quote ${st.n?od(st.avgOdds):'–'}`;
+  $('kRoi').innerHTML=st.n?`<span class="${st.roi>=0?'pos':'neg'}">${pc(st.roi)}</span>`:'–';
+  $('kClv').innerHTML=st.clv!=null?`<span class="${st.clv>=0?'pos':'neg'}">${pc(st.clv)}</span>`:'–';$('kClv2').textContent=st.clv!=null?`${Math.round(st.clvPos*100)} % schlagen die Schlussquote`:'über 0 = echte Value Bets';
   acti();
-  // Strategie-Auswahl
+  // Wetten
+  $('cOpen').textContent=W.bets.length;$('cOpenS').textContent=W.bets.length?`· ${eur(st.openSt)} im Spiel`:'';
+  $('open').innerHTML=W.bets.length?W.bets.map(b=>slip(b,now,'open')).join(''):'<div class="card empty" style="margin:0">Keine offenen Wetten.</div>';
+  renderCal();
+  $('hist').innerHTML=W.hist.length?W.hist.map(h=>`<div class="row"><div class="n"><b>${EMO[h.sport]||''} ${esc(h.home)} – ${esc(h.away)} ${h.score?`<span class="mut">${esc(h.score)}</span>`:''}</b><small>${esc(h.label)} @ ${od(h.odds)} (fair ${od(h.fairOdds)}) · ${esc(h.book)} · Einsatz ${eur(h.stake)}${h.clv!=null?` · CLV ${pc(h.clv)}`:''} · ${when(h.end)}</small></div><span class="badge ${h.res==='void'?'nt':cls(h.pnl)}">${h.res==='void'?'ungültig':eurS(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine abgerechneten Wetten</div>';
+  // Strategie
+  $('accB').textContent=D.acct==='demo'?'Demo-Konto':'Live-Konto';$('accB').className='badge '+(D.acct==='demo'?'wt':'up');
   $('sPick').innerHTML=D.PRE.map(p=>{const sh=D.shadows.find(x=>x.id===p.id),t=sh?sh.stats:{n:0},on=p.id===W.strat;
     return `<div class="sp${on?' on':''}" data-pick="${p.id}"><div class="meta"><span class="badge ${RISKC[p.risk]||'nt'}">Risiko: ${esc(p.risk)}</span>${on?'<span class="badge up">✓ Aktiv</span>':''}</div>
     <h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
-    <div class="meta"><span>Schatten-Test: ${t.n?`<b class="${t.pnl>=0?'pos':'neg'}">${sol(t.pnl)}</b> · ${t.n} Trades`:'noch keine Trades'}</span></div>
-    ${on?'':`<button class="b sec mini pick">Diese Strategie wählen</button>`}</div>`}).join('');
-  // Trades
-  $('cOpen').textContent=W.open.length;
-  $('open').innerHTML=W.open.length?W.open.map(p=>p.pending?`<div class="row"><div class="n"><b>${esc(p.sym)}</b><small>Kauf über ${p.stake} ◎ wird ausgeführt…</small></div><span class="badge wt">Order</span></div>`:
-    `<div class="row"><div class="n">${nm(p.sym,p.m)}<small>${p.stake} ◎ · ${p.age}s · Hoch ${pct(p.hp)} · Wert ${p.val.toFixed(3)} ◎<br><span class="badge ${p.sp>=0?'up':'wt'}">Stop ${pct(p.sp)}</span>${p.part?' <span class="badge up">Teil gesichert</span>':''}${p.busy?' <span class="badge wt">Order</span>':''}</small></div>
-    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(p.gain)}">${pct(p.gain)}</span><button class="b sec mini" data-sell="${esc(p.m)}">Verkaufen</button></div></div>`).join(''):'<div class="empty">Keine offenen Positionen</div>';
-  $('cSeen').textContent=D.watched+' / '+D.seen;
-  $('feed').innerHTML=D.feed.length?D.feed.map(t=>{const b=t.devSold?'<span class="badge dn">Dev verkauft</span>':t.mine?'<span class="badge up">gekauft</span>':'<span class="badge nt">beobachtet</span>';
-    return `<div class="row"><div class="n">${nm(t.sym,t.m)}<small>${t.age}s · MC ${(+t.mc).toFixed(0)} ◎ · ${t.buyers} Käufer · Netto 30s ${t.net>=0?'+':''}${t.net.toFixed(1)} ◎ · Top ${t.top.toFixed(0)}% · Bundle ${t.bundle.toFixed(0)}% · Kurve ${t.prog.toFixed(0)}%${t.smart?` · ${t.smart} Smart`:''}</small></div>${b}</div>`}).join(''):'<div class="empty">Noch keine Coins.</div>';
-  $('hist').innerHTML=W.hist.length?W.hist.map(h=>`<div class="row"><div class="n"><b>${esc(h.sym)}</b><small>${esc(h.why)} · ${h.hold}s · ${new Date(h.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div><span class="badge ${cls(h.pnl)}">${pct(h.pct)} · ${sol(h.pnl)}</span></div>`).join(''):'<div class="empty">Noch keine Trades</div>';
-  // Analytics
-  $('accB').textContent=D.acct==='demo'?'Demo-Konto':'Live-Konto';$('accB').className='badge '+(D.acct==='demo'?'wt':'up');
-  const cv=W.curve||[],robust=st.n>=20?(st.ex3<0?'<span class="badge dn">Glückstreffer-abhängig</span>':'<span class="badge up">robust</span>'):'<span class="badge nt">zu wenig Trades</span>';
-  const curve=cv.length>1?`<svg class="spark" viewBox="0 0 600 130" preserveAspectRatio="none">${spark([0,...cv],(cv[cv.length-1]>=0?'#22c55e':'#ef4444'),600,130)}</svg><div class="mut sm">Gewinn-Kurve über ${st.n} abgeschlossene Trades</div>`:'<div class="empty">Kurve erscheint nach den ersten Trades.</div>';
-  $('sDet').innerHTML=`<h2>${esc(W.name)} ${robust}</h2><div class="hero"><div class="kpi"><span>Wallet</span><b>${st.eq.toFixed(3)}</b></div><div class="kpi"><span>Trefferquote</span><b>${st.n?Math.round(st.win)+'%':'–'}</b></div><div class="kpi"><span>Profit-Faktor</span><b>${st.n?st.pf.toFixed(2):'–'}</b></div></div>
-  <div class="hero" style="margin-top:12px"><div class="kpi"><span>Ø Gewinn / Verlust</span><b style="font-size:15px"><span class="pos">${st.aw.toFixed(3)}</span> / <span class="neg">${st.al.toFixed(3)}</span></b></div><div class="kpi"><span>Ohne Top-3-Trades</span><b class="${st.ex3>=0?'pos':'neg'}" style="font-size:16px">${sol(st.ex3)}</b></div><div class="kpi"><span>Max. Rückgang</span><b style="font-size:16px">${W.maxDD.toFixed(3)} ◎</b></div></div>${curve}`;
-  const mx=Math.max(0.001,...D.shadows.map(s=>Math.abs(s.stats.pnl)));
-  $('cmp').innerHTML=D.shadows.map(q=>{const t=q.stats,on=q.id===W.strat;return `<div class="row"><div class="n"><b>${esc(q.name)}${on?' <span class="badge up">deine</span>':''}</b><small>${t.n} Trades · ${t.n?Math.round(t.win)+' %':'–'} · PF ${t.n?t.pf.toFixed(2):'–'} · DD ${q.maxDD.toFixed(2)} ◎</small><div class="bar"><i style="width:${Math.abs(t.pnl)/mx*100}%;background:${t.pnl>=0?'var(--g)':'var(--r)'}"></i></div></div>
-    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(t.pnl)}">${sol(t.pnl)}</span>${on?'':`<button class="b sec mini" data-pick="${q.id}">Wechseln</button>`}</div></div>`}).join('');
-  // Feintuning-Labor
-  const tb=D.tunes.find(x=>!x.k);
-  $('tune').innerHTML=D.tunes.length?D.tunes.map(q=>{const t=q.stats,better=tb&&q.k&&t.n>=20&&tb.stats.n>=20&&t.pnl>tb.stats.pnl+0.15;
-    return `<div class="row"><div class="n"><b>${esc(q.name)}${!q.k?' <span class="badge nt">Kontrolle</span>':''}${better?' <span class="badge up">besser</span>':''}</b><small>${t.n} Trades · ${t.n?Math.round(t.win)+' %':'–'} · PF ${t.n?t.pf.toFixed(2):'–'}</small></div>
-    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(t.pnl)}">${sol(t.pnl)}</span>${q.k?`<button class="b sec mini" data-tune="${esc(q.id)}"${t.n<20?' title="Noch zu wenig Trades"':''}>Übernehmen</button>`:''}</div></div>`}).join(''):'<div class="empty">–</div>';
-  // Filter-Statistik
-  const fe=Object.entries(D.fs||{}).sort((a,b)=>b[1].n-a[1].n);
-  $('fstat').innerHTML=fe.length?fe.map(([k,r])=>{const q=r.n?r.x2/r.n*100:0;return `<div class="row"><div class="n"><b>${esc(k)}</b><small>${r.n} abgelehnt · ${r.x2} danach ×2 · ${r.x5} danach ×5</small><div class="bar"><i style="width:${Math.min(100,q*3)}%;background:${q>15?'var(--y)':'var(--g)'}"></i></div></div><span class="badge ${r.n<15?'nt':q>15?'wt':'up'}">${r.n<15?'sammelt':q>15?q.toFixed(0)+' % verpasst':'schützt'}</span></div>`}).join(''):'<div class="empty">Erscheint, sobald abgelehnte Coins ausgewertet sind (nach ein paar Minuten).</div>';
-  $('costInfo').textContent=`Live-Trade-Nachrichten bisher: ${D.tmsg.toLocaleString('de-DE')} ≈ ${D.cost.toFixed(4)} SOL API-Kosten (0,01 SOL je 10.000)`;
-  if(D.pauseUntil&&run){$('bState').textContent=`Pause (Verlustserie, ${Math.ceil((D.pauseUntil-Date.now())/60000)} Min.)`;$('bState').className='run'}
+    <div class="meta"><span>Schatten-Test: ${t.n?`<b class="${t.pnl>=0?'pos':'neg'}">${eurS(t.pnl)}</b> · ${t.n} Wetten · ROI ${pc(t.roi)}`:'noch keine Wetten'}</span></div>
+    ${on?'':`<button class="b sec mini">Dieses Profil wählen</button>`}</div>`}).join('');
+  const cv=W.curve||[];
+  const curve=cv.length>1?`<svg class="spark" viewBox="0 0 600 130" preserveAspectRatio="none">${spark([0,...cv],(cv[cv.length-1]>=0?'#22c55e':'#ef4444'),600,130)}</svg><div class="mut sm">Gewinn-Kurve über ${cv.length} Wetten</div>`:'<div class="empty">Die Kurve erscheint nach den ersten Ergebnissen.</div>';
+  const verdict=st.n<100?`<span class="badge nt">${st.n}/100 Wetten – noch Zufall</span>`:st.clv>0?'<span class="badge up">schlägt die Schlussquote</span>':'<span class="badge dn">kein Vorteil erkennbar</span>';
+  $('sDet').innerHTML=`<h2>${esc(W.name)} ${verdict}</h2><div class="hero"><div class="kpi"><span>Bankroll</span><b style="font-size:17px">${eur(st.eq)}</b></div><div class="kpi"><span>ROI</span><b class="${st.roi>=0?'pos':'neg'}">${st.n?pc(st.roi):'–'}</b></div><div class="kpi"><span>CLV</span><b class="${(st.clv||0)>=0?'pos':'neg'}">${st.clv!=null?pc(st.clv):'–'}</b></div></div>
+  <div class="hero" style="margin-top:12px"><div class="kpi"><span>Erwartet / echt</span><b style="font-size:14px">${eurS(st.expProfit)} / <span class="${st.pnl>=0?'pos':'neg'}">${eurS(st.pnl)}</span></b></div><div class="kpi"><span>Ø Vorteil · Ø Quote</span><b style="font-size:15px">${st.n?pc(st.avgEdge):'–'} · ${st.n?od(st.avgOdds):'–'}</b></div><div class="kpi"><span>Max. Rückgang</span><b style="font-size:15px">${eur(W.maxDD)}</b></div></div>${curve}
+  <p class="mut sm" style="margin:12px 0 0"><b style="color:#fff">Warum CLV wichtiger ist als Gewinn:</b> Bei ein paar Hundert Wetten entscheidet oft Glück. Schlägt deine Quote aber regelmäßig die Schlussquote kurz vor Anpfiff, hattest du echten Wert – das gleicht sich langfristig in Gewinn aus.</p>`;
+  const mx=Math.max(0.01,...D.shadows.map(s=>Math.abs(s.stats.pnl)));
+  $('cmp').innerHTML=D.shadows.map(q=>{const t=q.stats,on=q.id===W.strat;return `<div class="row"><div class="n"><b>${esc(q.name)}${on?' <span class="badge up">deins</span>':''}</b><small>${t.n} Wetten · ${t.n?Math.round(t.win)+' %':'–'} Treffer · ROI ${t.n?pc(t.roi):'–'} · CLV ${t.clv!=null?pc(t.clv):'–'}</small><div class="bar"><i style="width:${Math.abs(t.pnl)/mx*100}%;background:${t.pnl>=0?'var(--g)':'var(--r)'}"></i></div></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(t.pnl)}">${eurS(t.pnl)}</span>${on?'':`<button class="b sec mini" data-pick="${q.id}">Wechseln</button>`}</div></div>`}).join('');
   if(formS!==W.strat)form();if(!formG)gform();
+  $('credInfo').innerHTML=`Kostenloser Key: <a href="https://the-odds-api.com" target="_blank" rel="noopener">the-odds-api.com</a> → „Get API Key“ → Free-Plan (500 Credits/Monat). Ein Scan kostet 1 Credit pro Liga/Turnier${D.credits.keys?` (gerade ${D.credits.keys})`:''}. Mit deinen Einstellungen ≈ <b style="color:${D.credits.perMonth>500?'var(--y)':'var(--g)'}">${D.credits.perMonth} Credits/Monat</b>${D.credits.perMonth>500?' – mehr als der Free-Plan, Scan seltener stellen':''}. ${D.credits.rem!=null?`Übrig: <b>${D.credits.rem}</b>. `:''}Der Key bleibt nur in diesem Browser.`;
 }
-const inp=(p,k,lb,v)=>`<div${k==='apiKey'?' style="grid-column:1/-1"':''}><label for="${p}${k}">${esc(lb)}</label><input id="${p}${k}" ${k==='black'?'':k==='apiKey'?'type="password" autocomplete="off" spellcheck="false"':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
+const inp=(p,k,lb,v,txt)=>`<div${txt?' style="grid-column:1/-1"':''}><label for="${p}${k}">${esc(lb)}</label><input id="${p}${k}" ${k==='apiKey'?'type="password" autocomplete="off" spellcheck="false"':txt?'autocomplete="off" spellcheck="false"':'type="number" step="any" inputmode="decimal"'} value="${esc(v)}"></div>`;
 function form(){const W=D.W;formS=W.strat;$('fName').textContent=W.name;
-  $('sForm').innerHTML=FSEC.map(([t,ks,h])=>`<div class="fsec"><h3>${t} <span class="hint">${h}</span></h3><div class="grid">${ks.filter(k=>k in D.B).map(k=>inp('s_',k,SL[k]||k,W.cfg[k])).join('')}</div></div>`).join('')}
-function gform(){formG=true;for(const id in GSEC)$(id).innerHTML=GSEC[id].map(k=>inp('g_',k,GL[k]||k,D.g[k])).join('')}
+  $('sForm').innerHTML=FSEC.map(([t,ks])=>`<h3 class="sub">${t}</h3><div class="grid">${ks.map(k=>inp('s_',k,SL[k],W.cfg[k])).join('')}</div>`).join('')+'<p class="mut sm" style="margin-top:14px">Startkapital, max. offene Wetten und Tageslimit stellst du unter Einstellungen ein – sie gelten für jedes Profil.</p>'}
+function gform(){formG=true;const g=D.g;
+  $('gRisk').innerHTML=['start','maxOpen','dayLoss','hoursAhead'].map(k=>inp('g_',k,GL[k],g[k])).join('');
+  $('gSport').innerHTML=[['spSoccer','⚽ Fußball'],['spNba','🏀 NBA'],['spNfl','🏈 NFL'],['spNhl','🏒 NHL'],['spTennis','🎾 Tennis']].map(([k,l])=>`<label><input type="checkbox" id="g_${k}" ${g[k]>0?'checked':''}>${l}</label>`).join('');
+  const lg=String(g.leagues).split(',').map(x=>x.trim());
+  $('gSport2').innerHTML=`<div style="grid-column:1/-1"><label>Fußball-Ligen</label><div class="sports" style="margin-top:6px">${LG.map(([k,l])=>`<label><input type="checkbox" data-lg="${k}" ${lg.includes(k)?'checked':''}>${l}</label>`).join('')}</div></div>`;
+  $('gData').innerHTML=inp('g_','apiKey',GL.apiKey,g.apiKey,1)+inp('g_','refreshMin',GL.refreshMin,g.refreshMin)+`<div><label for="g_ref">${GL.ref}</label><select id="g_ref"><option value="pinnacle" ${g.ref==='pinnacle'?'selected':''}>Pinnacle (Profi-Standard)</option><option value="consensus" ${g.ref!=='pinnacle'?'selected':''}>Durchschnitt aller Buchmacher</option></select></div>`+inp('g_','books',GL.books+' z. B. tipico, bet365',g.books,1)}
 
 /* Aktionen */
 const act2=async(u,b)=>{await api(u,b);poll()};
-const pick=async id=>{await api('/api/strategy',{strat:id});formS='';await poll();toast(`Strategie <b>${esc(D.W.name)}</b> ist jetzt aktiv.`,null,null,3500)};
-document.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p&&p.dataset.pick!==D.W.strat){if(e.target.closest('button')||p.classList.contains('sp'))pick(p.dataset.pick)}
+const pick=async id=>{await api('/api/strategy',{strat:id});formS='';await poll();toast(`Profil <b>${esc(D.W.name)}</b> ist jetzt aktiv.`,null,null,3500)};
+document.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p&&D&&p.dataset.pick!==D.W.strat)pick(p.dataset.pick);
   const gt=e.target.closest('[data-goto]');if(gt)show(gt.dataset.goto)});
-$('open').onclick=e=>{const b=e.target.closest('[data-sell]');if(b)act2('/api/sell',{mint:b.dataset.sell})};
-$('tune').onclick=async e=>{const b=e.target.closest('[data-tune]');if(!b)return;const q=D.tunes.find(x=>x.id===b.dataset.tune);if(q&&q.stats.n<20&&!confirm('Diese Variante hat erst '+q.stats.n+' Trades – das kann Zufall sein. Trotzdem übernehmen?'))return;await act2('/api/tune',{id:b.dataset.tune});formS='';toast('Feintuning übernommen ✓',null,null,3000)};
+$('vf').onclick=e=>{const b=e.target.closest('[data-vf]');if(b){vfilt=b.dataset.vf;render()}};
+$('bScan').onclick=()=>{if(!D||D.mode==='off'){toast('Erst den Bot starten.',null,null,2500);return}if(D.mode==='live'&&!confirm('Ein Scan kostet Credits (1 pro Liga). Jetzt scannen?'))return;act2('/api/scan',{});toast('Scan gestartet…',null,null,2000)};
 $('bSave').onclick=async()=>{const cfg={};for(const k in D.B){const el=$('s_'+k);if(el)cfg[k]=el.value}
   await act2('/api/config',{cfg});formS='';$('bSave').textContent='✓ Gespeichert';setTimeout(()=>$('bSave').textContent='Speichern',1200)};
 $('bDef').onclick=async()=>{await act2('/api/default',{});formS='';render()};
-$('bSaveG').onclick=async()=>{const g={};for(const k in D.G0){const el=$('g_'+k);if(el)g[k]=el.value}
+$('bSaveG').onclick=async()=>{const g={};for(const k in D.G0){const el=$('g_'+k);if(!el)continue;g[k]=el.type==='checkbox'?(el.checked?1:0):el.value}
+  g.leagues=[...document.querySelectorAll('[data-lg]')].filter(x=>x.checked).map(x=>x.dataset.lg).join(',');
   await act2('/api/config',{g});formG=false;$('bSaveG').textContent='✓ Gespeichert';setTimeout(()=>$('bSaveG').textContent='Speichern',1200)};
 function confirmBtn(b,fn){const txt=b.textContent;let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;b.textContent=txt},3000);return}armed=false;b.textContent=txt;fn()}}
 confirmBtn($('bResA'),()=>act2('/api/reset',{}));
 $('acc').onclick=e=>{const b=e.target.closest('[data-acc]');if(!b||!D)return;if(D.mode!=='off'){toast('Erst den Bot stoppen, dann das Konto wechseln.',null,null,3000);return}first=true;lastId=0;chat.length=0;act2('/api/acc',{acc:b.dataset.acc})};
 const wake=async()=>{try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}};
-const go=m=>{if(m==='off')LOCAL.stop();else{LOCAL.start(m);wake()}ls.set('ms_mode',m);poll()};
+const go=m=>{if(m==='off')LOCAL.stop();else{LOCAL.start(m);wake()}ls.set('wb_mode',m);poll()};
 const toggleRun=()=>{if(LOCAL.mode!=='off')go('off');else go(D.acct)};
+$('bSpdB').onclick=async e=>{const b=e.target.closest('[data-spd]');if(!b)return;await api('/api/config',{g:{demoSpeed:+b.dataset.spd}});formG=false;poll()};
+$('calP').onclick=()=>{calOff++;calSel=null;renderCal()};$('calN').onclick=()=>{calOff=Math.max(0,calOff-1);calSel=null;renderCal()};
+$('cal').onclick=e=>{const c=e.target.closest('[data-k]');if(!c)return;calSel=calSel===c.dataset.k?null:c.dataset.k;renderCal()};
 $('cRun').onclick=toggleRun;$('bRun').onclick=toggleRun;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)LOCAL.flush();else{poll();if(LOCAL.mode!=='off')wake()}});
 addEventListener('pagehide',()=>LOCAL.flush());addEventListener('beforeunload',()=>LOCAL.flush());
 const h0=location.hash.slice(1);show(TABK.includes(h0)?h0:tab);addEventListener('hashchange',()=>show(location.hash.slice(1)));
-poll();setInterval(poll,2000); // läuft auch im Hintergrund weiter (für Benachrichtigungen)
+poll();setInterval(poll,1500);
 
 /* ===== App-Funktionen ===== */
 const toast=(html,btn,fn,ms=6000)=>{const t=document.createElement('div');t.className='toast';t.innerHTML=html+(btn?`<button class="b mini">${btn}</button>`:'');
@@ -555,12 +589,11 @@ let deferred=null,reg=null;
 function instUI(){const can=!standalone&&(deferred||isIOS);for(const b of document.querySelectorAll('.installBtn'))b.hidden=!can;
   $('instState').textContent=standalone?'Läuft bereits als App ✓':deferred?'Bereit zum Installieren':isIOS?'Über Safari → Teilen → Zum Home-Bildschirm':'Im Browser-Menü „App installieren“ wählen'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;instUI()});
-addEventListener('appinstalled',()=>{deferred=null;instUI();toast('MemeSniper wurde installiert ✓')});
+addEventListener('appinstalled',()=>{deferred=null;instUI();toast('WettBot wurde installiert ✓')});
 document.addEventListener('click',async e=>{if(!e.target.closest('.installBtn'))return;
   if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;instUI()}else if(isIOS)$('iosModal').hidden=false});
 $('iosOk').onclick=()=>$('iosModal').hidden=true;
 instUI();
-// Service Worker: offline nutzbar + Update-Hinweis
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js').then(r=>{reg=r;
     const ask=w=>toast('Neue Version verfügbar','Neu laden',()=>w.postMessage('skipWaiting'),0);
@@ -570,19 +603,17 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.hash)show(e.data.hash.slice(1))});
 }
-// Online/Offline
 const net=()=>{document.body.classList.toggle('offline',!navigator.onLine)};
-addEventListener('offline',()=>{net();toast('Offline – Live-Daten pausieren. Demo läuft weiter.')});addEventListener('online',()=>{net();toast('Wieder online ✓',null,null,3000)});net();
-// Benachrichtigungen & Vibration
-const optN=$('optNotif'),optV=$('optVib');optN.checked=ls.get('ms_notif',false)&&('Notification' in window)&&Notification.permission==='granted';optV.checked=ls.get('ms_vib',true);
+addEventListener('offline',()=>{net();toast('Offline – Live-Quoten pausieren. Demo läuft weiter.')});addEventListener('online',()=>{net();toast('Wieder online ✓',null,null,3000)});net();
+const optN=$('optNotif'),optV=$('optVib');optN.checked=ls.get('wb_notif',false)&&('Notification' in window)&&Notification.permission==='granted';optV.checked=ls.get('wb_vib',true);
 optN.onchange=async()=>{if(optN.checked){if(!('Notification' in window)){optN.checked=false;toast(isIOS&&!standalone?'Auf dem iPhone gehen Benachrichtigungen nur in der installierten App.':'Dieser Browser kann keine Benachrichtigungen.');return}
-  const p=await Notification.requestPermission();optN.checked=p==='granted';if(p!=='granted')toast('Benachrichtigungen wurden nicht erlaubt.')}ls.set('ms_notif',optN.checked)};
-optV.onchange=()=>ls.set('ms_vib',optV.checked);
-window.__notify=e=>{const imp=e.a==='trader'||(e.a==='guard'&&/Alarm/.test(e.text))||e.a==='coach';if(!imp)return;
-  if(optV.checked&&e.a==='trader'&&navigator.vibrate&&!document.hidden)navigator.vibrate(e.pnl>0?[30,50,30]:e.pnl<0?[80]:[20]);
-  if(optN.checked&&document.hidden&&reg&&Notification.permission==='granted')reg.showNotification(`${AG[e.a].n}${e.s?' · '+e.s:''}`,{body:e.text,icon:'icon-192.png',badge:'favicon-32.png',tag:'ms-'+e.a,renotify:e.a!=='coach',data:{hash:e.a==='coach'?'#strat':'#trades'}}).catch(()=>{})};
+  const p=await Notification.requestPermission();optN.checked=p==='granted';if(p!=='granted')toast('Benachrichtigungen wurden nicht erlaubt.')}ls.set('wb_notif',optN.checked)};
+optV.onchange=()=>ls.set('wb_vib',optV.checked);
+window.__notify=e=>{const imp=e.a==='trader'||e.a==='guard'||e.a==='coach';if(!imp)return;
+  if(optV.checked&&e.a==='guard'&&navigator.vibrate&&!document.hidden)navigator.vibrate(e.pnl>0?[30,50,30]:e.pnl<0?[80]:[20]);
+  if(optN.checked&&document.hidden&&reg&&Notification.permission==='granted')reg.showNotification(`${AG[e.a].n}${e.s?' · '+e.s:''}`,{body:e.text,icon:'icon-192.png',badge:'favicon-32.png',tag:'wb-'+e.a,renotify:e.a!=='coach',data:{hash:e.a==='coach'?'#strat':'#bets'}}).catch(()=>{})};
 $('appInfo').textContent=`Version ${document.lastModified?new Date(document.lastModified).toLocaleDateString('de-DE'):''} · ${standalone?'App-Modus':'Browser'} · Daten nur auf diesem Gerät`;
-const m0=ls.get('ms_mode','off');if(m0!=='off')go(m0);
+const m0=ls.get('wb_mode','off');if(m0!=='off')go(m0);
 }
 </script>
 </body>

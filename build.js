@@ -1,4 +1,4 @@
-// Baut index.html aus src/engine.js (Bot-Logik) + src/ui.html (Oberfläche) + src/bots.json (Bot-Bilder)
+// WettBot: baut index.html aus src/engine.js (Bot-Logik) + src/ui.html (Oberfläche) + src/bots.json (Bot-Bilder)
 // Aufruf: node build.js
 const fs = require('fs'), path = require('path');
 const ui = fs.readFileSync(path.join(__dirname, 'src/ui.html'), 'utf8');
@@ -6,17 +6,11 @@ const imgs = fs.readFileSync(path.join(__dirname, 'src/bots.json'), 'utf8');
 const eng = fs.readFileSync(path.join(__dirname, 'src/engine.js'), 'utf8');
 const adapter = `
 window.MS_ENGINE = (() => {
-  const KEY = 'ms3_state';
-  const WS = function (url) {
-    const w = new WebSocket(url);
-    w.on = (ev, fn) => w.addEventListener(ev, ev === 'message' ? e => fn(e.data) : ev === 'error' ? () => fn({ message: 'Verbindungsfehler' }) : () => fn());
-    w.terminate = () => w.close();
-    return w;
-  };
+  const KEY = 'wb_state';
   return createEngine({
     load: () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
     save: st => localStorage.setItem(KEY, JSON.stringify(st)), // Fehler (Speicher voll) gehen an die Engine, die kürzt dann
-    WS, log: () => {},
+    fetch: (u, o) => fetch(u, o), log: () => {},
   });
 })();`;
 const i = ui.indexOf('<script>');
