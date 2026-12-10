@@ -12,20 +12,21 @@ const G0 = {
   leagues: 'soccer_germany_bundesliga,soccer_epl,soccer_uefa_champs_league,soccer_spain_la_liga,soccer_italy_serie_a',
   hoursAhead: 48, ref: 'pinnacle', books: '',
   apiKey: '', refreshMin: 720, demoSpeed: 60,
+  realism: 1, // Buchmacher-Limits, Quotenänderungen, abgelehnte Wetten
   taxPct: 5.3, taxFree: 'bwin,winamax', // deutsche Wettsteuer; diese Buchmacher übernehmen sie selbst
 };
 // Strategie-Parameter (pro Profil)
-const B = { minEdge: 3, maxEdge: 20, minOdds: 1.5, maxOdds: 5, kelly: 25, maxStakePct: 3, minStake: 1, maxPerDay: 10, draws: 1 };
+const B = { minEdge: 2.5, maxEdge: 15, minOdds: 1.5, maxOdds: 4, oddsAdj: 1, maxHours: 24, kelly: 25, maxStakePct: 2.5, minStake: 1, maxPerDay: 8, draws: 1 };
 const PRE = [
   { id: 'safe', name: 'Vorsichtig', risk: 'Niedrig',
-    desc: 'Nur große Fehler der Buchmacher: mind. 5 % Vorteil, Quoten bis 3,0, 1/8-Kelly und max. 2 % der Bankroll pro Wette. Wenige Wetten, ruhige Kurve.',
-    cfg: { ...B, minEdge: 5, maxOdds: 3, kelly: 12.5, maxStakePct: 2 } },
+    desc: 'Nur klare Fehler kurz vor dem Spiel: mind. 3,5 % Vorteil, Quoten bis 3,0, max. 24 Std. vor Anstoß, 1/8-Kelly, max. 1,5 % pro Wette.',
+    cfg: { ...B, minEdge: 3.5, maxOdds: 3, maxHours: 24, kelly: 12.5, maxStakePct: 1.5, maxPerDay: 5 } },
   { id: 'pro', name: 'Profi', risk: 'Mittel',
-    desc: 'So arbeiten professionelle Value-Bettor: Quote mind. 3 % über der fairen Pinnacle-Quote, Quoten 1,5–5,0, Einsatz nach 1/4-Kelly, max. 3 % pro Wette.',
+    desc: 'Wie Profi-Value-Bettor: mind. 2,5 % über der fairen Pinnacle-Quote (bei hohen Quoten mehr), Quoten 1,5–4,0, max. 24 Std. vor Anstoß, 1/4-Kelly, max. 2,5 % pro Wette, verteilt auf mehrere Buchmacher.',
     cfg: { ...B } },
   { id: 'aggr', name: 'Aggressiv', risk: 'Hoch',
-    desc: 'Mehr Wetten, größere Einsätze: ab 2 % Vorteil, Quoten 1,3–10, 1/2-Kelly, bis 5 % pro Wette. Schwankt stark – auch lange Durststrecken.',
-    cfg: { ...B, minEdge: 2, minOdds: 1.3, maxOdds: 10, kelly: 50, maxStakePct: 5 } },
+    desc: 'Mehr Wetten, größere Einsätze: ab 2 % Vorteil auch bei Außenseitern bis 8,0, bis 48 Std. vor Anstoß, 40 % Kelly, bis 4 % pro Wette. Schwankt stark – auch lange Durststrecken.',
+    cfg: { ...B, minEdge: 2, minOdds: 1.3, maxOdds: 8, oddsAdj: 0, maxHours: 48, kelly: 40, maxStakePct: 4, maxPerDay: 15 } },
 ];
 const SPORTS = { soccer: 'Fußball', basketball: 'NBA', americanfootball: 'NFL', icehockey: 'NHL', tennis: 'Tennis' };
 const sportOf = key => String(key).split('_')[0];
@@ -58,15 +59,18 @@ function say(a, text, o = {}) {
 }
 
 /* ---------- Konten ---------- */
+const CFGV = 2; // neue Profi-Standards: alte Profil-Einstellungen einmalig ersetzen
 function bindW(w) {
+  if (w.cfgv !== CFGV) { w.cfgs = {}; w.cfgv = CFGV; }
   if (!PRE.find(p => p.id === w.strat)) w.strat = 'pro';
   w.cfgs = w.cfgs || {}; PRE.forEach(p => { w.cfgs[p.id] = Object.assign({}, p.cfg, w.cfgs[p.id]); });
   w.cfg = w.cfgs[w.strat]; w.name = PRE.find(p => p.id === w.strat).name;
 }
 const AGG0 = () => ({ n: 0, won: 0, pnl: 0, turn: 0, gw: 0, gl: 0, odds: 0, edge: 0, exp: 0, clv: 0, clvN: 0, clvPos: 0 });
-const fresh = (id, shadow) => ({ id, shadow, agg: AGG0(), cash: g.start, bets: [], hist: [], days: {}, curve: [], peak: g.start, maxDD: 0, dayN: {} });
+const fresh = (id, shadow) => ({ id, shadow, lim: {}, bk: {}, tried: {}, agg: AGG0(), cash: g.start, bets: [], hist: [], days: {}, curve: [], peak: g.start, maxDD: 0, dayN: {} });
 const freshW = (strat, cfgs) => { const w = fresh('wallet', false); w.strat = strat || 'pro'; w.cfgs = cfgs ? JSON.parse(JSON.stringify(cfgs)) : null; bindW(w); return w; };
 const norm = a => {
+  a.forEach(x => { x.lim = x.lim || {}; x.bk = x.bk || {}; x.tried = x.tried || {}; });
   const w = a.find(x => x.id === 'wallet') || freshW(); bindW(w);
   const sh = PRE.map(p => { const x = a.find(y => y.id === p.id) || fresh(p.id, true); x.shadow = true; x.cfg = { ...p.cfg }; x.name = p.name; return x; });
   return [w, ...sh];
@@ -104,7 +108,16 @@ function stats(a) {
 }
 
 /* ---------- Quoten-Analyse ---------- */
-const devig = prices => { const imp = prices.map(p => 1 / p), s = imp.reduce((a, b) => a + b, 0); return imp.map(x => x / s); };
+// Marge rausrechnen mit der „Power-Methode“: Buchmacher schlagen bei Außenseitern mehr Marge auf als bei Favoriten
+// (Favorite-Longshot-Bias). Gesucht ist k mit Σ (1/Quote)^k = 1 – genauer als einfaches Normalisieren.
+const devig = prices => {
+  const imp = prices.map(p => 1 / p), f = k => imp.reduce((a, x) => a + Math.pow(x, k), 0);
+  if (f(1) <= 1) { const s = f(1); return imp.map(x => x / s); }
+  let lo = 1, hi = 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (f(m) > 1) lo = m; else hi = m; }
+  return imp.map(x => Math.pow(x, (lo + hi) / 2));
+};
+// umgekehrt (Demo): aus echten Wahrscheinlichkeiten Quoten mit Marge m bauen
+const withMargin = (q, m) => { const f = c => q.reduce((a, x) => a + Math.pow(x, c), 0); let lo = 0.5, hi = 1; for (let i = 0; i < 40; i++) { const c = (lo + hi) / 2; if (f(c) > 1 + m) lo = c; else hi = c; } return q.map(x => Math.round(100 / Math.pow(x, (lo + hi) / 2)) / 100); };
 function analyze(ev) {
   const names = ev.names, keys = Object.keys(ev.books);
   const complete = k => names.every(n => ev.books[k].o[n] > 1);
@@ -120,7 +133,8 @@ function analyze(ev) {
   const free = String(g.taxFree || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   const best = names.map(n => { let b = null; for (const k of bettable) { const p = ev.books[k].o[n]; if (!(p > 1)) continue;
     const tax = g.taxPct > 0 && !free.some(x => k.includes(x) || ev.books[k].title.toLowerCase().includes(x)), eff = tax ? p * (1 - g.taxPct / 100) : p;
-    if (!b || eff > b.eff) b = { odds: p, eff, tax, book: ev.books[k].title }; } return b; });
+    if (!b || eff > b.eff) b = { odds: p, eff, tax, book: ev.books[k].title, bk: k }; } return b; });
+  ev.offers = names.map(n => bettable.filter(k => ev.books[k].o[n] > 1).map(k => { const p = ev.books[k].o[n], tax = g.taxPct > 0 && !free.some(x => k.includes(x) || ev.books[k].title.toLowerCase().includes(x)); return { odds: p, eff: tax ? p * (1 - g.taxPct / 100) : p, tax, book: ev.books[k].title, bk: k }; }).sort((x, y) => y.eff - x.eff));
   ev.fair = fair; ev.ref = ref; ev.best = best; ev.nBooks = keys.length;
   ev.edges = fair ? best.map((b, i) => b ? fair[i] * b.eff - 1 : null) : null;
   return ev;
@@ -128,30 +142,53 @@ function analyze(ev) {
 const outLabel = (ev, n) => n === ev.home ? `Sieg ${ev.home}` : n === ev.away ? `Sieg ${ev.away}` : /draw|unentschieden/i.test(n) ? 'Unentschieden' : n;
 
 /* ---------- Wetten platzieren ---------- */
+const reqEdge = (c, odds) => c.minEdge / 100 * (c.oddsAdj > 0 ? Math.max(1, Math.sqrt(odds / 2.5)) : 1); // hohe Quoten = mehr Unsicherheit → mehr Vorteil nötig
 function consider(a, ev, t) {
   const c = a.cfg;
-  if (!ev.fair || ev.t <= t + 5 * 60000 || ev.t > t + g.hoursAhead * 3600000) return null;
-  if (a.bets.some(b => b.ev === ev.id) || a.hist.slice(0, 200).some(h => h.ev === ev.id)) return null;
-  const cand = ev.names.map((n, i) => ({ n, i, b: ev.best[i], e: ev.edges[i] }))
-    .filter(x => x.b && x.e != null && x.e >= c.minEdge / 100 && x.e <= c.maxEdge / 100 && x.b.odds >= c.minOdds && x.b.odds <= c.maxOdds && (c.draws > 0 || !/draw/i.test(x.n)))
-    .sort((x, y) => y.e - x.e)[0];
+  if (!ev.fair || ev.t <= t + 5 * 60000 || ev.t > t + Math.min(g.hoursAhead, c.maxHours) * 3600000) return null;
+  if (a.bets.some(b => b.ev === ev.id) || a.hist.slice(0, 200).some(h => h.ev === ev.id) || (a.tried[ev.id] || 0) >= 2) return null;
+  const st = stats(a);
+  const base = Math.min(c.maxStakePct / 100 * st.eq, a.cash);
+  let cand = null;
+  ev.names.forEach((n, i) => {
+    if (c.draws <= 0 && /draw/i.test(n)) return;
+    for (const o of ev.offers[i] || []) { // beste Quote zuerst; limitierte Buchmacher überspringen
+      const e = ev.fair[i] * o.eff - 1;
+      if (e < reqEdge(c, o.odds) || e > c.maxEdge / 100 || o.odds < c.minOdds || o.odds > c.maxOdds) break;
+      const lim = g.realism > 0 ? a.lim[o.bk] : 0;
+      let stake = Math.min(e / (o.eff - 1) * c.kelly / 100 * st.eq, base); if (lim) stake = Math.min(stake, lim);
+      stake = Math.floor(stake * 10) / 10;
+      if (stake < c.minStake) continue;
+      if (!cand || e * stake > cand.e * cand.stake) cand = { n, i, b: o, e, stake, lim };
+      break;
+    }
+  });
   if (!cand) return null;
-  const st = stats(a), dk = dayKey(t);
+  const dk = dayKey(t);
   if (a.bets.length >= g.maxOpen) return { skip: `max. ${g.maxOpen} offene Wetten erreicht` };
   if ((a.dayN[dk] || 0) >= c.maxPerDay) return { skip: `Tageslimit von ${c.maxPerDay} Wetten erreicht` };
   if (g.dayLoss > 0 && st.today <= -g.dayLoss) return { skip: 'Tagesverlust-Limit erreicht' };
-  const kel = cand.e / (cand.b.eff - 1) * c.kelly / 100;
-  let stake = Math.min(kel, c.maxStakePct / 100) * st.eq;
-  stake = Math.floor(Math.min(stake, a.cash) * 10) / 10;
-  if (stake < c.minStake) return { skip: `Einsatz unter ${eur(c.minStake)} (Bankroll zu klein)` };
-  return { ...cand, stake, kel };
+  return cand;
 }
 function place(a, ev, x, t) {
   const p = ev.fair[x.i];
+  if (g.realism > 0) { // echte Welt: Quote kann sich bis zum Klick ändern, Buchmacher lehnen ab
+    a.tried[ev.id] = (a.tried[ev.id] || 0) + 1;
+    const r = Math.random();
+    if (r < 0.06) { if (!a.shadow) say('trader', `${x.b.book} hat die Wette auf ${outLabel(ev, x.n)} abgelehnt („Quote nicht mehr verfügbar“). Nächster Versuch beim nächsten Scan.`, { s: x.b.book }); return; }
+    if (r < 0.32) {
+      const no = Math.round(x.b.odds * (1 - rnd(0.01, 0.05)) * 100) / 100, ne = x.b.tax ? no * (1 - g.taxPct / 100) : no, e2 = p * ne - 1;
+      if (e2 < reqEdge(a.cfg, no)) { if (!a.shadow) say('trader', `Quote bei ${x.b.book} gefallen: ${of(x.b.odds)} → ${of(no)}. Kein Value mehr – Wette nicht platziert.`, { s: x.b.book }); return; }
+      x = { ...x, b: { ...x.b, odds: no, eff: ne }, e: e2, stake: Math.floor(Math.min(x.stake, e2 / (ne - 1) * a.cfg.kelly / 100 * stats(a).eq) * 10) / 10 };
+      if (x.stake < a.cfg.minStake) return;
+      if (!a.shadow) say('trader', `Quote bei ${x.b.book} leicht gefallen → ${of(no)}, immer noch ${pc(e2)} Vorteil.`, { s: x.b.book });
+    }
+  }
   const bet = { id: ev.id + ':' + x.n, ev: ev.id, key: ev.key, sport: ev.sport, league: ev.league, home: ev.home, away: ev.away, pick: x.n, label: outLabel(ev, x.n),
-    odds: x.b.odds, eff: x.b.eff, tax: x.b.tax, book: x.b.book, p, tp: ev.tru ? ev.tru[x.i] : undefined, fairOdds: 1 / p, edge: x.e, stake: x.stake, t, start: ev.t, closeP: p, ref: ev.ref };
+    odds: x.b.odds, eff: x.b.eff, tax: x.b.tax, book: x.b.book, bk: x.b.bk, p, tp: ev.tru ? ev.tru[x.i] : undefined, fairOdds: 1 / p, edge: x.e, stake: x.stake, t, start: ev.t, closeP: p, ref: ev.ref };
   a.bets.push(bet); a.cash -= x.stake; a.dayN[dayKey(t)] = (a.dayN[dayKey(t)] || 0) + 1;
   for (const k in a.dayN) if (k < dayKey(t - 10 * 86400000)) delete a.dayN[k];
+  const tk = Object.keys(a.tried); if (tk.length > 500) tk.slice(0, tk.length - 400).forEach(k => delete a.tried[k]);
   if (!a.shadow) {
     say('analyst', `Value gefunden: ${ev.home} – ${ev.away} (${ev.league}). ${bet.label} @ ${of(x.b.odds)} bei ${x.b.book}, faire Quote ${of(bet.fairOdds)} (${ev.ref}) → Vorteil ${pc(x.e)}.`, { s: SPORTS[ev.sport] });
     say('risk', `Kelly sagt ${(x.e / (x.b.eff - 1) * 100).toFixed(1).replace('.', ',')} % der Bankroll, wir nehmen ${a.cfg.kelly} % davon (max. ${a.cfg.maxStakePct} %) → Einsatz ${eur(x.stake)}.`, { s: a.name });
@@ -190,6 +227,14 @@ function settle(evId, winner, score, t) {
       const clv = b.closeP ? b.odds * b.closeP - 1 : null;
       a.hist.unshift({ ...b, res, pnl, score, clv, end: t, day: dayKey(t) });
       const A = a.agg || (a.agg = AGG0());
+      if (res !== 'void' && b.bk) { // Buchmacher-Konto: wer dauerhaft Value schlägt, wird limitiert
+        a.bk = a.bk || {}; a.lim = a.lim || {};
+        const K = a.bk[b.bk] || (a.bk[b.bk] = { name: b.book, n: 0, pnl: 0, clv: 0 }); K.n++; K.pnl += pnl; if (clv != null) K.clv += clv;
+        if (g.realism > 0 && !a.lim[b.bk]) {
+          const pr = (clv > 0 ? 0.01 : 0.002) * (K.pnl > 150 ? 2 : 1) * (K.n > 40 ? 1.5 : 1);
+          if (Math.random() < pr) { a.lim[b.bk] = Math.round(rnd(2, 15)); if (!a.shadow) say('risk', `⚠️ ${b.book} hat dein Konto limitiert: ab jetzt max. ${eur(a.lim[b.bk])} pro Wette. Das passiert erfolgreichen Value-Bettorn bei fast jedem Buchmacher.`, { s: b.book }); }
+        }
+      }
       if (res !== 'void') { A.n++; if (pnl > 0) { A.won++; A.gw += pnl; } else A.gl -= pnl; A.pnl += pnl; A.turn += b.stake; A.odds += b.odds; A.edge += b.edge; A.exp += b.stake * b.edge; if (clv != null) { A.clv += clv; A.clvN++; if (clv > 0) A.clvPos++; } }
       if (a.hist.length > 500) a.hist.length = 500;
       const dk = dayKey(t), d = a.days[dk] || (a.days[dk] = { p: 0, n: 0, w: 0 }); d.p += pnl; if (res !== 'void') { d.n++; if (pnl > 0) d.w++; }
@@ -232,9 +277,9 @@ const TEAMS = {
   tennis_atp: ['Jannik Sinner', 'Carlos Alcaraz', 'Alexander Zverev', 'Novak Djokovic', 'Taylor Fritz', 'Daniil Medvedev', 'Casper Ruud', 'Alex de Minaur', 'Holger Rune', 'Ben Shelton', 'Tommy Paul', 'Stefanos Tsitsipas'],
 };
 const LEAGUE = { soccer_germany_bundesliga: 'Bundesliga', soccer_epl: 'Premier League', soccer_uefa_champs_league: 'Champions League', soccer_spain_la_liga: 'La Liga', soccer_italy_serie_a: 'Serie A', basketball_nba: 'NBA', americanfootball_nfl: 'NFL', icehockey_nhl: 'NHL', tennis_atp: 'ATP Tour' };
-const RATE = { soccer_germany_bundesliga: 4, soccer_epl: 4, soccer_uefa_champs_league: 2, soccer_spain_la_liga: 3, soccer_italy_serie_a: 3, basketball_nba: 7, americanfootball_nfl: 2, icehockey_nhl: 6, tennis_atp: 8 }; // Spiele pro Tag
+const RATE = { soccer_germany_bundesliga: 5, soccer_epl: 5, soccer_uefa_champs_league: 3, soccer_spain_la_liga: 5, soccer_italy_serie_a: 5, basketball_nba: 9, americanfootball_nfl: 2, icehockey_nhl: 9, tennis_atp: 18 }; // Spiele pro Tag (wie in echt)
 const DUR = { soccer: 115, basketball: 150, americanfootball: 200, icehockey: 160, tennis: 130 };
-const SOFT = [['tipico_de', 'Tipico'], ['bet365', 'bet365'], ['bwin', 'Bwin'], ['interwetten', 'Interwetten'], ['unibet_eu', 'Unibet'], ['betano', 'Betano'], ['williamhill', 'William Hill']];
+const SOFT = [['tipico_de', 'Tipico', 0.065], ['bet365', 'bet365', 0.05], ['bwin', 'Bwin', 0.055], ['interwetten', 'Interwetten', 0.075], ['unibet_eu', 'Unibet', 0.06], ['betano', 'Betano', 0.06], ['williamhill', 'William Hill', 0.065], ['winamax', 'Winamax', 0.05]];
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 10000) / 10000; };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -260,7 +305,7 @@ function simSpawn(t) {
       const names = sp === 'soccer' ? [h, a, 'Draw'] : [h, a];
       // Fehler der Buchmacher: Pinnacle klein (wird bis Anstoß 0), Soft-Bücher größer und zufällig
       const err0 = names.map(() => gauss() * 0.02);
-      const soft = SOFT.filter(() => Math.random() < 0.85).map(([k2, ti]) => ({ k: k2, ti, m: rnd(0.05, 0.08), e: names.map(() => gauss() * 0.05) }));
+      const soft = SOFT.filter(() => Math.random() < 0.85).map(([k2, ti, m]) => ({ k: k2, ti, m: m + rnd(-0.01, 0.01), e: names.map(() => gauss() * 0.045) })); // echte Buchmacher liegen selten weit daneben
       sim.evs.push({ id: 'D' + Math.floor(t / 1000) + Math.floor(Math.random() * 1e6), key, sport: sp, league: LEAGUE[key], home: h, away: a, names, t: start, open: t, tru, err0, soft });
     }
   }
@@ -269,13 +314,14 @@ function simSpawn(t) {
 const nrm = v => { const c = v.map(x => Math.max(0.02, x)), s = c.reduce((p, q) => p + q, 0); return c.map(x => x / s); };
 function simOdds(e, t) {
   const left = Math.max(0, Math.min(1, (e.t - t) / (e.t - e.open)));
-  const pin = nrm(e.tru.map((p, i) => p * Math.exp(e.err0[i] * left))), m = 0.025;
+  const pin = nrm(e.tru.map((p, i) => p * Math.exp(e.err0[i] * left))), po = withMargin(pin, 0.025);
   const books = { pinnacle: { title: 'Pinnacle', o: {} } };
-  e.names.forEach((n, i) => books.pinnacle.o[n] = Math.round(100 / (pin[i] * (1 + m))) / 100);
+  e.names.forEach((n, i) => books.pinnacle.o[n] = po[i]);
   for (const s of e.soft) {
-    s.e = s.e.map(x => x * 0.9 + gauss() * 0.02); // Linien bewegen sich
-    const q = nrm(e.tru.map((p, i) => p * Math.exp(s.e[i])));
-    books[s.k] = { title: s.ti, o: {} }; e.names.forEach((n, i) => books[s.k].o[n] = Math.max(1.01, Math.round(100 / (q[i] * (1 + s.m))) / 100));
+    s.e = s.e.map(x => x * 0.9 + gauss() * 0.013); // Linien bewegen sich
+    // Soft-Bücher folgen Pinnacle (nur etwas verzögert) – Fehler kommen v. a. aus Verzögerung + eigenem Rauschen
+    const q = nrm(e.tru.map((p, i) => p * Math.exp(s.e[i] + e.err0[i] * left * 0.6))), so = withMargin(q, s.m);
+    books[s.k] = { title: s.ti, o: {} }; e.names.forEach((n, i) => books[s.k].o[n] = Math.max(1.01, so[i]));
   }
   return { id: e.id, key: e.key, sport: e.sport, league: e.league, home: e.home, away: e.away, names: e.names, t: e.t, books, tru: e.tru };
 }
@@ -479,7 +525,7 @@ function snapshot() {
     noData: curAcc === 'live' ? (g.apiKey ? LV.noData : 'key') : null,
     credits: { rem: LV.credits, used: LV.used, keys: LV.keys, perMonth: Math.round((LV.keys || 8) * 1440 / g.refreshMin * 30) },
     g, G0, B, PRE: PRE.map(p => ({ id: p.id, name: p.name, desc: p.desc, risk: p.risk, cfg: p.cfg })), SPORTS,
-    W: { strat: W.strat, name: W.name, cfg: W.cfg, stats: st, maxDD: W.maxDD, bets: [...W.bets].sort((a, b) => a.start - b.start), hist: W.hist.slice(0, 150), days: W.days, curve: W.curve, paused: g.dayLoss > 0 && st.today <= -g.dayLoss },
+    W: { strat: W.strat, name: W.name, cfg: W.cfg, books: Object.entries(W.bk || {}).map(([k, v]) => ({ k, ...v, lim: (W.lim || {})[k] || 0 })).sort((x, y) => y.n - x.n), stats: st, maxDD: W.maxDD, bets: [...W.bets].sort((a, b) => a.start - b.start), hist: W.hist.slice(0, 150), days: W.days, curve: W.curve, paused: g.dayLoss > 0 && st.today <= -g.dayLoss },
     shadows, agents, ev: EV.slice(-150),
     value: vNow.slice(0, 40).map(v => ({ ...v, taken: W.bets.some(b => b.ev === v.ev && b.pick === v.pick) })),
   };

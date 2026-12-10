@@ -285,6 +285,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:700}
       <span class="formula">Faire Quote = Pinnacle-Quote ohne Buchmacher-Marge</span>
       <span class="formula">Vorteil = Wahrscheinlichkeit × Quote − 1</span>
       <span class="formula">Quote nach Steuer = Quote × (1 − 5,3 %)</span>
+      <span class="formula">Faire Quote: Marge per Power-Methode raus</span>
       <span class="formula">Einsatz = Kelly × Bruchteil, gedeckelt</span>
       <p class="mut sm" style="margin:10px 0 0">Pinnacle gilt als „schärfster“ Buchmacher der Welt: kleine Marge, Profis als Kunden, Quoten sehr nah an der Wahrheit. Bietet ein anderer Buchmacher mehr, ist das ein Fehler, den der Bot ausnutzt. Ohne Pinnacle-Quote nimmt er den Durchschnitt aller Buchmacher.</p></div>
   </section>
@@ -314,7 +315,8 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:700}
       <div class="card" id="sDet"></div>
       <div class="card"><h2>Schatten-Test</h2><div class="mut sm" style="margin:-6px 0 8px">Alle Profile wetten mit Standard-Einstellungen und eigenem Spielgeld mit – ohne Einfluss auf deine Bankroll.</div><div id="cmp"></div></div>
     </div>
-    <div class="card" style="margin-top:18px"><h2>Einstellungen: <span id="fName"></span></h2><div id="sForm"></div>
+    <div class="card" style="margin-top:18px"><h2>Buchmacher-Konten <span class="mut sm" style="font-weight:400">wer dich limitiert hat</span></h2><div id="bkL"></div></div>
+    <div class="card"><h2>Einstellungen: <span id="fName"></span></h2><div id="sForm"></div>
       <div class="btns"><button class="b" id="bSave">Speichern</button><button class="b sec" id="bDef">Auf Standard zurücksetzen</button></div></div>
   </section>
 
@@ -326,6 +328,7 @@ h3.sub{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:700}
         <h2>Konto &amp; Grenzen</h2><div class="grid" id="gRisk"></div>
         <h3 class="sub">Sportarten</h3><div class="sports" id="gSport"></div>
         <div class="grid" id="gSport2" style="margin-top:10px"></div>
+        <h3 class="sub">Realismus</h3><div class="sports"><label><input type="checkbox" id="g_realism">Echte Welt simulieren</label></div><div class="mut sm" style="margin-top:8px">Buchmacher limitieren Gewinner, Quoten fallen bis zum Klick, manche Wetten werden abgelehnt – genau wie in echt. Ausschalten nur zum Vergleichen.</div>
         <h3 class="sub">Wettsteuer</h3><div class="grid" id="gTax"></div><div class="mut sm" style="margin-top:8px">In Deutschland fallen 5,3 % Steuer auf jeden Einsatz an. Die meisten Buchmacher geben sie an dich weiter, z. B. bwin und Winamax übernehmen sie selbst. Der Bot rechnet mit der Quote <b style="color:#fff">nach Steuer</b> und bevorzugt automatisch steuerfreie Anbieter.</div>
         <h3 class="sub">Quoten-Daten (The Odds API)</h3><div class="grid" id="gData"></div>
         <div class="mut sm" style="margin-top:8px" id="credInfo"></div>
@@ -388,10 +391,10 @@ const I={
  brain:P('<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-2zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>'),
  acct:P('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/>')};
 const TABS=[['dash','Dashboard','Start'],['value','Value Bets','Value'],['bets','Wetten','Wetten'],['chat','Team-Chat','Chat'],['strat','Strategie','Strategie'],['set','Einstellungen','Setup']];
-const GL={start:'Startkapital (€, gilt ab Zurücksetzen)',maxOpen:'Max. offene Wetten gleichzeitig',dayLoss:'Tagesverlust-Limit (€, 0 = aus)',leagues:'Fußball-Ligen (Odds-API-Keys, mit Komma)',hoursAhead:'Spiele bis X Stunden im Voraus',apiKey:'API-Key von the-odds-api.com',refreshMin:'Quoten-Scan alle X Minuten (Live)',ref:'Faire Quote aus',books:'Nur bei diesen Buchmachern wetten (leer = alle)',demoSpeed:'Demo-Tempo (Spielminuten pro Sekunde)',taxPct:'Wettsteuer (% vom Einsatz, 0 = ignorieren)',taxFree:'Buchmacher, die die Steuer übernehmen'};
-const SL={minEdge:'Mindest-Vorteil (%)',maxEdge:'Max. Vorteil (%) – mehr = vermutlich Datenfehler',minOdds:'Mindest-Quote',maxOdds:'Höchst-Quote',kelly:'Kelly-Bruchteil (%) – 25 = ¼-Kelly',maxStakePct:'Max. Einsatz pro Wette (% der Bankroll)',minStake:'Mindest-Einsatz (€)',maxPerDay:'Max. Wetten pro Tag',draws:'Auch auf Unentschieden wetten (1 = ja)'};
+const GL={start:'Startkapital (€, gilt ab Zurücksetzen)',maxOpen:'Max. offene Wetten gleichzeitig',dayLoss:'Tagesverlust-Limit (€, 0 = aus)',leagues:'Fußball-Ligen (Odds-API-Keys, mit Komma)',hoursAhead:'Spiele bis X Stunden im Voraus',apiKey:'API-Key von the-odds-api.com',refreshMin:'Quoten-Scan alle X Minuten (Live)',ref:'Faire Quote aus',books:'Nur bei diesen Buchmachern wetten (leer = alle)',demoSpeed:'Demo-Tempo (Spielminuten pro Sekunde)',taxPct:'Wettsteuer (% vom Einsatz, 0 = ignorieren)',realism:'Realismus',taxFree:'Buchmacher, die die Steuer übernehmen'};
+const SL={minEdge:'Mindest-Vorteil (%)',maxEdge:'Max. Vorteil (%) – mehr = vermutlich Datenfehler',minOdds:'Mindest-Quote',oddsAdj:'Bei hohen Quoten mehr Vorteil verlangen (1 = ja)',maxHours:'Nur bis X Std. vor Anstoß wetten',maxOdds:'Höchst-Quote',kelly:'Kelly-Bruchteil (%) – 25 = ¼-Kelly',maxStakePct:'Max. Einsatz pro Wette (% der Bankroll)',minStake:'Mindest-Einsatz (€)',maxPerDay:'Max. Wetten pro Tag',draws:'Auch auf Unentschieden wetten (1 = ja)'};
 const LG=[['soccer_germany_bundesliga','Bundesliga'],['soccer_germany_bundesliga2','2. Bundesliga'],['soccer_epl','Premier League'],['soccer_spain_la_liga','La Liga'],['soccer_italy_serie_a','Serie A'],['soccer_france_ligue_one','Ligue 1'],['soccer_uefa_champs_league','Champions League'],['soccer_uefa_europa_league','Europa League']];
-const FSEC=[['Wann ist es Value?',['minEdge','maxEdge','minOdds','maxOdds','draws']],['Einsatz (Kelly)',['kelly','maxStakePct','minStake']],['Grenzen',['maxPerDay']]];
+const FSEC=[['Wann ist es Value?',['minEdge','oddsAdj','maxEdge','minOdds','maxOdds','maxHours','draws']],['Einsatz (Kelly)',['kelly','maxStakePct','minStake']],['Grenzen',['maxPerDay']]];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -547,6 +550,7 @@ function render(){
   const mx=Math.max(0.01,...D.shadows.map(s=>Math.abs(s.stats.pnl)));
   setH('cmp',D.shadows.map(q=>{const t=q.stats,on=q.id===W.strat;return `<div class="row"><div class="n"><b>${esc(q.name)}${on?' <span class="badge up">deins</span>':''}</b><small>${t.n} Wetten · ${t.n?Math.round(t.win)+' %':'–'} Treffer · ROI ${t.n?pc(t.roi):'–'} · CLV ${t.clv!=null?pc(t.clv):'–'}</small><div class="bar"><i style="width:${Math.abs(t.pnl)/mx*100}%;background:${t.pnl>=0?'var(--g)':'var(--r)'}"></i></div></div>
     <div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(t.pnl)}">${eurS(t.pnl)}</span>${on?'':`<button class="b sec mini" data-pick="${q.id}">Wechseln</button>`}</div></div>`}).join(''));
+  setH('bkL',(W.books||[]).length?W.books.map(b=>`<div class="row"><div class="n"><b>${esc(b.name)}</b><small>${b.n} Wetten · Ø CLV ${b.n?pc(b.clv/b.n):'–'}</small></div><div style="display:flex;gap:6px;align-items:center"><span class="badge ${cls(b.pnl)}">${eurS(b.pnl)}</span>${b.lim?`<span class="badge dn">limitiert: max. ${eur(b.lim)}</span>`:'<span class="badge up">offen</span>'}</div></div>`).join('')+'<p class="mut sm" style="margin:10px 0 0">Echte Buchmacher begrenzen Kunden, die regelmäßig die Schlussquote schlagen. Der Bot weicht dann auf andere Buchmacher aus.</p>':'<div class="empty">Noch keine abgerechneten Wetten.</div>');
   if(formS!==W.strat)form();if(!formG)gform();
   setH('credInfo',`Kostenloser Key: <a href="https://the-odds-api.com" target="_blank" rel="noopener">the-odds-api.com</a> → „Get API Key“ → Free-Plan (500 Credits/Monat). Ein Scan kostet 1 Credit pro Liga/Turnier${D.credits.keys?` (gerade ${D.credits.keys})`:''}. Mit deinen Einstellungen ≈ <b style="color:${D.credits.perMonth>500?'var(--y)':'var(--g)'}">${D.credits.perMonth} Credits/Monat</b>${D.credits.perMonth>500?' – mehr als der Free-Plan, Scan seltener stellen':''}. ${D.credits.rem!=null?`Übrig: <b>${D.credits.rem}</b>. `:''}Der Key bleibt nur in diesem Browser.`);
 }
@@ -558,6 +562,7 @@ function gform(){formG=true;const g=D.g;
   $('gSport').innerHTML=[['spSoccer','⚽ Fußball'],['spNba','🏀 NBA'],['spNfl','🏈 NFL'],['spNhl','🏒 NHL'],['spTennis','🎾 Tennis']].map(([k,l])=>`<label><input type="checkbox" id="g_${k}" ${g[k]>0?'checked':''}>${l}</label>`).join('');
   const lg=String(g.leagues).split(',').map(x=>x.trim());
   $('gSport2').innerHTML=`<div style="grid-column:1/-1"><label>Fußball-Ligen</label><div class="sports" style="margin-top:6px">${LG.map(([k,l])=>`<label><input type="checkbox" data-lg="${k}" ${lg.includes(k)?'checked':''}>${l}</label>`).join('')}</div></div>`;
+  $('g_realism').checked=g.realism>0;
   $('gTax').innerHTML=inp('g_','taxPct',GL.taxPct,g.taxPct)+inp('g_','taxFree',GL.taxFree+' (mit Komma)',g.taxFree,1);
   $('gData').innerHTML=inp('g_','apiKey',GL.apiKey,g.apiKey,1)+inp('g_','refreshMin',GL.refreshMin,g.refreshMin)+`<div><label for="g_ref">${GL.ref}</label><select id="g_ref"><option value="pinnacle" ${g.ref==='pinnacle'?'selected':''}>Pinnacle (Profi-Standard)</option><option value="consensus" ${g.ref!=='pinnacle'?'selected':''}>Durchschnitt aller Buchmacher</option></select></div>`+inp('g_','books',GL.books+' z. B. tipico, bet365',g.books,1)}
 
