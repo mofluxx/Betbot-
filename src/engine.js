@@ -50,8 +50,9 @@ const of = v => (+v).toFixed(2).replace('.', ',');
 const pc = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1).replace('.', ',') + ' %';
 const fmtT = t => new Date(t).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
+let QUIET = false; // beim Nachholen nicht jeden Schritt in den Chat schreiben
 function say(a, text, o = {}) {
-  if (o.sh) return; // Schatten-Konten reden nicht
+  if (o.sh || (QUIET && !o.force)) return; // Schatten-Konten reden nicht
   const t = now0(); EV.push({ id: ++EID, a, text, t, s: o.s || '', pnl: o.pnl });
   if (EV.length > 300) EV.splice(0, EV.length - 300);
   const A = AGS[a]; A.last = t; A.n++; if (o.pnl != null) { A.spark.push(o.pnl); if (A.spark.length > 40) A.spark.shift(); }
@@ -79,7 +80,7 @@ const accOf = k => ACC[k] || (ACC[k] = norm([freshW()]));
 
 /* ---------- Speichern ---------- */
 function persist() {
-  const st = { ver: VER, g, acc: ACC, cur: curAcc, sim, lv: { lastScan: LV.lastScan, credits: LV.credits, used: LV.used }, val: VAL.slice(0, 40) };
+  const st = { ver: VER, g, acc: ACC, cur: curAcc, sim, lv: { lastScan: LV.lastScan, credits: LV.credits, used: LV.used, realLast: LV.realLast }, val: VAL.slice(0, 40) };
   try { opt.save(st); } catch (e) { // Speicher voll → Verlauf kürzen
     for (const k in ACC) if (ACC[k]) ACC[k].forEach(a => { a.hist = a.hist.slice(0, 150); a.curve = a.curve.slice(-150); });
     try { opt.save(st); } catch (e2) {}
@@ -335,12 +336,27 @@ function simScore(e, w) {
 function simStart() {
   if (!sim) sim = { t: now0(), evs: [], lastSpawn: 0, nextScan: 0, coachT: 0 };
   if (!sim.lastSpawn) { sim.lastSpawn = sim.t - 30 * 3600000; simSpawn(sim.t); }
+  const away = sim.realLast ? now0() - sim.realLast : 0;
   say('scout', `Demo-Welt geöffnet: ${sim.evs.length} Spiele in den nächsten 2 Tagen. Tempo ${g.demoSpeed}× (1 Sekunde = ${spdLabel()}).`);
+  if (away > 5000) catchUp(away);
   let last = now0();
   timers.push(setInterval(() => {
-    const r = now0(), dt = Math.min(2000, r - last); last = r;
-    simTick(sim.t + dt * Math.max(1, +g.demoSpeed || 1) * 60);
+    const r = now0(), dt = r - last; last = r; sim.realLast = r;
+    if (dt > 5000) catchUp(dt); // App war im Hintergrund / Handy gesperrt → verpasste Zeit nachholen
+    else simTick(sim.t + dt * Math.max(1, +g.demoSpeed || 1) * 60);
   }, 250));
+}
+// Hintergrund: Browser pausieren Apps im Hintergrund. Beim Zurückkommen rechnet der Bot die verpasste Zeit im Schnelldurchlauf nach.
+const MAXCATCH = 7 * 86400000;
+function catchUp(realMs) {
+  const want = realMs * Math.max(1, +g.demoSpeed || 1) * 60, simMs = Math.min(want, MAXCATCH), target = sim.t + simMs;
+  const W = S[0], n0 = W.agg.n, p0 = W.agg.pnl, b0 = W.bets.length, lim0 = Object.keys(W.lim || {}).length;
+  QUIET = true;
+  try { while (sim.t < target) simTick(Math.min(target, sim.t + 15 * 60000)); } finally { QUIET = false; }
+  const n = W.agg.n - n0, p = W.agg.pnl - p0, h = simMs / 3600000, nl = Object.keys(W.lim || {}).length - lim0;
+  const dur = realMs >= 3600000 ? `${(realMs / 3600000).toFixed(1).replace('.', ',')} Std.` : `${Math.round(realMs / 60000)} Min.`;
+  say('coach', `Willkommen zurück! Du warst ${dur} weg – der Bot hat ${h >= 48 ? Math.round(h / 24) + ' Demo-Tage' : Math.round(h) + ' Demo-Stunden'} nachgeholt${want > MAXCATCH ? ' (max. 7 Tage am Stück)' : ''}: ${n} Wetten abgerechnet (${p >= 0 ? '+' : '−'}${eur(Math.abs(p))}), jetzt ${W.bets.length} offen${nl > 0 ? `, ${nl} neue${nl > 1 ? '' : 's'} Buchmacher-Limit` : ''}.`, { force: true, pnl: n ? p : undefined });
+  dirty = true;
 }
 const spdLabel = () => { const m = Math.max(1, +g.demoSpeed || 1); return m >= 1440 ? `${(m / 1440).toLocaleString('de-DE')} Tag` : m >= 60 ? `${(m / 60).toLocaleString('de-DE')} Std.` : `${m} Min.`; };
 function simTick(t) {
@@ -455,8 +471,11 @@ function liveStart() {
   if (!g.apiKey) { LV.noData = 'key'; say('scout', 'Für Live-Quoten fehlt der API-Key von the-odds-api.com (kostenlos, 500 Credits/Monat). Eintragen unter Einstellungen → Quoten-Daten.'); }
   else say('scout', `Live-Modus: Quoten von the-odds-api.com, Scan alle ${g.refreshMin >= 60 ? g.refreshMin / 60 + ' Std' : g.refreshMin + ' Min'}.`);
   if (!LV.lastScan || now0() >= LV.lastScan + g.refreshMin * 60000) LV.nextScan = now0(); else LV.nextScan = LV.lastScan + g.refreshMin * 60000;
+  const away = LV.realLast ? now0() - LV.realLast : 0;
+  if (away > 10 * 60000) say('coach', `Willkommen zurück! Du warst ${away >= 3600000 ? (away / 3600000).toFixed(1).replace('.', ',') + ' Std.' : Math.round(away / 60000) + ' Min.'} weg. Ich hole jetzt die Ergebnisse der offenen Wetten${now0() >= LV.nextScan ? ' und scanne neue Quoten' : ''}.`, { force: true });
+  LV.settleT = 0;
   const loop = () => {
-    const t = now0();
+    const t = now0(); LV.realLast = t; dirty = true;
     if (t >= LV.nextScan && g.apiKey) liveScan(false);
     if (t - LV.settleT > 60 * 60000) { LV.settleT = t; liveSettle(); }
     if (t - LV.coachT > 3 * 3600000) { if (LV.coachT) coach(); LV.coachT = t; }
@@ -473,6 +492,7 @@ function start(m) {
 }
 function stop(silent) {
   timers.forEach(clearInterval); timers = [];
+  if (!silent) { if (sim) sim.realLast = 0; LV.realLast = 0; }
   if (MODE !== 'off' && !silent) say('scout', 'Bot gestoppt. Offene Wetten bleiben bestehen und werden beim nächsten Start abgerechnet.');
   MODE = 'off'; persist();
 }
